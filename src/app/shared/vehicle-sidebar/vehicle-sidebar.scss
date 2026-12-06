@@ -19,21 +19,21 @@
   width: 100%;
 }
 
-// Groups one under the other; in a group the cards touch each other. No scrollbar (wheel, touch,
-// keyboard): the cards reach the edge of the panel, where the card shown is joined to the page
+// Groups one under the other; in a group the cards touch each other. The cards reach the right
+// edge of the panel, where the card shown is joined to the page: the scrollbar is on the left, on
+// the edge of the window (right to left for the scrolling area only, its content left to right)
 .panel__scroll {
   display: flex;
   flex-direction: column;
   gap: var(--space-800);
+  direction: rtl;
   // One line wider on each side than the panel (and back with the padding: the cards stay in
   // place): the line of the cards, one line longer at the top and on the left (see shared-border),
   // is not cut by the scrolling edge
   margin: calc(-1 * var(--stroke-border));
   padding: var(--stroke-border) var(--stroke-border) calc(var(--space-800) + var(--stroke-border));
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
+  > * {
+    direction: ltr;
   }
 
   > .text-secondary {

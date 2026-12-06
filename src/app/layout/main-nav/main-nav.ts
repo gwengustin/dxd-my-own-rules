@@ -7,6 +7,7 @@ import {
   afterRenderEffect,
   computed,
   inject,
+  signal,
   untracked,
   viewChild,
 } from '@angular/core';
@@ -28,8 +29,8 @@ interface NavItem {
 }
 
 /**
- * Main navigation of the header: icon + name pills; on mobile a button showing the current page
- * opens a menu with every page.
+ * Main navigation of the header: icon + name pills; on mobile, and wherever the pills do not fit, a
+ * button showing the current page opens a menu with every page.
  */
 @Component({
   selector: 'app-main-nav',
@@ -37,9 +38,14 @@ interface NavItem {
   templateUrl: './main-nav.html',
   styleUrl: './main-nav.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.compact]': 'compact()' },
 })
 export class MainNav {
   private readonly router = inject(Router);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  /** The pills are wider than the room left for them in their row: the button instead */
+  protected readonly compact = signal(false);
   private readonly shoppingList = inject(ShoppingListService);
 
   protected readonly items: NavItem[] = [
@@ -69,15 +75,36 @@ export class MainNav {
       this.current();
       untracked(() => this.placeCurrent(true));
     });
-    // Pills resized (fonts loaded, other language): it follows at once
+    // Pills resized (fonts loaded, other language): it follows at once. Pills or their row
+    // resized: do they still fit?
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       const pills = this.pills()?.nativeElement;
+      const row = this.host.nativeElement.parentElement;
       if (!pills) return;
-      const observer = new ResizeObserver(() => this.placeCurrent(false));
+      const observer = new ResizeObserver(() => {
+        this.placeCurrent(false);
+        this.fit();
+      });
       observer.observe(pills);
+      if (row) observer.observe(row);
       destroyRef.onDestroy(() => observer.disconnect());
     });
+  }
+
+  /**
+   * Compact when the pills (their own width, even hidden) are wider than their row without the
+   * other things in it (back / forward)
+   */
+  private fit(): void {
+    const pills = this.pills()?.nativeElement;
+    const host = this.host.nativeElement;
+    const row = host.parentElement;
+    if (!pills || !row) return;
+    const others = [...row.children]
+      .filter((child) => child !== host)
+      .reduce((width, child) => width + (child as HTMLElement).offsetWidth, 0);
+    this.compact.set(pills.offsetWidth > row.clientWidth - others);
   }
 
   /** The white pill under the link of the current page (none for a page out of the menu) */

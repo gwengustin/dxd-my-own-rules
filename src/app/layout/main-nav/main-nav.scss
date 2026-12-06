@@ -2,7 +2,8 @@
 @use 'fillet';
 
 // The pages, on the left (the free space of the header is after back / forward; on phones,
-// where back / forward are hidden, after the pages)
+// where back / forward are hidden, after the pages). When the pills do not fit: the button of the
+// phones (.compact)
 :host {
   position: relative;
   min-width: 0;
@@ -15,17 +16,25 @@
 }
 
 // The pages are one group: the pills side by side, touching, on one dark ground with round ends,
-// except in the corner of the window, where it is joined to it (square corner)
+// except in the corner of the window, where it is joined to it (square corner). Never cut nor
+// scrolled: when they do not fit (MainNav.compact), the button of the phones instead; they stay
+// there, hidden, to be measured
 .pills {
   position: relative;
-  min-width: 0;
+  flex: none;
   display: flex;
   align-items: center;
   border-radius: 0 var(--radius-200) var(--radius-200);
   background: var(--color-on-background-soft);
-  // Narrow tablets: the pills scroll sideways instead of wrapping
-  overflow-x: auto;
-  scrollbar-width: none;
+
+  :host(.compact) & {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: max-content;
+    visibility: hidden;
+    pointer-events: none;
+  }
 
   @include bp.mobile {
     display: none;
@@ -159,6 +168,10 @@
   display: none;
   flex: 0 1 auto;
   min-width: 0;
+
+  :host(.compact) & {
+    display: flex;
+  }
 
   @include bp.mobile {
     display: flex;
