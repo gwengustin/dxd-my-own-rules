@@ -63,6 +63,11 @@
   }
 }
 
+// Painted after the title of their group: their borders stay over the quarter circle of its tab
+.side-card {
+  position: relative;
+}
+
 .sort__check--hidden {
   visibility: hidden;
 }

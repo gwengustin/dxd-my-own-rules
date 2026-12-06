@@ -75,6 +75,12 @@ interface Link {
   toward?: Side;
   /** What is between the ends (a field, the damage diagram…): the link passes under them */
   under: HTMLElement[];
+  /**
+   * Elbow: what has a border beside the end of the right one (see `beside`), and where that end
+   * was when they were looked for
+   */
+  beside: HTMLElement[];
+  besideAt: string;
   path?: SVGPathElement;
   cut?: SVGPathElement;
   mask?: SVGMaskElement;
@@ -111,18 +117,18 @@ const STABLE_FRAMES = 5;
  * that follows its ends waits for them as long as it is not disconnected
  */
 const PENDING_TIMEOUT = 10000;
-/** Points along the neck */
-const SAMPLES = 48;
-
-/**
- * Fluid links between two elements side by side, e.g. the card of a side panel and the content
- * it opens: they join like two drops (metaball look). The end of each one stretches out towards
 /**
  * How high (cells) the ends must face each other to be joined: half a cell, so a card facing the
  * top of a page that starts lower (the invoice under the hours) is joined by a thinner neck, never
  * by a thread. With an elbow, the elbow is taken under one cell (see `low`)
  */
 const MIN_FACING = 0.5;
+/** Points along the neck */
+const SAMPLES = 48;
+
+/**
+ * Fluid links between two elements side by side, e.g. the card of a side panel and the content
+ * it opens: they join like two drops (metaball look). The end of each one stretches out towards
  * the other, the two meet and merge into a neck as high as where both are, which rounds into
  * their edges where they go on above or under it (hollow quarter circle of one cell at most,
  * along their round corners too). Breaking, the neck pinches in the middle and each part goes
@@ -173,6 +179,8 @@ export class FluidLinkService {
       last: null,
       clips: [clipsOf(left.element), clipsOf(right.element)],
       under: [],
+      beside: [],
+      besideAt: '',
     });
     this.run();
   }
@@ -350,11 +358,32 @@ export class FluidLinkService {
     const ends = link.ends.map((end, i) =>
       end.box ? '' : roundedRect(i === 0 ? shape.l : shape.r, end.overlap ?? 0),
     );
-    // It passes under what is between them (cut out), over the pictures
-    const under = link.under
+    // It passes under what is between them (cut out), over the pictures; and under the border of
+    // what is beside the end of an elbow
+    const under = [...link.under, ...(shape.low ? this.beside(link, shape.r) : [])]
       .filter((element) => element.isConnected)
       .map((element) => roundedRect(boxOf({ element }), 0));
     link.cut!.setAttribute('d', [...ends, ...under].join(' '));
+  }
+
+  /**
+   * Elbow: the white space rounding beside the end of the right one goes 1px over what is next to
+   * that end (no light seam with its grey ground), e.g. "Add a vehicle", the last line of the
+   * worksheet. What has a border there is cut out of the link: the grey stays under the border.
+   * Looked for again when that end moves
+   */
+  private beside(link: Link, r: LinkBox): HTMLElement[] {
+    const at = `${Math.round(r.right)},${Math.round(r.bottom)}`;
+    if (link.besideAt === at) return link.beside;
+    link.besideAt = at;
+    const found = new Set<HTMLElement>();
+    for (let x = r.right + 1; x < r.right + cellSize(); x += 4) {
+      const hit = document.elementFromPoint(x, r.bottom - 0.5);
+      const box = hit instanceof HTMLElement ? borderedBox(hit, link.ends[1].element) : null;
+      if (box) found.add(box);
+    }
+    link.beside = [...found];
+    return link.beside;
   }
 
   private create(link: Link): void {
@@ -662,6 +691,18 @@ function shows(element: HTMLElement): boolean {
   const style = getComputedStyle(element);
   if (style.backgroundImage !== 'none') return true;
   if (!/^(transparent|rgba\(0, 0, 0, 0\))$/.test(style.backgroundColor)) return true;
+  return hasBorder(style);
+}
+
+/** What is at a point, or its nearest parent, with a border (not one holding `end`) */
+function borderedBox(hit: HTMLElement, end: HTMLElement): HTMLElement | null {
+  for (let element: HTMLElement | null = hit; element && !element.contains(end); element = element.parentElement) {
+    if (hasBorder(getComputedStyle(element))) return element;
+  }
+  return null;
+}
+
+function hasBorder(style: CSSStyleDeclaration): boolean {
   return (['Top', 'Right', 'Bottom', 'Left'] as const).some(
     (side) => parseFloat(style[`border${side}Width`]) > 0 && style[`border${side}Style`] !== 'none',
   );

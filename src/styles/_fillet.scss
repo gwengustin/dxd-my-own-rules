@@ -2,18 +2,22 @@
 // on $at, a corner of the box ('100% 0': top right…), transparent inside it. Joins two grey
 // shapes with a round inner corner (a title tab to its lines, the band of a page, the current
 // page of the menu to the page). The box is usually 1px larger than $size and goes 1px over
-// what it joins, so no light seam shows
+// what it joins, so no light seam shows. The grey always stays under the borders: what has a
+// border where it goes over (a field, a card, a row) is painted after it (positioned, and after it
+// in the page; or the corner is the ::before of what holds them)
+@function hollow-corner-gradient($at, $color: var(--color-neutral), $size: var(--cell-size)) {
+  @return radial-gradient(circle at #{$at}, transparent calc(#{$size} - 0.5px), #{$color} #{$size});
+}
+
+// The same quarter circle as the background of an element
 @mixin hollow-corner($at, $color: var(--color-neutral), $size: var(--cell-size)) {
-  background: radial-gradient(
-    circle at #{$at},
-    transparent calc(#{$size} - 0.5px),
-    #{$color} #{$size}
-  );
+  background: hollow-corner-gradient($at, $color, $size);
 }
 
 // A title tab (.title-tab, with its arrow) joined to its lines under it: grey under its bottom
 // half down to them, from one cell in from the left (like their ground), and after it a hollow
-// quarter circle of one cell. On the element holding the tab (and its arrow)
+// quarter circle of one cell. On the element holding the tab (and its arrow). The quarter circle
+// goes 1px over the first line: the lines are painted after it (positioned), their borders over it
 @mixin tab-join {
   position: relative;
   background: linear-gradient(var(--color-neutral), var(--color-neutral)) right bottom /

@@ -44,10 +44,20 @@
   }
 }
 
+// Along the details, and on its right under them the white space rounding into the band (hollow
+// quarter circle of one cell, 1px over the fields): in this pseudo-element, painted before the
+// fields, so their borders stay over it. The quarter circle stops 1px above the end of this part
+// of the band, which goes 1px over the vehicles
 .client-fields::before {
   top: 0;
   bottom: calc(-1 * var(--space-800) - 1px);
+  width: calc(2 * var(--cell-size) + 1px);
   border-radius: var(--radius-200) 0 0 0;
+  background:
+    fillet.hollow-corner-gradient('100% 100%') right 0 bottom 1px /
+      calc(var(--cell-size) + 1px) calc(var(--cell-size) + 1px) no-repeat,
+    linear-gradient(var(--color-neutral), var(--color-neutral)) left top /
+      calc(var(--cell-size) + 2px) 100% no-repeat;
 }
 
 .client-vehicles {
@@ -85,7 +95,7 @@
 // worksheet: pills touching each other (the ones of a row as high as each other), on a grey ground
 // that fills the gaps between their round ends inside the grid; the gaps on the edges stay open.
 // With the band, on the left the ground joins it, and under the fields the white space rounds
-// into it (hollow quarter circle of one cell)
+// into it (hollow quarter circle of one cell: .client-fields::before)
 .client-fields {
   position: relative;
   display: grid;
@@ -99,17 +109,6 @@
         no-repeat,
       linear-gradient(var(--color-neutral), var(--color-neutral)) left var(--cell-size) /
         calc(100% - var(--cell-size)) calc(100% - 2 * var(--cell-size)) no-repeat;
-  }
-
-  .client-sheet--band &::after {
-    content: '';
-    position: absolute;
-    top: calc(100% - 1px);
-    left: -1px;
-    width: calc(var(--cell-size) + 1px);
-    height: calc(var(--cell-size) + 1px);
-    @include fillet.hollow-corner('100% 100%');
-    pointer-events: none;
   }
 
   @include bp.area-below(bp.$width-xs) {
