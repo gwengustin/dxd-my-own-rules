@@ -305,6 +305,7 @@
     "deleteMessage": "Le client « {{name}} » et ses véhicules seront supprimés.",
     "archive": "Archiver le client",
     "archiveHint": "Le client a des fiches de travail : il est archivé (conservé avec ses documents) au lieu d’être supprimé",
+    "archiveBlocked": "Le client a encore des fiches ouvertes ou des factures non payées : il pourra être archivé une fois ses fiches facturées et ses factures payées",
     "restore": "Restaurer le client",
     "archivedNotice": "Archivé : conservé avec ses fiches et factures, plus proposé sur les nouvelles fiches.",
     "archivedGroup": "Archivés"

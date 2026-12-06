@@ -19,36 +19,10 @@
 
   @if (client(); as c) {
     <div class="page-content">
-      <!-- With worksheets / invoices: archive (kept, can be restored). Without: delete -->
-      <div class="client-actions">
-        @if (c.archived) {
-          <button type="button" class="button" (click)="setArchived(c, false)">
-            <app-icon name="unarchive" size="small" />
-            {{ 'clients.restore' | translate }}
-          </button>
-          <p class="archived-notice" role="status">{{ 'clients.archivedNotice' | translate }}</p>
-        } @else if (hasWorksheets()) {
-          <button
-            type="button"
-            class="button"
-            [attr.title]="'clients.archiveHint' | translate"
-            (click)="setArchived(c, true)"
-          >
-            <app-icon name="archive" size="small" />
-            {{ 'clients.archive' | translate }}
-          </button>
-        } @else {
-          <button
-            type="button"
-            class="button"
-            aria-haspopup="dialog"
-            (click)="confirmDelete.set(true)"
-          >
-            <app-icon name="delete" size="small" />
-            {{ 'clients.delete' | translate }}
-          </button>
-        }
-      </div>
+      <!-- Archived client: grey notice above it ("Restore" is at the top right of the client) -->
+      @if (c.archived) {
+        <p class="notice" role="status">{{ 'clients.archivedNotice' | translate }}</p>
+      }
       <!-- The client: its details, vehicles, worksheets and invoices. With the side panel open, like
            the worksheet: on their left a grey band, joined by the card shown -->
       <div class="client-sheet" [class.client-sheet--band]="layout.sidebarOpen()" #sheet>
@@ -57,7 +31,7 @@
           <h2 class="visually-hidden" id="client-details">
             {{ c.name || ('clients.untitled' | translate) }}
           </h2>
-          <label class="field">
+          <label class="field client-fields__name">
             <span class="field__label">{{ 'clients.name' | translate }}</span>
             <app-clearable>
               <input
@@ -70,7 +44,43 @@
               />
             </app-clearable>
           </label>
-          <label class="field">
+          <!-- The actions of the page, on the right of the name, apart from the fields (like those of
+               the worksheet). With worksheets / invoices: archive (kept, can be restored). Without:
+               delete -->
+          <div class="client-actions">
+            @if (c.archived) {
+              <button type="button" class="button" appSnap="inline" (click)="setArchived(c, false)">
+                <app-icon name="unarchive" size="small" />
+                {{ 'clients.restore' | translate }}
+              </button>
+            } @else if (hasWorksheets()) {
+              <!-- Not while it has open worksheets or unpaid invoices -->
+              <button
+                type="button"
+                class="button"
+                appSnap="inline"
+                [disabled]="archiveBlocked()"
+                [attr.title]="(archiveBlocked() ? 'clients.archiveBlocked' : 'clients.archiveHint') | translate"
+                (click)="setArchived(c, true)"
+              >
+                <app-icon name="archive" size="small" />
+                {{ 'clients.archive' | translate }}
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="button"
+                appSnap="inline"
+                aria-haspopup="dialog"
+                (click)="confirmDelete.set(true)"
+              >
+                <app-icon name="delete" size="small" />
+                {{ 'clients.delete' | translate }}
+              </button>
+            }
+          </div>
+          <!-- On the row under the name: how the client pays -->
+          <label class="field client-fields__double">
             <span class="field__label">{{ 'clients.rate' | translate }}</span>
             <app-select
               [value]="c.rateId || invoices.company()?.defaultRateId || ''"

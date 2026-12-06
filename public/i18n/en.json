@@ -313,6 +313,7 @@
     "deleteMessage": "The client \"{{name}}\" and its vehicles will be deleted.",
     "archive": "Archive the client",
     "archiveHint": "The client has worksheets: it is archived (kept with its documents) instead of deleted",
+    "archiveBlocked": "The client still has open worksheets or unpaid invoices: it can be archived once its worksheets are invoiced and its invoices paid",
     "restore": "Restore the client",
     "archivedNotice": "Archived: kept with its worksheets and invoices, not suggested on new worksheets.",
     "archivedGroup": "Archived"

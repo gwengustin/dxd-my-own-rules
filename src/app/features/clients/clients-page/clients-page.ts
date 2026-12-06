@@ -170,6 +170,13 @@ export class ClientsPage {
 
   /** A client with worksheets (and their invoices) is archived instead of deleted */
   protected readonly hasWorksheets = computed(() => this.clientWorksheets().length > 0);
+  /** Archived once everything is closed: not while it has open worksheets or unpaid invoices */
+  protected readonly archiveBlocked = computed(() => {
+    const id = this.client()?.id;
+    if (!id) return false;
+    const { openWorksheets, openInvoices, sentInvoices, overdueInvoices } = this.activity.of(id);
+    return openWorksheets + openInvoices + sentInvoices + overdueInvoices > 0;
+  });
   protected readonly confirmDelete = signal(false);
 
   constructor() {
@@ -222,6 +229,7 @@ export class ClientsPage {
 
   /** Archived: kept with its documents, listed under "Archived"; can be restored */
   protected setArchived(client: Client, archived: boolean): void {
+    if (archived && this.archiveBlocked()) return;
     this.clients.setArchived(client.id, archived);
   }
 
@@ -291,16 +299,18 @@ export class ClientsPage {
 
 /**
  * The grey band on the left of the client (.client-sheet--band): one cell wide, from the top of
- * its details to the bottom of its vehicles, its left corners round
+ * its name (under the actions when they are above it) to the bottom of its vehicles, its left
+ * corners round
  */
 function bandBox(sheet: HTMLElement): LinkBox {
   const rect = sheet.getBoundingClientRect();
+  const start = sheet.querySelector('.client-fields__name')?.getBoundingClientRect() ?? rect;
   const end = sheet.querySelector('.client-vehicles')?.getBoundingClientRect() ?? rect;
   const cell = parseFloat(getComputedStyle(sheet).getPropertyValue('--cell-size'));
   return {
     left: rect.left - cell,
     right: rect.left,
-    top: rect.top,
+    top: start.top,
     bottom: end.bottom,
     radii: [cell, 0, 0, cell],
   };

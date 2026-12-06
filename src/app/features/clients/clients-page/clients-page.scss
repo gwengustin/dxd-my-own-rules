@@ -7,7 +7,7 @@
 }
 
 // The page: global .page-content (styles.scss), a cell on each side like the worksheet (room for
-// the band of the client); the actions, then the client right under them
+// the band of the client); an archived client: its notice, then the client right under it
 .page-content {
   gap: var(--space-200);
   max-width: calc(var(--page-max-width) + 2 * var(--space-800));
@@ -47,10 +47,16 @@
 // Along the details, and on its right under them the white space rounding into the band (hollow
 // quarter circle of one cell, 1px over the fields): in this pseudo-element, painted before the
 // fields, so their borders stay over it. The quarter circle stops 1px above the end of this part
-// of the band, which goes 1px over the vehicles
+// of the band, which goes 1px over the vehicles. From the top of the name (under the actions when
+// they are above it)
 .client-fields::before {
   top: 0;
   bottom: calc(-1 * var(--space-800) - 1px);
+
+  @include bp.area-below(bp.$width-md) {
+    top: var(--control-height);
+  }
+
   width: calc(2 * var(--cell-size) + 1px);
   border-radius: var(--radius-200) 0 0 0;
   background:
@@ -70,49 +76,74 @@
   }
 }
 
-// Client details: name, street and rate on a full row; postcode and city side by side
-// Save / delete, where the client name heading was
-.client-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-200);
-}
-
-// Archived client: grey notice next to "Restore"
-.archived-notice {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  min-height: var(--control-height);
-  padding: var(--space-200) var(--space-400);
-  border-radius: var(--radius-200);
-  background: var(--color-neutral);
-}
-
-// Three columns: name + rate + cash payment, street (3), postcode (1) + city (2). As in the
-// worksheet: pills touching each other (the ones of a row as high as each other), on a grey ground
-// that fills the gaps between their round ends inside the grid; the gaps on the edges stay open.
-// With the band, on the left the ground joins it, and under the fields the white space rounds
-// into it (hollow quarter circle of one cell: .client-fields::before)
+// Three columns: the name (2) and on its right the actions of the page (1), apart from the fields
+// like those of the worksheet; the hourly rate (2) + cash payment (1), street (3), postcode (1) +
+// city (2). As in the worksheet: pills touching each other (the ones of a row as high as each
+// other), on a grey ground that fills the gaps between their round ends inside the grid: under the
+// name and under the rows below it, not under the actions; the gaps on the edges stay open. With
+// the band, on the left the ground joins it, and under the fields the white space rounds into it
+// (hollow quarter circle of one cell: .client-fields::before). Narrower, the actions are on a row
+// of their own above the name (the ground under the rows below); one column: a field per row
 .client-fields {
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  background: linear-gradient(var(--color-neutral), var(--color-neutral)) center /
-    calc(100% - 2 * var(--cell-size)) calc(100% - 2 * var(--cell-size)) no-repeat;
+  background:
+    linear-gradient(var(--color-neutral), var(--color-neutral)) var(--cell-size) var(--cell-size) /
+      calc(200% / 3 - 2 * var(--cell-size)) var(--control-height) no-repeat,
+    linear-gradient(var(--color-neutral), var(--color-neutral)) var(--cell-size)
+      calc(var(--control-height) + var(--cell-size)) / calc(100% - 2 * var(--cell-size))
+      calc(100% - var(--control-height) - 2 * var(--cell-size)) no-repeat;
 
   .client-sheet--band & {
     background:
       linear-gradient(var(--color-neutral), var(--color-neutral)) left top / var(--cell-size) 100%
         no-repeat,
       linear-gradient(var(--color-neutral), var(--color-neutral)) left var(--cell-size) /
-        calc(100% - var(--cell-size)) calc(100% - 2 * var(--cell-size)) no-repeat;
+        calc(200% / 3 - var(--cell-size)) var(--control-height) no-repeat,
+      linear-gradient(var(--color-neutral), var(--color-neutral)) left
+        calc(var(--control-height) + var(--cell-size)) / calc(100% - var(--cell-size))
+        calc(100% - var(--control-height) - 2 * var(--cell-size)) no-repeat;
+  }
+
+  @include bp.area-below(bp.$width-md) {
+    background: linear-gradient(var(--color-neutral), var(--color-neutral)) var(--cell-size)
+      calc(var(--control-height) + var(--cell-size)) / calc(100% - 2 * var(--cell-size))
+      calc(100% - var(--control-height) - 2 * var(--cell-size)) no-repeat;
+
+    .client-sheet--band & {
+      background:
+        linear-gradient(var(--color-neutral), var(--color-neutral)) left var(--control-height) /
+          var(--cell-size) calc(100% - var(--control-height)) no-repeat,
+        linear-gradient(var(--color-neutral), var(--color-neutral)) left
+          calc(var(--control-height) + var(--cell-size)) / calc(100% - var(--cell-size))
+          calc(100% - var(--control-height) - 2 * var(--cell-size)) no-repeat;
+    }
   }
 
   @include bp.area-below(bp.$width-xs) {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.client-fields__name {
+  grid-column: span 2;
+
+  @include bp.area-below(bp.$width-md) {
+    grid-column: 1 / -1;
+  }
+}
+
+// Archive / delete / restore: at the top right, on the right of the name (one control high, like
+// it); narrower, on their own row above it, still on the right
+.client-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+
+  @include bp.area-below(bp.$width-md) {
+    grid-column: 1 / -1;
+    order: -1;
   }
 }
 
