@@ -36,15 +36,16 @@ const MATERIAL_SYMBOLS = {
   show: 'visibility',
   undo: 'undo',
   unarchive: 'unarchive',
-  // Side panels: the arrow points where the panel goes (the left one closes to the left…)
-  'left-panel-close': 'arrow_back',
-  'left-panel-open': 'arrow_forward',
+  // Side panels: the menu icon with its arrow, which points where the panel goes (the left one
+  // closes to the left…): mirrored when it points to the right (FLIPPED). A collapsed panel on the
+  // right shows its own icon and name instead
+  'left-panel-close': 'menu_open',
+  'left-panel-open': 'menu_open',
   language: 'language',
   lift: 'car_repair',
   menu: 'menu',
   'plus-circle': 'add_circle',
-  'right-panel-close': 'arrow_forward',
-  'right-panel-open': 'arrow_back',
+  'right-panel-close': 'menu_open',
   search: 'search',
   send: 'send',
   settings: 'settings',
@@ -57,6 +58,9 @@ const MATERIAL_SYMBOLS = {
 } as const;
 
 export type IconName = keyof typeof MATERIAL_SYMBOLS;
+
+/** Drawn mirrored (left / right): Material Symbols has no glyph for them */
+const FLIPPED: ReadonlySet<IconName> = new Set<IconName>(['left-panel-open', 'right-panel-close']);
 
 /** Every icon of the app (design system page) */
 export const ICON_NAMES = Object.keys(MATERIAL_SYMBOLS) as IconName[];
@@ -72,6 +76,7 @@ export type IconSize = 'small' | 'medium' | 'large' | 'xlarge';
     'aria-hidden': 'true',
     translate: 'no',
     '[style.--icon-size]': 'sizeVar()',
+    '[style.transform]': 'flipped() ? "scaleX(-1)" : null',
   },
   styles: `
     // Material Symbols keep ~1/6 of empty margin around each glyph: the glyph is
@@ -96,5 +101,6 @@ export class Icon {
   readonly size = input<IconSize>('medium');
 
   protected readonly symbol = computed(() => MATERIAL_SYMBOLS[this.name()]);
+  protected readonly flipped = computed(() => FLIPPED.has(this.name()));
   protected readonly sizeVar = computed(() => `var(--icon-size-${this.size()})`);
 }

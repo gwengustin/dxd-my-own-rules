@@ -181,8 +181,8 @@
 
   // The round button at the top of the panel (open or collapsed) joins the header, along the edge
   // of the window: grey behind its top corner and up to the middle of the header, where it meets
-  // the round end of the pill above (the header has no background). Not on phones (the rails are
-  // a toolbar there)
+  // the round end of the pill above (the header has no background). From its top, as it may be a
+  // taller pill (.rail__pill). Not on phones (the rails are a toolbar there)
   .panel__title .panel__button,
   .rail .panel__button {
     position: relative;
@@ -191,7 +191,7 @@
     &::before {
       content: '';
       position: absolute;
-      bottom: 50%;
+      top: calc(var(--control-height) / -2);
       #{$side}: 0;
       z-index: -1;
       width: 50%;
@@ -217,17 +217,55 @@
     align-items: center;
     gap: var(--space-400);
 
+    // Phones: a toolbar under the header, its button against the edge of the window on its side,
+    // as on larger screens
     @include bp.mobile {
       width: 100%;
       flex-direction: row;
-      justify-content: center;
+      justify-content: if($side == left, flex-start, flex-end);
       gap: var(--space-200);
-      padding: var(--space-200) var(--space-400);
 
-      .panel__button {
+      .panel__button:not(.rail__pill) {
         width: var(--control-height);
         height: var(--control-height);
       }
+    }
+  }
+
+  // Collapsed, the grey button can hold the name of the panel (vocal notes): it grows down into a
+  // pill, its icon where it was, then the name turned 90° (read from top to bottom); its height
+  // rounded up to whole cells (appSnap). Phones: the name horizontal, after the icon
+  .rail__pill {
+    height: auto;
+    // Round ends of one cell, on the circles of the grid (a circle would make it an ellipse)
+    border-radius: var(--radius-200);
+    min-height: var(--control-height);
+    grid-auto-flow: row;
+    align-content: start;
+    justify-items: center;
+    gap: var(--space-400);
+    padding-block: calc((var(--control-height) - var(--icon-size-medium)) / 2)
+      calc((var(--control-height) - var(--icon-size-medium)) / 2 + var(--snap-y, 0px));
+
+    @include bp.mobile {
+      width: auto;
+      grid-auto-flow: column;
+      align-content: center;
+      align-items: center;
+      padding: 0 calc(var(--space-400) + var(--space-200)) 0 var(--space-400);
+    }
+  }
+
+  .rail__label {
+    writing-mode: vertical-rl;
+    font-family: var(--font-heading);
+    font-size: var(--font-size-subheading);
+    line-height: var(--line-height-single);
+    text-rendering: geometricPrecision;
+    white-space: nowrap;
+
+    @include bp.mobile {
+      writing-mode: horizontal-tb;
     }
   }
 

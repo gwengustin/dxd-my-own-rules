@@ -470,7 +470,7 @@
       "problemAnswer1": "La Kia de Fabrice",
       "problemAnswer2": "Le Bus de Matthieu",
       "iconSource": "Toutes les icônes viennent de Google Material Symbols (style Outlined), chargées depuis Google Fonts.",
-      "iconRule": "Une taille par usage. Petite : à côté d’un texte. Moyenne : seule dans un bouton icône (tous les boutons ronds gris : panneaux latéraux, en-tête, recherche…). Grande : seule dans un bouton icône principal (noir). Très grande : l’image de l’élément."
+      "iconRule": "Une taille par usage. Petite : à côté d’un texte. Moyenne : seule dans un bouton icône (tous les boutons ronds gris : panneaux latéraux, en-tête, recherche…), tous les chevrons (flèche d’une liste, accordéon, onglet de titre) et le menu du compte. Grande : seule dans un bouton icône principal (noir). Très grande : l’image de l’élément."
     },
     "panel": {
       "title": "Tokens",
@@ -526,8 +526,8 @@
       "opacity-disabled": "Boutons et champs désactivés, cases des lignes faites, texte masqué de la facture.",
       "overlay-backdrop": "Derrière une boîte de dialogue, ou un panneau ouvert sur petit écran.",
       "color-error-hover": "Survol des boutons rouges (confirmation de suppression).",
-      "icon-size-small": "Icône à côté d’un texte : boutons texte, menus, champs, puces, badges, liens.",
-      "icon-size-medium": "Icône seule dans un bouton icône, ou seule au bout d’une ligne (flèche d’une ligne de lien).",
+      "icon-size-small": "Icône à côté d’un texte : boutons texte, menus (sauf le menu du compte), champs, puces, badges, liens.",
+      "icon-size-medium": "Icône seule dans un bouton icône, tous les chevrons (flèche d’une liste, accordéon, onglet de titre), le menu du compte, ou seule au bout d’une ligne (flèche d’une ligne de lien).",
       "icon-size-large": "Icône seule dans un bouton icône principal (noir).",
       "icon-size-xlarge": "Image qui représente l’élément : logo du véhicule, carte client, photo à ajouter.",
       "field-button-size": "Bouton dans un champ (effacer, masquer, supprimer) et flèche d’une liste.",
@@ -589,7 +589,6 @@
       "left-panel-close": "Replier le panneau latéral",
       "left-panel-open": "Ouvrir le panneau latéral",
       "right-panel-close": "Replier les notes vocales",
-      "right-panel-open": "Ouvrir les notes vocales",
       "language": "Langue",
       "menu": "Menu (téléphones)",
       "more": "Plus d’actions",

@@ -38,6 +38,13 @@
   }
 }
 
+// Phones: undo / redo touch the account button (no room to lose)
+.account {
+  @include bp.mobile {
+    margin-left: calc(-1 * var(--space-800));
+  }
+}
+
 // Language, in the user menu: a row like the others, the EN | FR switch on the right
 .account__language {
   cursor: default;

@@ -17,6 +17,7 @@ import { DatePipe } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Icon } from '../../shared/icon/icon';
 import { Clearable } from '../../shared/clearable/clearable';
+import { SnapToGrid } from '../../shared/snap-to-grid/snap-to-grid';
 import { TranscriptChange, TranscriptMessage } from '../../core/models/transcript.model';
 import { TranscriptChangeCard } from '../transcript-change/transcript-change';
 import { DateFilter } from '../../shared/date-filter/date-filter';
@@ -40,7 +41,7 @@ interface TranscriptDay {
  */
 @Component({
   selector: 'app-transcript-panel',
-  imports: [DatePipe, TranslatePipe, Icon, Clearable, TranscriptChangeCard, DateFilter, PanelResize],
+  imports: [DatePipe, TranslatePipe, Icon, Clearable, TranscriptChangeCard, DateFilter, PanelResize, SnapToGrid],
   templateUrl: './transcript-panel.html',
   styleUrl: './transcript-panel.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -112,15 +112,16 @@
   </aside>
 } @else {
   <button type="button" class="rail" [attr.aria-expanded]="false" (click)="openChange.emit(true)">
-    <!-- Its icon; the number of changed tokens on the round button -->
-    <span class="icon-button icon-button--secondary panel__button">
+    <!-- Its icon and its name (turned 90°) in the grey button, like the vocal notes; the number of
+         changed tokens on it -->
+    <span class="icon-button icon-button--secondary panel__button rail__pill" appSnap>
       <app-icon name="edit" />
+      <span class="rail__label">{{ 'designSystem.panel.title' | translate }}</span>
       @if (ds.changedCount(); as count) {
         <span class="problem-badge rail__badge" [attr.aria-label]="'designSystem.panel.changed' | translate: { count }">{{
           count
         }}</span>
       }
     </span>
-    <span class="visually-hidden">{{ 'designSystem.panel.title' | translate }}</span>
   </button>
 }

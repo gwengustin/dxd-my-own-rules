@@ -5,6 +5,7 @@ import { PanelWidthService } from '../../../core/services/panel-width.service';
 import { Icon } from '../../../shared/icon/icon';
 import { Clearable } from '../../../shared/clearable/clearable';
 import { PanelResize } from '../../../shared/panel-resize/panel-resize';
+import { SnapToGrid } from '../../../shared/snap-to-grid/snap-to-grid';
 
 const HEX_COLOR = /^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 
@@ -15,7 +16,7 @@ const HEX_COLOR = /^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
  */
 @Component({
   selector: 'app-token-panel',
-  imports: [TranslatePipe, Icon, Clearable, PanelResize],
+  imports: [TranslatePipe, Icon, Clearable, PanelResize, SnapToGrid],
   templateUrl: './token-panel.html',
   styleUrl: './token-panel.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

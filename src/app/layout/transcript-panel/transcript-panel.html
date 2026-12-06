@@ -129,16 +129,16 @@
 }
 @if (!open()) {
   <button type="button" class="rail" [attr.aria-expanded]="false" (click)="openChange.emit(true)">
-    <!-- Its icon; the number of problems on the round button -->
-    <span class="icon-button icon-button--secondary panel__button">
+    <!-- Its icon and its name (turned 90°) in the grey button; the number of problems on it -->
+    <span class="icon-button icon-button--secondary panel__button rail__pill" appSnap>
       <app-icon name="transcript" />
+      <span class="rail__label">{{ 'transcript.rail' | translate }}</span>
       @if (problemCount(); as count) {
         <span class="problem-badge rail__badge" [attr.aria-label]="'transcript.problems' | translate: { count }">{{
           count
         }}</span>
       }
     </span>
-    <span class="visually-hidden">{{ 'transcript.rail' | translate }}</span>
   </button>
 }
 

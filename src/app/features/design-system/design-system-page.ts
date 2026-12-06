@@ -49,7 +49,6 @@ const ICON_GROUPS: { id: string; icons: IconName[] }[] = [
       'left-panel-close',
       'left-panel-open',
       'right-panel-close',
-      'right-panel-open',
     ],
   },
   {
