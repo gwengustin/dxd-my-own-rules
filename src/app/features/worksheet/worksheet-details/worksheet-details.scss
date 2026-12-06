@@ -1,73 +1,121 @@
+@use 'breakpoints' as bp;
+@use 'fillet';
+
 :host {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-600);
+  gap: var(--space-800);
 
-  @container work-area (max-width: 760px) {
+  @include bp.area-below(bp.$width-sm) {
     flex-direction: column;
     align-items: stretch;
   }
 }
 
-// Actions of the page above the fields; the damage diagram is on the right of both
+// The fields; the actions of the page and the damage diagram are on the right
 .main {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-400);
 }
 
+// Pills touching each other (the two of a row as high as each other), on a grey ground that fills
+// the gaps between their round ends inside the grid. The gaps on the edges stay open (like the
+// menu): the ground is one cell in from them. With the band of the page, on the left the ground
+// joins it, and under it the white space rounds into the band (hollow quarter circle of one cell)
 .fields {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-200);
+  // Columns on the grid: the first one a whole number of cells, the second the rest
+  grid-template-columns: round(down, 50%, var(--cell-size)) minmax(0, 1fr);
+  background: linear-gradient(var(--color-neutral), var(--color-neutral)) center /
+    calc(100% - 2 * var(--cell-size)) calc(100% - 2 * var(--cell-size)) no-repeat;
 
-  @container work-area (max-width: 480px) {
+  :host(.with-band) & {
+    background:
+      linear-gradient(var(--color-neutral), var(--color-neutral)) left top / var(--cell-size) 100% no-repeat,
+      linear-gradient(var(--color-neutral), var(--color-neutral)) left var(--cell-size) /
+        calc(100% - var(--cell-size)) calc(100% - 2 * var(--cell-size)) no-repeat;
+  }
+
+  :host(.with-band) &::before {
+    content: '';
+    position: absolute;
+    top: calc(100% - 1px);
+    left: -1px;
+    width: calc(var(--cell-size) + 1px);
+    height: calc(var(--cell-size) + 1px);
+    @include fillet.hollow-corner('100% 100%');
+    pointer-events: none;
+  }
+
+  @include bp.area-below(bp.$width-xs) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-// Field + icon button (vehicle → vehicle info): the label stays aligned with
-// its row neighbour; the button sits at the top of the field, centred on its first row
-// (label height + label gap, minus half the extra size of the primary button)
+// The client and, before the name, the red dot of a client who pays cash
+.client-value {
+  display: flex;
+  align-items: center;
+  gap: var(--space-100);
+
+  // Its arrow and list stay placed on the field, as when it is right in it (see .field)
+  app-combobox {
+    position: static;
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+// Field + round button (vehicle → vehicle info), touching
 .field-row {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-200);
 
   .field {
     flex: 1;
     align-self: stretch;
   }
+}
 
-  .icon-button {
-    margin-top: calc(var(--font-size-medium) * var(--line-height-body) + var(--space-200) - var(--space-100) / 2);
+// Actions of the page, then the damage diagram right under them
+.aside {
+  flex: none;
+  width: var(--damage-diagram-width);
+  display: flex;
+  flex-direction: column;
+
+  @include bp.area-below(bp.$width-sm) {
+    width: 100%;
   }
-
 }
 
 .damage {
-  flex: none;
-  width: var(--damage-diagram-width);
   margin: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-100);
 
-  @container work-area (max-width: 760px) {
+  @include bp.area-below(bp.$width-sm) {
     width: 100%;
     max-width: var(--damage-diagram-width);
     align-self: center;
   }
 }
 
+// A fluid link crossing the diagram goes over it (FluidLinkService: not something to pass under)
 .damage__diagram {
   position: relative;
-  background: var(--color-background-default);
+  background: var(--color-surface);
+  border-radius: var(--radius-200);
 
+  // Rounded like the cards (on the image itself: the marks near the edges are not clipped)
   img {
     display: block;
+    border-radius: var(--radius-200);
     width: 100%;
     aspect-ratio: 348 / 246;
     object-fit: cover;
@@ -83,44 +131,14 @@
   position: absolute;
   display: grid;
   place-content: center;
-  width: var(--icon-size-small);
-  height: var(--icon-size-small);
+  width: var(--icon-size-medium);
+  height: var(--icon-size-medium);
   transform: translate(-50%, -50%);
-  color: var(--color-damage-mark);
+  color: var(--color-error);
 }
 
-// Damage tool selector: 0 or 1 tool active; the active one marks the diagram on click
+// Damage tool selector (global .segmented): 0 or 1 tool active; the active one marks the
+// diagram on click. Centred under the diagram
 .damage__legend {
-  display: flex;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: var(--space-200);
-}
-
-.damage__legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-100);
-  padding: var(--space-050) var(--space-200);
-  border-radius: var(--radius-full);
-  color: var(--color-text-default);
-
-  // Only the marker uses the damage color, the label keeps the text color
-  app-icon {
-    color: var(--color-damage-marker);
-  }
-
-  &:hover {
-    background: var(--color-background-hover);
-  }
-
-  &--active,
-  &--active:hover {
-    background: var(--color-background-brand);
-    color: var(--color-text-on-brand);
-
-    app-icon {
-      color: var(--color-icon-on-brand);
-    }
-  }
 }

@@ -30,7 +30,7 @@
       <!-- Hidden (space kept for alignment) while the note is shown -->
       <button
         type="button"
-        class="icon-button line__note-toggle"
+        class="icon-button icon-button--inline line__note-toggle"
         [class.line__note-toggle--hidden]="noteOpen() || locked()"
         [attr.aria-label]="'line.addNote' | translate"
         (click)="openNote()"
@@ -41,7 +41,7 @@
       <!-- "Other" lines: delete instead of note (hidden on the trailing empty line) -->
       <button
         type="button"
-        class="icon-button line__note-toggle"
+        class="icon-button icon-button--inline line__note-toggle"
         [class.line__note-toggle--hidden]="!removable() || locked()"
         [attr.aria-label]="'line.remove' | translate"
         (click)="remove.emit()"

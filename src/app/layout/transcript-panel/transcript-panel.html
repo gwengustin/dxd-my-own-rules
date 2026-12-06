@@ -1,25 +1,21 @@
-@if (open()) {
+<!-- Closing: still shown, sliding out over the rail (PanelLeave) -->
+@if (open() || leave.leaving()) {
   <aside
     class="panel"
     [attr.aria-label]="'transcript.title' | translate"
-    [style.--transcript-width.px]="transcript.width()"
+    [style.--panel-chosen-width.px]="widths.width('transcript')"
+    (animationend)="leave.animationEnd($event)"
   >
     <!-- Drag (or arrow keys) to change the width of the panel; double click: default width -->
     <div
-      class="resize"
-      role="separator"
-      tabindex="0"
-      aria-orientation="vertical"
-      [attr.aria-label]="'transcript.resize' | translate"
-      [attr.title]="'transcript.resize' | translate"
-      (pointerdown)="startResize($event)"
-      (dblclick)="resetWidth()"
-      (keydown.arrowleft)="resizeBy(16)"
-      (keydown.arrowright)="resizeBy(-16)"
+      appPanelResize="transcript"
+      side="right"
+      [attr.aria-label]="'common.resizePanel' | translate"
+      [attr.title]="'common.resizePanel' | translate"
     ></div>
     <div class="panel__head">
-      <button type="button" class="panel__title" [attr.aria-expanded]="true" (click)="openChange.emit(false)">
-        <span class="icon-button icon-button--primary"><app-icon name="right-panel-close" /></span>
+      <button type="button" class="panel__title" [attr.aria-expanded]="true" (click)="close()">
+        <span class="icon-button icon-button--secondary panel__button"><app-icon [name]="leave.leaving() ? 'transcript' : 'right-panel-close'" /></span>
         <h2 class="text-heading">{{ 'transcript.title' | translate }}</h2>
         @if (problemCount(); as count) {
           <span class="problem-badge" [attr.aria-label]="'transcript.problems' | translate: { count }">{{ count }}</span>
@@ -51,7 +47,7 @@
         <button type="button" class="filter-chip" [attr.aria-label]="'transcript.clearDate' | translate" (click)="dateFilter.set(null)">
           <app-icon name="calendar" size="small" />
           {{ date | date: 'dd.MM.yyyy' }}
-          <app-icon name="close" size="small" />
+          <app-icon name="close" />
         </button>
       }
     </div>
@@ -59,7 +55,7 @@
     <div #scroller class="panel__scroll" aria-live="polite" (scroll)="transcript.scrollTop = scroller.scrollTop">
       @for (day of days(); track day.date) {
         <section class="day" [class.day--today]="day.date === today">
-          <h3 class="day__date">
+          <h3 class="day__date text-subheading">
             @if (day.date === today) {
               {{ 'transcript.today' | translate }} ·
             }
@@ -80,24 +76,45 @@
               </div>
             } @else {
               @let problem = transcript.isProblem(message);
+              @let choice = transcript.choice(message);
               <div class="message message--assistant" [class.message--problem]="problem">
                 <div class="message__body">
-                  @if (message.problem) {
+                  @if (problem) {
                     <p class="message__no-action text-small text-strong">
-                      <app-icon name="close" size="small" />
+                      <app-icon name="close" />
                       {{ 'transcript.noAction' | translate }}
                     </p>
                   }
                   <p>{{ transcript.text(message) }}</p>
+                  <!-- Not understood: the two most likely answers (what they change is applied), or
+                       just marked as read -->
                   @if (problem) {
-                    <button type="button" class="button message__validate" (click)="transcript.validate(message.id)">
-                      <app-icon name="mark-read" size="small" />
-                      {{ 'transcript.validate' | translate }}
-                    </button>
+                    <div class="message__answers">
+                      @for (option of message.options ?? []; track $index) {
+                        <button type="button" class="button" (click)="transcript.choose(message, $index)">
+                          {{ transcript.localized(option.label) }}
+                        </button>
+                      }
+                      <button type="button" class="button-subtle" (click)="transcript.validate(message.id)">
+                        <app-icon name="mark-read" />
+                        {{ 'transcript.validate' | translate }}
+                      </button>
+                    </div>
                   }
                   <!-- What was changed: click to open the worksheet / invoice on that element -->
                   @for (change of message.changes ?? []; track $index) {
-                    <app-transcript-change [change]="change" (show)="show(change)" />
+                    <app-transcript-change [attr.data-change]="message.id + '/' + $index" [change]="change" (show)="show(change, $event)" />
+                  }
+                  <!-- The answer chosen: what was then done -->
+                  @if (choice) {
+                    <p>{{ transcript.localized(choice.reply) }}</p>
+                    @for (change of choice.changes ?? []; track $index) {
+                      <app-transcript-change
+                        [attr.data-change]="message.id + '/answer/' + $index"
+                        [change]="change"
+                        (show)="show(change, $event)"
+                      />
+                    }
                   }
                 </div>
               </div>
@@ -109,14 +126,19 @@
       }
     </div>
   </aside>
-} @else {
+}
+@if (!open()) {
   <button type="button" class="rail" [attr.aria-expanded]="false" (click)="openChange.emit(true)">
-    <span class="icon-button icon-button--primary"><app-icon name="transcript" /></span>
-    <span class="rail__label text-heading">{{ 'transcript.rail' | translate }}</span>
-    <!-- Under the vertical title -->
-    @if (problemCount(); as count) {
-      <span class="problem-badge" [attr.aria-label]="'transcript.problems' | translate: { count }">{{ count }}</span>
-    }
+    <!-- Its icon and its name (turned 90°) in the grey button; the number of problems on it -->
+    <span class="icon-button icon-button--secondary panel__button rail__pill" appSnap>
+      <app-icon name="transcript" />
+      <span class="rail__label">{{ 'transcript.rail' | translate }}</span>
+      @if (problemCount(); as count) {
+        <span class="problem-badge rail__badge" [attr.aria-label]="'transcript.problems' | translate: { count }">{{
+          count
+        }}</span>
+      }
+    </span>
   </button>
 }
 

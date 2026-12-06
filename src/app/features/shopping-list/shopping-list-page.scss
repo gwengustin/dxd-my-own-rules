@@ -1,52 +1,44 @@
+@use 'breakpoints' as bp;
+@use 'choice';
+
 // The page is only a wrapper: the shared layout is the element that fills the screen
 :host {
   display: contents;
 }
 
-.content {
+// The ordered items, "To order" and its items, then the form, one under the other: global
+// .page-content (styles.scss)
+
+// "To order" and the form, a cell apart like the groups; at least the height of the work area
+// (under the header) minus the space under the page, so the page can always scroll the title to
+// the top when it opens (see ShoppingListPage.keepToOrderOnTop)
+.to-order-area {
   display: flex;
   flex-direction: column;
-  gap: var(--space-400);
-  max-width: var(--invoice-max-width);
-  margin-inline: auto;
-  padding: var(--space-400);
-  padding-bottom: var(--page-bottom-space);
+  gap: var(--space-800);
+  min-height: calc(100dvh - var(--header-height) - var(--page-bottom-space));
 }
 
-.day {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-200);
-}
-
-// One item: ordered checkbox, quantity × label, links, delete
+// One item (a row, global .list-row): ordered checkbox, quantity × label, links, delete. Checked
+// by its box only: the row itself has no hover (its box has one)
 .item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-300);
-  padding: var(--space-300) var(--space-400);
-  background: var(--color-background-default);
-  border: var(--stroke-border) solid var(--color-border-default);
-  border-radius: var(--radius-200);
-  cursor: pointer;
-  user-select: none;
-  transition: border-color var(--transition-fast);
-
   &:hover {
-    border-color: var(--color-border-strong);
+    background: var(--color-surface);
   }
 
-  // Ordered: same green as a done line, label struck through
-  &--ordered {
-    background: var(--color-background-status-done);
-
-    .item__label {
-      color: var(--color-text-secondary);
-      text-decoration: line-through;
-    }
+  // Ordered: label struck through (the "Ordered" chip says it; no colour on the whole row)
+  &--ordered .item__label {
+    color: var(--color-on-background-soft);
+    text-decoration: line-through;
   }
 }
 
+// Its box: hovered, a round grey ground behind it, like the buttons of the row
+.item__check {
+  @include choice.round-hover;
+}
+
+// One cell, like the buttons of a line of the worksheet: the row stays two cells high
 .item__main {
   flex: 1;
   min-width: 0;
@@ -66,29 +58,7 @@
   gap: var(--space-100);
 }
 
-// Link to the client / vehicle: small grey pill
-.link-chip {
-  display: inline-flex;
-  align-items: center;
-  font: inherit;
-  cursor: pointer;
-  gap: var(--space-100);
-  padding: var(--space-050) var(--space-200);
-  border-radius: var(--radius-full);
-  background: var(--color-background-secondary);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-  text-decoration: none;
-
-  &:hover {
-    background: var(--color-background-hover);
-    color: var(--color-text-default);
-  }
-}
-
-.link-chip__logo {
-  --icon-size-xlarge: var(--icon-size-small);
-}
+// Links to the client / vehicle: global .link-chip (styles.scss)
 
 // New item form: one row when there is room, wraps otherwise
 .add {
@@ -97,17 +67,40 @@
   align-items: end;
   gap: var(--space-200);
   padding: var(--space-400);
-  background: var(--color-background-default);
-  border: var(--stroke-border) dashed var(--color-border-strong);
+  background: var(--color-surface);
+  border: var(--stroke-border) dashed var(--color-on-background);
   border-radius: var(--radius-200);
 
-  @container work-area (max-width: 720px) {
+  @include bp.area-below(bp.$width-sm) {
     grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
   }
 }
 
 .add__submit {
-  @container work-area (max-width: 720px) {
+  @include bp.area-below(bp.$width-sm) {
     grid-column: 1 / -1;
   }
+}
+
+.item__edit {
+  display: flex;
+  align-items: center;
+  gap: var(--space-200);
+  min-width: 0;
+}
+
+.item__quantity-input {
+  width: var(--control-width-quantity);
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.item__multiply {
+  flex: none;
+  font-weight: var(--font-weight-strong);
+}
+
+.item__text-input {
+  flex: 1;
+  min-width: var(--control-width-small);
 }

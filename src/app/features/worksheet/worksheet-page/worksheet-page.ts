@@ -1,9 +1,23 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { WorksheetStore } from '../../../core/services/worksheet.store';
 import { WorksheetSettingsStore } from '../../../core/services/worksheet-settings.store';
 import { InvoiceStore } from '../../../core/services/invoice.store';
+import { Invoice } from '../../../core/models/invoice.model';
 import { CarryOverRef, LineState, Worksheet } from '../../../core/models/worksheet.model';
 import { TemplateSection } from '../../../core/models/worksheet-template.model';
 import { Icon } from '../../../shared/icon/icon';
@@ -14,11 +28,16 @@ import { WorksheetDetails } from '../worksheet-details/worksheet-details';
 import { TaskLine } from '../task-line/task-line';
 import { CarryOverDialog, CarryOverGroup, CarryOverResult } from '../carry-over-dialog/carry-over-dialog';
 import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
+import { SnapToGrid } from '../../../shared/snap-to-grid/snap-to-grid';
 import { CarriedOverDialog, CarriedOverGroup, CarriedOverResult } from '../carried-over-dialog/carried-over-dialog';
+import { LinkBox } from '../../../core/services/fluid-link.service';
+import { cardLink } from '../../../shared/vehicle-sidebar/card-link';
+import { todayIso } from '../../../core/utils/dates';
 
 @Component({
   selector: 'app-worksheet-page',
   imports: [
+    DatePipe,
     TranslatePipe,
     Icon,
     PanelsLayout,
@@ -28,6 +47,7 @@ import { CarriedOverDialog, CarriedOverGroup, CarriedOverResult } from '../carri
     CarryOverDialog,
     ConfirmDialog,
     CarriedOverDialog,
+    SnapToGrid,
   ],
   templateUrl: './worksheet-page.html',
   styleUrl: './worksheet-page.scss',
@@ -40,6 +60,7 @@ export class WorksheetPage {
   private readonly invoices = inject(InvoiceStore);
   private readonly clients = inject(ClientService);
   private readonly layout = viewChild.required(PanelsLayout);
+  private readonly content = viewChild<ElementRef<HTMLElement>>('content');
 
   /** Route parameter `:id` (bound via withComponentInputBinding) */
   readonly id = input<string>();
@@ -56,15 +77,38 @@ export class WorksheetPage {
     return worksheet ? [worksheet] : [];
   });
 
-  /** Worksheets as cards of the left panel: open (on the lift), then invoiced */
+  /** Worksheets as cards of the left panel: open (on the lift), then invoiced (grey) */
   protected readonly cardGroups = computed<VehicleCardGroup[]>(() => {
     const byStatus = this.store.byStatus();
     const cards = (worksheets: Worksheet[]) =>
-      worksheets.map(({ id, vehicle, client, date, status }) => ({ id, vehicle, client, date, lifted: status === 'open' }));
+      worksheets.map(({ id, vehicle, clientId, date, status }) => ({
+        id,
+        vehicle,
+        client: this.clients.nameOf(clientId),
+        date,
+        lifted: status === 'open',
+        done: status === 'invoiced',
+      }));
     return [
       { id: 'open', titleKey: null, cards: cards(byStatus.open) },
-      { id: 'invoiced', titleKey: 'worksheets.groups.invoiced', cards: cards(byStatus.invoiced) },
+      {
+        id: 'invoiced',
+        titleKey: 'worksheets.groups.invoiced',
+        cards: cards(byStatus.invoiced),
+        collapsible: true,
+      },
     ];
+  });
+
+  /** The card shown joins the band of the worksheet (grey, on the left of the column) */
+  protected readonly card = cardLink({
+    shown: computed(() => this.worksheet()?.id),
+    open: () => this.layout().sidebarOpen(),
+    target: () => {
+      const content = this.content()?.nativeElement;
+      return content && { element: content, box: () => bandBox(content) };
+    },
+    elbow: true,
   });
 
   constructor() {
@@ -94,6 +138,8 @@ export class WorksheetPage {
   protected select(id: string): void {
     this.router.navigate(['/worksheets', id]);
     this.layout().closeSidebarOnSmallScreens();
+    // Also the card already shown: joined again
+    this.card.join();
   }
 
   protected create(): void {
@@ -105,13 +151,19 @@ export class WorksheetPage {
 
   /** "Kia Ceed – Fabrice Favre", for the confirmation */
   protected worksheetName(worksheet: Worksheet): string {
-    return [worksheet.vehicle, worksheet.client].filter((part) => part.trim()).join(' – ');
+    return [worksheet.vehicle, this.clients.nameOf(worksheet.clientId)].filter((part) => part.trim()).join(' – ');
   }
 
-  /** Deleted (can be undone): the first open worksheet is shown instead */
+  /** Invoice hidden since the worksheet was reopened: deleted with it (warning in the confirmation) */
+  protected hiddenInvoiceOf(worksheet: Worksheet): Invoice | undefined {
+    return this.invoices.hiddenOf(worksheet.id);
+  }
+
+  /** Deleted with its hidden invoice if any (one undo step): the first open worksheet is shown instead */
   protected remove(worksheet: Worksheet): void {
     this.deleting.set(null);
     this.store.remove(worksheet.id);
+    this.invoices.removeHiddenOf(worksheet.id);
     const next = this.store.byStatus().open[0] ?? this.store.worksheets()[0];
     this.router.navigate(next ? ['/worksheets', next.id] : ['/worksheets'], { replaceUrl: true });
   }
@@ -192,7 +244,7 @@ export class WorksheetPage {
 
   /** Lines planned but not done, grouped by section; asked before creating the invoice */
   protected createInvoice(worksheet: Worksheet): void {
-    if (!worksheet.client.trim() || !this.hasDoneLine(worksheet)) return;
+    if (!worksheet.clientId || !this.hasDoneLine(worksheet)) return;
     const groups = this.lineGroups(worksheet, (key) => {
       const state = this.lineState(worksheet, key);
       return state.planned && !state.done;
@@ -210,27 +262,37 @@ export class WorksheetPage {
   protected confirmCarryOver(worksheet: Worksheet, { carryOver, done }: CarryOverResult): void {
     for (const key of done) this.store.updateLine(worksheet.id, key, { done: true });
     // Without a date, the worksheet is dated the day it is invoiced
-    const date = worksheet.date || new Date().toLocaleDateString('sv');
+    const date = worksheet.date || todayIso();
     this.store.update(worksheet.id, { carryOver, date, status: 'invoiced' });
     this.carryOverGroups.set(null);
     const updated = this.store.getById(worksheet.id) ?? worksheet;
     const invoice = this.invoices.createFromWorksheet(
       updated,
       this.settings.allSections(),
-      this.clients.byName(updated.client)?.rateId,
+      this.clients.getById(updated.clientId)?.rateId,
     );
     this.router.navigate(['/invoices', invoice.id]);
   }
 
-  /** An invoiced worksheet can be reopened while its invoice is still open (not sent) */
+  /**
+   * An invoiced worksheet can be reopened unless its invoice is paid; a sent one is open again (to
+   * send again: a warning on the invoice says the version shown is not the one sent)
+   */
   protected canReopen(worksheet: Worksheet): boolean {
-    return this.invoices.latestFor(worksheet.id)?.status === 'open';
+    const status = this.invoices.latestFor(worksheet.id)?.status;
+    return !!status && status !== 'paid';
+  }
+
+  /** What reopening does to the invoice, or why it cannot be done */
+  protected reopenHintKey(worksheet: Worksheet): string {
+    const status = this.invoices.latestFor(worksheet.id)?.status;
+    return status === 'paid' ? 'worksheet.reopenPaid' : status === 'sent' ? 'worksheet.reopenSentHint' : 'worksheet.reopenHint';
   }
 
   /** Editable again; its invoice is hidden (kept, shown again when invoicing again) */
   protected reopen(worksheet: Worksheet): void {
     if (!this.canReopen(worksheet)) return;
-    this.invoices.hideOpenInvoiceOf(worksheet.id);
+    this.invoices.hideInvoiceOf(worksheet.id);
     this.store.reopen(worksheet.id);
   }
 
@@ -249,13 +311,13 @@ export class WorksheetPage {
     const worksheet = this.store.getById(id);
     const vehicle = changes.vehicle;
     if (worksheet && vehicle !== undefined) {
-      let client = changes.client ?? worksheet.client;
+      let clientId = changes.clientId ?? worksheet.clientId;
       const owners = this.clients.ownersOf(vehicle);
-      if (!client.trim() && owners.length === 1) {
-        client = owners[0].name;
-        changes = { ...changes, client };
+      if (!clientId && owners.length === 1) {
+        clientId = owners[0].id;
+        changes = { ...changes, clientId };
       }
-      changes = { ...changes, kind: this.clients.kindOf(client, vehicle) };
+      changes = { ...changes, kind: this.clients.kindOf(clientId, vehicle) };
     }
     this.store.update(id, changes);
   }
@@ -269,4 +331,22 @@ export class WorksheetPage {
 function carryOverRef(itemKey: string): CarryOverRef {
   const slash = itemKey.lastIndexOf('/');
   return { sourceId: itemKey.slice(0, slash), key: itemKey.slice(slash + 1) };
+}
+
+/**
+ * The grey band on the left of the column (.work-area__content--band::before): the last cell of
+ * the space on the left, from the top padding to the bottom padding, its left corners round
+ */
+function bandBox(content: HTMLElement): LinkBox {
+  const rect = content.getBoundingClientRect();
+  const style = getComputedStyle(content);
+  const cell = parseFloat(style.getPropertyValue('--cell-size'));
+  const right = rect.left + parseFloat(style.paddingLeft);
+  return {
+    left: right - cell,
+    right,
+    top: rect.top + parseFloat(style.paddingTop),
+    bottom: rect.bottom - parseFloat(style.paddingBottom),
+    radii: [cell, 0, 0, cell],
+  };
 }

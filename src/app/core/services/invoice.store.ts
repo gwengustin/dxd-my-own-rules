@@ -3,10 +3,18 @@ import { forkJoin } from 'rxjs';
 import { ApiService } from '../api/api.service';
 import { API_ENDPOINTS } from '../api/api.config';
 import { Company } from '../models/company.model';
-import { Invoice, InvoiceItem, InvoiceSection, InvoiceStatus } from '../models/invoice.model';
+import {
+  Invoice,
+  InvoiceItem,
+  InvoiceSection,
+  InvoiceShownStatus,
+  InvoiceStatus,
+  shownStatus,
+} from '../models/invoice.model';
 import { TemplateSection } from '../models/worksheet-template.model';
 import { Worksheet, parseQuantity } from '../models/worksheet.model';
 import { UndoService } from './undo.service';
+import { todayIso } from '../utils/dates';
 
 /** Fields of an item that can be edited while the invoice is open (note: undefined = deleted) */
 export type EditableItemFields = Partial<Pick<InvoiceItem, 'quantity' | 'price' | 'discount' | 'note' | 'hideNote'>>;
@@ -58,6 +66,12 @@ export class InvoiceStore {
     });
   }
 
+  /** Status to show: 'overdue' for a sent invoice past the payment term of the garage */
+  shownStatus(invoice: Invoice): InvoiceShownStatus {
+    const company = this._company();
+    return company ? shownStatus(invoice, company.paymentTermDays) : invoice.status;
+  }
+
   getById(id: string | null): Invoice | undefined {
     return this.invoices().find((invoice) => invoice.id === id);
   }
@@ -70,47 +84,27 @@ export class InvoiceStore {
   }
 
   /**
-   * Open invoice of the done lines of a worksheet: one item per line (with the note of the line), counted in the unit of its
-   * section (fluids: the quantity filled in the worksheet, else 1); labour at the client's hourly rate (`clientRateId`, else the default one), other
-   * prices to fill in. A worksheet has at most one open invoice: asking again returns it (shown
-   * again, with its data, if the worksheet had been reopened).
+   * Open invoice of the done lines of a worksheet (see `itemsOf`); labour at the client's hourly
+   * rate (`clientRateId`, else the default one). A worksheet has at most one open invoice: asking
+   * again returns it, shown again if the worksheet had been reopened, its items following the done
+   * lines of the worksheet (what was entered on the invoice is kept, see `mergeItems`).
    */
   createFromWorksheet(worksheet: Worksheet, sections: TemplateSection[], clientRateId?: string): Invoice {
     const existing = this._invoices().find((invoice) => invoice.worksheetId === worksheet.id && invoice.status === 'open');
     if (existing) {
-      if (existing.hidden) this.patch(existing.id, ({ hidden: _hidden, ...invoice }) => invoice);
+      const price = this.hourlyPrice(existing.rateId);
+      this.patch(existing.id, ({ hidden: _hidden, ...invoice }) => ({
+        ...invoice,
+        sections: mergeItems(invoice.sections, itemsOf(worksheet, sections, price)),
+      }));
       return this.getById(existing.id) ?? existing;
     }
 
     const company = this._company();
     const known = (id: string | undefined) => !!id && !!company?.hourlyRates.some((rate) => rate.id === id);
     const rateId = known(clientRateId) ? clientRateId! : (company?.defaultRateId ?? '');
-    const hourlyPrice = company?.hourlyRates.find((rate) => rate.id === rateId)?.price ?? 0;
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayIso();
     const number = this.nextNumber(today);
-
-    const invoiceSections: InvoiceSection[] = sections.map((section) => ({
-      sectionId: section.id,
-      items: section.lines.flatMap((line) =>
-        Object.keys(worksheet.lines)
-          .filter((key) => (key === line.id || key.startsWith(`${line.id}~`)) && worksheet.lines[key].done)
-          .map((key): InvoiceItem => {
-            const state = worksheet.lines[key];
-            const text = line.titleKey ? undefined : String(state.values[line.fields?.[0]?.id ?? ''] ?? '');
-            const note = state.note?.trim();
-            return {
-              id: key,
-              ...(line.titleKey ? { lineId: line.id } : { text }),
-              quantity: (section.invoiceUnit === 'litre' && parseQuantity(state.quantity)) || 1,
-              unit: section.invoiceUnit,
-              price: section.invoiceUnit === 'hour' ? hourlyPrice : 0,
-              discount: 0,
-              // The note of the line ("sans les bougies"), under the item
-              ...(note ? { note } : {}),
-            };
-          }),
-      ),
-    }));
 
     const invoice: Invoice = {
       id: `inv-${number}`,
@@ -120,25 +114,47 @@ export class InvoiceStore {
       date: today,
       sentOn: null,
       rateId,
-      sections: invoiceSections,
+      sections: itemsOf(worksheet, sections, this.hourlyPrice(rateId)),
     };
     this._invoices.update((list) => [invoice, ...list]);
     return invoice;
   }
 
-  /** The worksheet is reopened: its open invoice is hidden (kept, see `createFromWorksheet`) */
-  hideOpenInvoiceOf(worksheetId: string): void {
+  /**
+   * The worksheet is reopened: its invoice is hidden (kept, see `createFromWorksheet`). A sent one
+   * is open again, the date it was sent kept to warn that the next version is not the one sent;
+   * a paid one is not touched (its worksheet cannot be reopened)
+   */
+  hideInvoiceOf(worksheetId: string): void {
     this._invoices.update((list) =>
-      list.map((invoice) =>
-        invoice.worksheetId === worksheetId && invoice.status === 'open' ? { ...invoice, hidden: true } : invoice,
-      ),
+      list.map((invoice): Invoice => {
+        if (invoice.worksheetId !== worksheetId || invoice.status === 'paid') return invoice;
+        if (invoice.status === 'open') return { ...invoice, hidden: true };
+        return { ...invoice, status: 'open', sentOn: null, earlierSentOn: invoice.sentOn ?? undefined, hidden: true };
+      }),
     );
+  }
+
+  /** Invoice hidden since its worksheet was reopened (see `hideInvoiceOf`) */
+  hiddenOf(worksheetId: string): Invoice | undefined {
+    return this._invoices().find((invoice) => invoice.worksheetId === worksheetId && invoice.hidden);
+  }
+
+  /**
+   * Its reopened worksheet is deleted: so is its hidden invoice (same undo step as the worksheet:
+   * call it right after WorksheetStore.remove)
+   */
+  removeHiddenOf(worksheetId: string): void {
+    if (!this.hiddenOf(worksheetId)) return;
+    this.history.record();
+    this._invoices.update((list) => list.filter((invoice) => !(invoice.worksheetId === worksheetId && invoice.hidden)));
   }
 
   /** Sends an open invoice: it becomes read-only and its payment term starts today */
   send(id: string): void {
-    const today = new Date().toISOString().slice(0, 10);
-    this.patch(id, (invoice) => ({ ...invoice, status: 'sent', sentOn: today }));
+    const today = todayIso();
+    // This version is the one sent now
+    this.patch(id, ({ earlierSentOn: _earlier, ...invoice }) => ({ ...invoice, status: 'sent', sentOn: today }));
     this.history.clear();
   }
 
@@ -178,6 +194,11 @@ export class InvoiceStore {
     }));
   }
 
+  /** Price of an hourly rate of the garage (0 when unknown) */
+  private hourlyPrice(rateId: string): number {
+    return this._company()?.hourlyRates.find((rate) => rate.id === rateId)?.price ?? 0;
+  }
+
   /** Invoice numbers: 2 + yyMMdd of the invoice date (2261025), +1 while already taken */
   private nextNumber(isoDate: string): string {
     const taken = new Set(this._invoices().map((invoice) => invoice.number));
@@ -199,4 +220,51 @@ export class InvoiceStore {
       list.map((invoice) => (invoice.id === id && invoice.status === status ? fn(invoice) : invoice)),
     );
   }
+}
+
+/**
+ * Items of the done lines of a worksheet, by template section: one per line (with the note of the
+ * line), counted in the unit of its section (fluids: the quantity filled in the worksheet, else 1);
+ * labour at `hourlyPrice`, other prices to fill in
+ */
+function itemsOf(worksheet: Worksheet, sections: TemplateSection[], hourlyPrice: number): InvoiceSection[] {
+  return sections.map((section) => ({
+    sectionId: section.id,
+    items: section.lines.flatMap((line) =>
+      Object.keys(worksheet.lines)
+        .filter((key) => (key === line.id || key.startsWith(`${line.id}~`)) && worksheet.lines[key].done)
+        .map((key): InvoiceItem => {
+          const state = worksheet.lines[key];
+          const text = line.titleKey ? undefined : String(state.values[line.fields?.[0]?.id ?? ''] ?? '');
+          const note = state.note?.trim();
+          return {
+            id: key,
+            ...(line.titleKey ? { lineId: line.id } : { text }),
+            quantity: (section.invoiceUnit === 'litre' && parseQuantity(state.quantity)) || 1,
+            unit: section.invoiceUnit,
+            price: section.invoiceUnit === 'hour' ? hourlyPrice : 0,
+            discount: 0,
+            // The note of the line ("sans les bougies"), under the item
+            ...(note ? { note } : {}),
+          };
+        }),
+    ),
+  }));
+}
+
+/**
+ * Items of an invoice whose worksheet was reopened, invoiced again: the done lines of the worksheet
+ * (`fresh`, in the order of the template: the lines done since are added, the ones no longer
+ * "Done" removed). An item already there keeps what was entered on the invoice (quantity, price,
+ * discount, note); only its free text follows the worksheet ("Other" lines: not editable on the
+ * invoice)
+ */
+function mergeItems(current: InvoiceSection[], fresh: InvoiceSection[]): InvoiceSection[] {
+  return fresh.map((section) => ({
+    ...section,
+    items: section.items.map((item) => {
+      const kept = current.find((old) => old.sectionId === section.sectionId)?.items.find((old) => old.id === item.id);
+      return kept ? { ...kept, ...(item.text !== undefined ? { text: item.text } : {}) } : item;
+    }),
+  }));
 }

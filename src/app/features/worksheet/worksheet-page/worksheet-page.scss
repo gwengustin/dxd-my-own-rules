@@ -1,51 +1,118 @@
+@use 'fillet';
+
 // The page is only a wrapper: the shared layout is the element that fills the screen
 :host {
   display: contents;
 }
 
+// A column as wide as the other pages at most, centred in the work area, both a whole number of
+// grid cells; on its right, the rest of the work area. With the side panel open (--band), on its
+// left a grey band one cell wide, from the top of the fields to the bottom of the last lines (it
+// never touches the edges of the window), its left corners round: the grey grounds of the fields
+// and lines join it. Between the side panel and the band the grid shows: only the card shown
+// joins the band, by a fluid link (WorksheetPage.joinCard)
 .work-area__content {
+  --column: round(down, min(100% - 2 * var(--cell-size), var(--page-max-width)), var(--cell-size));
+  --band-width: round(down, (100% - var(--column)) / 2, var(--cell-size));
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-400);
-  padding: var(--space-400);
-  padding-bottom: var(--page-bottom-space);
+  gap: var(--space-800);
+  padding: var(--space-800) calc(100% - var(--band-width) - var(--column)) var(--page-bottom-space)
+    var(--band-width);
+
+  // The last cell on the left of the column. 1px under the grey grounds on both sides (the fields,
+  // the card shown): no light seam between them at fractional sizes. It fades in / out as the side
+  // panel opens / closes
+  &::before {
+    content: '';
+    position: absolute;
+    top: var(--space-800);
+    bottom: var(--page-bottom-space);
+    left: calc(var(--band-width) - var(--cell-size) - 1px);
+    width: calc(var(--cell-size) + 2px);
+    background: var(--color-neutral);
+    border-radius: var(--radius-200) 0 0 var(--radius-200);
+    opacity: 0;
+    transition: opacity var(--transition-panel-out);
+    pointer-events: none;
+  }
+
+  &--band::before {
+    opacity: 1;
+  }
 }
 
 .work-area__empty {
   padding: var(--space-400);
 }
 
+// The title tab on top of the lines, touching them
 .section {
   display: flex;
   flex-direction: column;
-  gap: var(--space-200);
 }
 
 .section__heading {
   margin: 0;
 }
 
+// With the band: above the tab, the white space rounds into it (hollow quarter circle of one cell);
+// under the tab of a closed section too (not the last one: the band ends there)
 .section__header {
+  position: relative;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--space-200);
+  gap: 0 var(--space-400);
+
+  .work-area__content--band &::before {
+    content: '';
+    position: absolute;
+    bottom: calc(100% - 1px);
+    left: -1px;
+    width: calc(var(--cell-size) + 1px);
+    height: calc(var(--cell-size) + 1px);
+    @include fillet.hollow-corner('100% 0');
+    pointer-events: none;
+  }
+
+  .work-area__content--band .section--collapsed:not(:last-child) &::after {
+    content: '';
+    position: absolute;
+    top: calc(100% - 1px);
+    left: -1px;
+    width: calc(var(--cell-size) + 1px);
+    height: calc(var(--cell-size) + 1px);
+    @include fillet.hollow-corner('100% 100%');
+    pointer-events: none;
+  }
 }
 
+// The title tab and its arrow (global .title-tab-toggle), joined to the lines (fillet.tab-join).
+// With the band: grey from the left edge and behind the top left corner too (along the band)
 .section__toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-200);
-  padding: var(--space-100) 0;
-  border-radius: var(--radius-100);
-  text-align: left;
-}
+  @include fillet.tab-join;
 
-.section__chevron {
-  transition: transform var(--transition-fast);
+  .work-area__content--band & {
+    background:
+      linear-gradient(var(--color-neutral), var(--color-neutral)) left bottom / 100% 50% no-repeat,
+      linear-gradient(var(--color-neutral), var(--color-neutral)) left top / var(--cell-size) 50% no-repeat;
+  }
 
+  // Closed: nothing under the tab to join. With the band, its left end still sits against it:
+  // grey behind its corners on that side
   .section--collapsed & {
-    transform: rotate(-90deg);
+    background: none;
+
+    &::after {
+      display: none;
+    }
+  }
+
+  .work-area__content--band .section--collapsed & {
+    background: linear-gradient(var(--color-neutral), var(--color-neutral)) left / var(--cell-size) 100%
+      no-repeat;
   }
 }
 
@@ -54,22 +121,49 @@
   font-weight: var(--font-weight-regular);
 }
 
+// The lines touch each other, on a grey ground that fills the gaps between their round ends; on
+// the edges they stay open (the ground is one cell in from them). With the band, on the left the
+// ground joins it, and under the lines the white space rounds into it (hollow quarter circle of
+// one cell), except under the last ones, where the band ends
 .section__lines {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-200);
+  background: linear-gradient(var(--color-neutral), var(--color-neutral)) center top /
+    calc(100% - 2 * var(--cell-size)) 100% no-repeat;
+
+  .work-area__content--band & {
+    background: linear-gradient(var(--color-neutral), var(--color-neutral)) left top /
+      calc(100% - var(--cell-size)) 100% no-repeat;
+  }
+
+  .work-area__content--band &::before {
+    content: '';
+    position: absolute;
+    top: calc(100% - 1px);
+    left: -1px;
+    width: calc(var(--cell-size) + 1px);
+    height: calc(var(--cell-size) + 1px);
+    @include fillet.hollow-corner('100% 100%');
+    pointer-events: none;
+  }
+
+  .section:last-child &::before {
+    display: none;
+  }
 
   &[hidden] {
     display: none;
   }
 }
 
-// Above the worksheet fields (projected into WorksheetDetails): secondary button (delete /
-// reopen) on the left edge of the fields, primary button (create / open the invoice) on their right edge
+// Above the damage diagram (projected into WorksheetDetails): secondary button (delete / reopen),
+// then the primary one (create / open the invoice), on the right: a cell apart side by side,
+// touching one under the other
 .worksheet-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
-  gap: var(--space-200);
+  gap: 0 var(--cell-size);
 }

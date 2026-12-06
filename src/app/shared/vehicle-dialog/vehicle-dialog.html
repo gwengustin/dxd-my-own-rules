@@ -25,8 +25,8 @@
             (input)="set({ plate: $any($event.target).value })"
           />
         </label>
-        <fieldset class="field vehicle-fields__kind">
-          <legend class="field__label">{{ 'registration.kind' | translate }}</legend>
+        <div class="field vehicle-fields__kind" role="radiogroup" aria-labelledby="vehicle-kind-label">
+          <span id="vehicle-kind-label" class="field__label">{{ 'registration.kind' | translate }}</span>
           <div class="vehicle-fields__choices">
             @for (kind of kinds; track kind) {
               <label class="choice">
@@ -41,7 +41,7 @@
               </label>
             }
           </div>
-        </fieldset>
+        </div>
         <label class="field">
           <span class="field__label">{{ 'registration.owner' | translate }}</span>
           <input class="input" type="text" [value]="owner()" readonly disabled />
@@ -74,12 +74,12 @@
             <!-- Removed from the draft: done on Save, Cancel keeps the photo -->
             <button
               type="button"
-              class="icon-button registration__remove"
+              class="icon-button icon-button--primary registration__remove"
               [attr.aria-label]="'registration.removeImage' | translate"
               [attr.title]="'registration.removeImage' | translate"
               (click)="removeImage()"
             >
-              <app-icon name="delete" />
+              <app-icon name="delete" size="large" />
             </button>
           }
         </div>
@@ -88,8 +88,8 @@
       } @else {
         <!-- No document yet: drop a photo or click to choose one (kept in memory, no backend yet) -->
         <label
-          class="registration__upload"
-          [class.registration__upload--over]="dragOver()"
+          class="drop-zone registration__upload"
+          [class.drop-zone--over]="dragOver()"
           (dragover)="$event.preventDefault(); dragOver.set(true)"
           (dragleave)="dragOver.set(false)"
           (drop)="onDrop($event)"
@@ -121,7 +121,7 @@
       </label>
     </div>
 
-    <div class="dialog__actions dialog__actions--end">
+    <div class="dialog__actions">
       @if (locked()) {
         <button type="button" class="button button--primary" (click)="closed.emit()">
           {{ 'common.close' | translate }}

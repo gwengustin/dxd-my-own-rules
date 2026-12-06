@@ -4,21 +4,29 @@ import {
   ElementRef,
   afterRenderEffect,
   computed,
+  effect,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Icon } from '../../shared/icon/icon';
 import { Clearable } from '../../shared/clearable/clearable';
+import { SnapToGrid } from '../../shared/snap-to-grid/snap-to-grid';
 import { TranscriptChange, TranscriptMessage } from '../../core/models/transcript.model';
 import { TranscriptChangeCard } from '../transcript-change/transcript-change';
 import { DateFilter } from '../../shared/date-filter/date-filter';
 import { HighlightService } from '../../core/services/highlight.service';
 import { TranscriptService } from '../../core/services/transcript.service';
+import { PanelWidthService } from '../../core/services/panel-width.service';
+import { PanelResize } from '../../shared/panel-resize/panel-resize';
+import { panelLeave } from '../../shared/panel-leave';
+import { todayIso } from '../../core/utils/dates';
 
 interface TranscriptDay {
   date: string;
@@ -33,62 +41,43 @@ interface TranscriptDay {
  */
 @Component({
   selector: 'app-transcript-panel',
-  imports: [DatePipe, TranslatePipe, Icon, Clearable, TranscriptChangeCard, DateFilter],
+  imports: [DatePipe, TranslatePipe, Icon, Clearable, TranscriptChangeCard, DateFilter, PanelResize, SnapToGrid],
   templateUrl: './transcript-panel.html',
   styleUrl: './transcript-panel.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.is-open]': 'open()' },
+  // is-opening: read here, the binding runs also while the panel is closed (see opening)
+  host: { '[class.is-open]': 'open()', '[class.is-opening]': 'opening()', '[class.is-closing]': 'leave.leaving()' },
 })
 export class TranscriptPanel {
   readonly messages = input.required<TranscriptMessage[]>();
   readonly open = input(false);
+  /** Opened by the user (not when a page shows it already open): the panel slides in */
+  protected readonly opening = linkedSignal<boolean, boolean>({
+    source: this.open,
+    computation: (open, previous) => open && !!previous && !previous.source,
+  });
   readonly openChange = output<boolean>();
+
+  /** Closing: the rail takes its place at once, the panel slides out to the right over it */
+  protected readonly leave = panelLeave(() => this.openChange.emit(false));
   /** Answers the assistant could not apply (red badge, shown even when the panel is closed) */
   readonly problemCount = input(0);
 
   private readonly highlight = inject(HighlightService);
+
+  /** The link to the element shown goes with the panel, to the right */
+  protected close(): void {
+    this.highlight.letGo(true);
+    this.leave.start();
+  }
   protected readonly transcript = inject(TranscriptService);
+  protected readonly widths = inject(PanelWidthService);
 
   protected readonly query = signal('');
 
-  /** Drag of the left edge: the panel is on the right, so moving left makes it wider */
-  protected startResize(event: PointerEvent): void {
-    const handle = event.currentTarget as HTMLElement;
-    const panel = handle.parentElement!;
-    const startX = event.clientX;
-    const startWidth = panel.getBoundingClientRect().width;
-    handle.setPointerCapture(event.pointerId);
-    event.preventDefault();
-    const move = (e: PointerEvent) => this.transcript.setWidth(this.clamp(panel, startWidth + startX - e.clientX));
-    const end = () => {
-      handle.removeEventListener('pointermove', move);
-      handle.removeEventListener('pointerup', end);
-      handle.removeEventListener('pointercancel', end);
-    };
-    handle.addEventListener('pointermove', move);
-    handle.addEventListener('pointerup', end);
-    handle.addEventListener('pointercancel', end);
-  }
-
-  protected resizeBy(delta: number): void {
-    const panel = this.scroller()?.nativeElement.closest<HTMLElement>('.panel');
-    if (panel) this.transcript.setWidth(this.clamp(panel, panel.getBoundingClientRect().width + delta));
-  }
-
-  protected resetWidth(): void {
-    this.transcript.setWidth(null);
-  }
-
-  /** Between the min / max width tokens */
-  private clamp(panel: HTMLElement, width: number): number {
-    const style = getComputedStyle(panel);
-    const min = parseFloat(style.getPropertyValue('--transcript-min-width')) || 0;
-    const max = parseFloat(style.getPropertyValue('--transcript-max-width')) || width;
-    return Math.min(max, Math.max(min, width));
-  }
-
-  protected show(change: TranscriptChange): void {
-    this.highlight.show(change.target, change.area);
+  /** Opens the changed element, joined to the card of the change */
+  protected show(change: TranscriptChange, card: HTMLElement): void {
+    this.highlight.show(change.target, change.area, card);
   }
 
   /** Only the messages of this day (yyyy-MM-dd), chosen with the calendar button */
@@ -113,11 +102,18 @@ export class TranscriptPanel {
 
 
   /** yyyy-MM-dd, local time */
-  protected readonly today = new Date().toLocaleDateString('sv');
+  protected readonly today = todayIso();
 
   private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
 
   constructor() {
+    // Closed (also without sliding out: tablet backdrop…): the link to the element shown goes with
+    // it. Opened again while sliding out: shown at once
+    effect(() => {
+      if (!this.open()) untracked(() => this.highlight.letGo());
+      else untracked(() => this.leave.end());
+    });
+
     // When the panel opens: where it was left (also on another page), else on today (bottom)
     afterRenderEffect(() => {
       const scroller = this.scroller()?.nativeElement;

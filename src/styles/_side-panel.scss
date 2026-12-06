@@ -1,9 +1,12 @@
-// Shared styles for the two collapsible side panels
-// (left "Worksheets" sidebar and right "Transcript" panel).
+// Shared styles for the collapsible side panels (left sidebar of worksheets / invoices /
+// clients, transcript, tokens of the design system page).
 //
-// Desktop  : the panel sits inline (300px) or collapses to a 76px rail.
+// Desktop  : the panel sits inline (--panel-width, or the width chosen by dragging its inner
+//            edge: .resize, see PanelResize) or collapses to a rail.
 // Tablet   : the rail always stays inline; the open panel overlays the work area.
 // Mobile   : the rails become a toolbar above the work area; the panel is full screen.
+//
+// The chosen width is given to the panel as --panel-chosen-width (PanelWidthService).
 @use 'breakpoints' as bp;
 
 @mixin side-panel($side: left) {
@@ -12,34 +15,103 @@
     $border-side: left;
   }
 
+  // Opening and closing: the panel comes out of its round button and goes back into it, the
+  // button staying where it is (its icon changes at once). Cut to a shape going from the button
+  // (one control high and wide, round like it, in the corner of the panel on its side) to the whole
+  // panel; from half a control above the panel, so the join of the button to the header shows
+  // (see .panel__button::before)
+  $button-shape: inset(
+    calc(var(--control-height) / -2) calc(100% - var(--control-height))
+      calc(100% - var(--control-height)) 0 round 0 var(--radius-200) var(--radius-200)
+      var(--radius-200)
+  );
+  @if $side == right {
+    $button-shape: inset(
+      calc(var(--control-height) / -2) 0 calc(100% - var(--control-height))
+        calc(100% - var(--control-height)) round var(--radius-200) 0 var(--radius-200)
+        var(--radius-200)
+    );
+  }
+  $whole-shape: inset(calc(var(--control-height) / -2) 0 0 0 round 0 0 0 0);
+
+  // Opened by the user (class .is-opening on the host, not when a page shows it already open)
+  @media (prefers-reduced-motion: no-preference) {
+    :host(.is-opening) .panel {
+      animation: panel-in-#{$side} var(--transition-panel);
+    }
+  }
+
+  @keyframes panel-in-#{$side} {
+    from {
+      clip-path: $button-shape;
+    }
+    to {
+      clip-path: $whole-shape;
+    }
+  }
+
+  // Closed by the user (class .is-closing on the host, see PanelLeave): the rail takes its place at
+  // once, the page follows (PanelsLayout); the panel goes back into its button over them, what is
+  // joined to it going with it
+  @media (prefers-reduced-motion: no-preference) {
+    :host(.is-closing) .panel {
+      animation: panel-out-#{$side} var(--transition-panel-out) forwards;
+      pointer-events: none;
+
+      // Over the work area, under the fluid links (they go with it)
+      @media (min-width: bp.$width-lg) {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        #{$side}: 0;
+        z-index: var(--z-raised);
+      }
+    }
+  }
+
+  // The rail under the button it goes into: not shown hovered (the pointer is on it, as the panel
+  // was closed with that button), or the button would not match it
+  :host(.is-closing) .rail .panel__button {
+    background: var(--color-neutral);
+  }
+
+  @keyframes panel-out-#{$side} {
+    from {
+      clip-path: $whole-shape;
+    }
+    to {
+      clip-path: $button-shape;
+    }
+  }
+
+  // White like the page: the pills inside it make its shape, no border
   :host {
     position: relative;
     flex: none;
     display: flex;
     min-height: 0;
-    background: var(--color-background-default);
-    border-#{$border-side}: var(--stroke-border) solid var(--color-border-default);
+    background: var(--color-surface);
 
     @include bp.tablet-down {
-      // The rail keeps its full width: the border is added outside (else the rail overflows the
-      // window by 1px and the whole page scrolls)
-      box-sizing: content-box;
       width: var(--rail-width);
     }
 
     @include bp.mobile {
       width: auto;
-      border: 0;
-      border-bottom: var(--stroke-border) solid var(--color-border-default);
     }
   }
 
   .panel {
-    width: var(--panel-width);
+    // Desktop: the width chosen by dragging the inner edge, between the min / max tokens
+    position: relative;
+    // In whole pixels: its edge and the work area's meet without a light seam
+    width: round(nearest, var(--panel-chosen-width, var(--panel-width)), 1px);
+    min-width: var(--panel-min-width);
+    max-width: var(--panel-max-width);
     display: flex;
     flex-direction: column;
     min-height: 0;
-    background: var(--color-background-default);
+    background: var(--color-surface);
 
     @include bp.tablet-down {
       position: absolute;
@@ -47,7 +119,10 @@
       bottom: 0;
       #{$side}: 0;
       z-index: var(--z-overlay);
-      box-shadow: var(--shadow-overlay);
+      width: var(--panel-width);
+      min-width: 0;
+      // Over the work area (the backdrop sets it apart): rounded on the work-area side
+      border-bottom-#{$border-side}-radius: var(--radius-200);
     }
 
     @include bp.mobile {
@@ -56,27 +131,90 @@
       left: 0;
       right: 0;
       width: auto;
+      max-width: none;
+      border-radius: 0;
     }
   }
 
+  // Handle on the inner edge (PanelResize): a line shows on hover / focus. Desktop only
+  .resize {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    #{$border-side}: calc(var(--resize-handle-width) / -2);
+    z-index: var(--z-sticky);
+    width: var(--resize-handle-width);
+    cursor: col-resize;
+    touch-action: none;
+
+    &:hover,
+    &:focus-visible {
+      outline: none;
+      background: linear-gradient(var(--color-on-background), var(--color-on-background)) center /
+        var(--stroke-strong) 100% no-repeat;
+    }
+
+    @include bp.tablet-down {
+      display: none;
+    }
+  }
+
+  // Rows of pills, touching: the title with its button, then the search. The list scrolls under
+  // it (above the list, which comes after it)
   .panel__head {
+    position: relative;
+    z-index: var(--z-raised);
     flex: none;
     display: flex;
     flex-direction: column;
-    gap: var(--space-200);
-    padding: var(--space-400);
-    background: var(--color-background-default);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-panel-head);
   }
 
+  // The round button (grey, .panel__button) on the side of the window edge, the title centred in
+  // the rest
   .panel__title {
     display: flex;
     align-items: center;
-    gap: var(--space-400);
     width: 100%;
-    text-align: left;
+    min-height: var(--control-height);
+    text-align: center;
 
     h2 {
       flex: 1;
+      padding-inline: var(--space-400);
+    }
+
+    .panel__button {
+      order: if($side == left, -1, 1);
+      @if $side == right {
+        margin-left: auto;
+      }
+    }
+  }
+
+  // The round button at the top of the panel (open or collapsed) joins the header, along the edge
+  // of the window: grey behind its top corner and up to the middle of the header, where it meets
+  // the round end of the pill above (the header has no background). From its top, as it may be a
+  // taller pill (.rail__pill). Not on phones (the rails are a toolbar there)
+  .panel__title .panel__button,
+  .rail .panel__button {
+    position: relative;
+    z-index: 0;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: calc(var(--control-height) / -2);
+      #{$side}: 0;
+      z-index: -1;
+      width: 50%;
+      height: var(--control-height);
+      background: inherit;
+
+      @include bp.mobile {
+        display: none;
+      }
     }
   }
 
@@ -92,29 +230,57 @@
     flex-direction: column;
     align-items: center;
     gap: var(--space-400);
-    padding: var(--space-400);
 
+    // Phones: a toolbar under the header, its button against the edge of the window on its side,
+    // as on larger screens
     @include bp.mobile {
       width: 100%;
       flex-direction: row;
-      justify-content: center;
+      justify-content: if($side == left, flex-start, flex-end);
       gap: var(--space-200);
-      padding: var(--space-200) var(--space-400);
 
-      .icon-button--primary {
+      .panel__button:not(.rail__pill) {
         width: var(--control-height);
         height: var(--control-height);
       }
     }
   }
 
+  // Collapsed, the grey button can hold the name of the panel (vocal notes): it grows down into a
+  // pill, its icon where it was, then the name turned 90° (read from top to bottom), then its count
+  // if it has one (like the shopping list in the menu); its height rounded up to whole cells
+  // (appSnap). Phones: the name horizontal, after the icon
+  .rail__pill {
+    height: auto;
+    // Round ends of one cell, on the circles of the grid (a circle would make it an ellipse)
+    border-radius: var(--radius-200);
+    min-height: var(--control-height);
+    grid-auto-flow: row;
+    align-content: start;
+    justify-items: center;
+    gap: var(--space-400);
+    padding-block: calc((var(--control-height) - var(--icon-size-medium)) / 2)
+      calc((var(--control-height) - var(--icon-size-medium)) / 2 + var(--snap-y, 0px));
+
+    @include bp.mobile {
+      width: auto;
+      grid-auto-flow: column;
+      align-content: center;
+      align-items: center;
+      padding: 0 calc(var(--space-400) + var(--space-200)) 0 var(--space-400);
+    }
+  }
+
   .rail__label {
     writing-mode: vertical-rl;
+    font-family: var(--font-heading);
+    font-size: var(--font-size-subheading);
+    line-height: var(--line-height-single);
+    text-rendering: geometricPrecision;
     white-space: nowrap;
 
     @include bp.mobile {
       writing-mode: horizontal-tb;
-      font-size: var(--font-size-medium);
     }
   }
 }

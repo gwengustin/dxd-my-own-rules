@@ -17,7 +17,28 @@ export function scrollIntoArea(
   area.scrollTo({ top: Math.max(0, target), behavior: smooth ? 'smooth' : 'auto' });
 }
 
-function scrollableParent(element: HTMLElement): HTMLElement | null {
+/**
+ * Scrolls `area` by `delta` px (as far as it can), smoothly; resolves once it has stopped
+ * (at once if it cannot move)
+ */
+export function scrollAreaBy(area: HTMLElement, delta: number): Promise<void> {
+  const max = area.scrollHeight - area.clientHeight;
+  const top = Math.min(max, Math.max(0, area.scrollTop + delta));
+  if (Math.abs(top - area.scrollTop) < 1) return Promise.resolve();
+  return new Promise((resolve) => {
+    // scrollend is missing in some browsers: give up waiting after a while
+    const timeout = setTimeout(done, 1000);
+    function done() {
+      clearTimeout(timeout);
+      area.removeEventListener('scrollend', done);
+      resolve();
+    }
+    area.addEventListener('scrollend', done);
+    area.scrollTo({ top, behavior: 'smooth' });
+  });
+}
+
+export function scrollableParent(element: HTMLElement): HTMLElement | null {
   for (let parent = element.parentElement; parent; parent = parent.parentElement) {
     const overflow = getComputedStyle(parent).overflowY;
     if ((overflow === 'auto' || overflow === 'scroll') && parent.scrollHeight > parent.clientHeight) return parent;

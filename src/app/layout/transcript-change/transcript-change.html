@@ -1,5 +1,11 @@
 @let target = targetLabel();
 @let rollbackState = state();
+<!-- Only what the change moves: Planned / Done when it moves (not for a note added to a planned
+     line), the text when it changes (not for a line only marked done) -->
+@let statusMoves = change().statusBefore !== change().statusAfter;
+@let textMoves = change().before !== change().after;
+@let showStatus = statusMoves || !textMoves;
+@let showText = textMoves || !statusMoves;
 <button
   type="button"
   class="change"
@@ -7,24 +13,38 @@
   [class.change--done]="status() === 'done'"
   [class.change--rolled-back]="rollbackState === 'rolled-back'"
   [class.change--with-rollback]="!!rollbackState"
-  (click)="show.emit()"
+  (click)="show.emit($any($event.currentTarget))"
 >
   <span class="change__head">
-    <app-icon [name]="targetIcon()" size="small" />
+    <app-icon [name]="targetIcon()" />
     <span class="change__target text-small">{{ target.key | translate: target.params }}</span>
-    <span class="change__show text-small">
-      {{ 'transcript.show' | translate }}
-      <app-icon name="chevron-right" size="small" />
-    </span>
   </span>
   <span class="change__field text-strong">{{ change().labelKey | translate }}</span>
   <span class="change__values">
     <span class="change__before" [attr.aria-label]="'transcript.before' | translate">
-      <ng-container *ngTemplateOutlet="value; context: { text: change().before, status: change().statusBefore, final: false }" />
+      <ng-container
+        *ngTemplateOutlet="
+          value;
+          context: {
+            text: showText ? change().before : '',
+            status: showStatus ? change().statusBefore : null,
+            final: false
+          }
+        "
+      />
     </span>
-    <app-icon name="chevron-right" size="small" aria-hidden="true" />
+    <app-icon name="chevron-right" aria-hidden="true" />
     <span class="change__after" [attr.aria-label]="'transcript.after' | translate">
-      <ng-container *ngTemplateOutlet="value; context: { text: change().after, status: change().statusAfter, final: true }" />
+      <ng-container
+        *ngTemplateOutlet="
+          value;
+          context: {
+            text: showText ? change().after : '',
+            status: showStatus ? change().statusAfter : null,
+            final: true
+          }
+        "
+      />
     </span>
   </span>
 </button>
@@ -34,13 +54,13 @@
 @if (rollbackState) {
   <button
     type="button"
-    class="rollback"
+    class="icon-button icon-button--inline rollback"
     [disabled]="rollbackState === 'changed' || rollbackState === 'locked'"
     [attr.aria-label]="rollbackLabelKey() | translate"
     [attr.title]="rollbackLabelKey() | translate"
     (click)="toggleRollback()"
   >
-    <app-icon [name]="rollbackState === 'rolled-back' ? 'redo' : 'undo'" size="small" />
+    <app-icon [name]="rollbackState === 'rolled-back' ? 'redo' : 'undo'" />
   </button>
 }
 
@@ -50,7 +70,7 @@
   @if (status) {
     <span class="status status--{{ status }}">
       @if (final) {
-        <app-icon name="check" size="small" />
+        <app-icon name="check" />
       }
       <span class="change__text">{{ 'line.' + status | translate }}</span>
     </span>

@@ -375,6 +375,90 @@
           "invoiceUnit": "hour",
           "lines": [
             {
+              "id": "service",
+              "titleKey": "template.labour.service",
+              "fields": [
+                {
+                  "id": "km",
+                  "type": "text",
+                  "placeholderKey": "common.km"
+                },
+                {
+                  "id": "size",
+                  "type": "radio",
+                  "options": [
+                    {
+                      "value": "small",
+                      "labelKey": "template.options.small"
+                    },
+                    {
+                      "value": "medium",
+                      "labelKey": "template.options.medium"
+                    },
+                    {
+                      "value": "big",
+                      "labelKey": "template.options.big"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "wheelChange",
+              "titleKey": "template.labour.wheelChange"
+            },
+            {
+              "id": "tyreFitting",
+              "titleKey": "template.labour.tyreFitting",
+              "fields": [
+                {
+                  "id": "quantity",
+                  "type": "text",
+                  "size": "small",
+                  "placeholderKey": "common.ellipsis"
+                },
+                {
+                  "id": "suffix",
+                  "type": "label",
+                  "labelKey": "template.labour.tyreFittingSuffix"
+                }
+              ]
+            },
+            {
+              "id": "inspectionPreparation",
+              "titleKey": "template.labour.motorcycleInspectionPreparation"
+            },
+            {
+              "id": "technicalInspection",
+              "titleKey": "template.labour.technicalInspection",
+              "fields": [
+                {
+                  "id": "date",
+                  "type": "date"
+                }
+              ]
+            },
+            {
+              "id": "brakes",
+              "titleKey": "template.labour.brakes",
+              "fields": [
+                {
+                  "id": "axle",
+                  "type": "checkbox",
+                  "options": [
+                    {
+                      "value": "front",
+                      "labelKey": "template.options.front"
+                    },
+                    {
+                      "value": "rear",
+                      "labelKey": "template.options.rear"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
               "id": "labourOther",
               "repeatable": true,
               "fields": [
@@ -393,6 +477,22 @@
           "titleKey": "template.parts.title",
           "invoiceUnit": "piece",
           "lines": [
+            {
+              "id": "drainPlugWasher",
+              "titleKey": "template.parts.drainPlugWasher"
+            },
+            {
+              "id": "oilFilter",
+              "titleKey": "template.parts.oilFilter"
+            },
+            {
+              "id": "chainKit",
+              "titleKey": "template.parts.chainKit"
+            },
+            {
+              "id": "battery",
+              "titleKey": "template.parts.battery"
+            },
             {
               "id": "partsOther",
               "repeatable": true,
@@ -413,14 +513,14 @@
           "invoiceUnit": "litre",
           "lines": [
             {
-              "id": "fluidsOther",
-              "repeatable": true,
+              "id": "engineOil",
+              "titleKey": "template.fluids.engineOil",
               "fields": [
                 {
-                  "id": "text",
+                  "id": "grade",
                   "type": "text",
-                  "placeholderKey": "common.other",
-                  "size": "full"
+                  "placeholderKey": "template.fluids.engineOilPlaceholder",
+                  "size": "medium"
                 }
               ]
             }
@@ -431,6 +531,14 @@
           "titleKey": "template.various.title",
           "invoiceUnit": "flatRate",
           "lines": [
+            {
+              "id": "smallSupplies",
+              "titleKey": "template.various.smallSupplies"
+            },
+            {
+              "id": "lightCleaning",
+              "titleKey": "template.various.lightCleaning"
+            },
             {
               "id": "variousOther",
               "repeatable": true,

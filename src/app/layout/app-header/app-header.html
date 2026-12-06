@@ -1,35 +1,53 @@
-<!-- Left: the pages, then back / forward (browser history) -->
+<!-- Left: the pages, then back / forward (browser history), touching -->
+<div class="start">
+  <app-main-nav />
 
-<app-main-nav />
-
-<div class="tools tools--history" role="group" [attr.aria-label]="'header.history' | translate">
-  <button
-    type="button"
-    class="icon-button"
-    [disabled]="!canGoBack()"
-    [attr.aria-label]="'header.back' | translate"
-    [attr.title]="'header.back' | translate"
-    (click)="location.back()"
-  >
-    <app-icon name="back" />
-  </button>
-  <button
-    type="button"
-    class="icon-button"
-    [disabled]="!canGoForward()"
-    [attr.aria-label]="'header.forward' | translate"
-    [attr.title]="'header.forward' | translate"
-    (click)="location.forward()"
-  >
-    <app-icon name="forward" />
-  </button>
+  <div class="tools tools--history" role="group" [attr.aria-label]="'header.history' | translate">
+    <button
+      type="button"
+      class="icon-button icon-button--secondary"
+      [disabled]="!canGoBack()"
+      [attr.aria-label]="'header.back' | translate"
+      [attr.title]="'header.back' | translate"
+      (click)="location.back()"
+    >
+      <app-icon name="back" />
+    </button>
+    <button
+      type="button"
+      class="icon-button icon-button--secondary"
+      [disabled]="!canGoForward()"
+      [attr.aria-label]="'header.forward' | translate"
+      [attr.title]="'header.forward' | translate"
+      (click)="location.forward()"
+    >
+      <app-icon name="forward" />
+    </button>
+  </div>
 </div>
 
-<!-- Right: undo / redo (edits of the whole app), then the user menu (settings, language) -->
+<!-- Right: the grid (development only), undo / redo (edits of the whole app), then the user menu
+     (settings, language) -->
+<!-- Development only (not in the built app): shows / hides the grid of the layout behind it -->
+@if (devMode) {
+  <div class="tools tools--view" role="group" [attr.aria-label]="'header.view' | translate">
+    <button
+      type="button"
+      class="icon-button icon-button--secondary"
+      [attr.aria-pressed]="grid()"
+      [attr.aria-label]="(grid() ? 'header.hideGrid' : 'header.showGrid') | translate"
+      [attr.title]="(grid() ? 'header.hideGrid' : 'header.showGrid') | translate"
+      (click)="toggleGrid()"
+    >
+      <app-icon [name]="grid() ? 'grid-off' : 'grid'" />
+    </button>
+  </div>
+}
+
 <div class="tools" role="group" [attr.aria-label]="'header.edits' | translate">
   <button
     type="button"
-    class="icon-button"
+    class="icon-button icon-button--secondary"
     [disabled]="!history.canUndo()"
     [attr.aria-label]="'header.undo' | translate"
     [attr.title]="'header.undo' | translate"
@@ -39,7 +57,7 @@
   </button>
   <button
     type="button"
-    class="icon-button"
+    class="icon-button icon-button--secondary"
     [disabled]="!history.canRedo()"
     [attr.aria-label]="'header.redo' | translate"
     [attr.title]="'header.redo' | translate"
@@ -52,14 +70,13 @@
 <div class="account" appDropdown #account="appDropdown">
   <button
     type="button"
-    class="account__trigger"
+    class="icon-button icon-button--primary account__trigger"
     [attr.aria-expanded]="account.open()"
     aria-haspopup="menu"
     [attr.aria-label]="'account.menu' | translate"
     (click)="account.toggle()"
   >
     <img class="account__logo" src="images/logo.png" alt="" />
-    <app-icon name="chevron-down" size="small" />
   </button>
 
   @if (account.open()) {
@@ -67,7 +84,12 @@
       @if (user.currentUser(); as currentUser) {
         <p class="account__name">{{ currentUser.firstName }} {{ currentUser.lastName }}</p>
       }
-      <a class="dropdown-menu__item" role="menuitem" routerLink="/settings/worksheet" (click)="account.close()">
+      <a
+        class="dropdown-menu__item"
+        role="menuitem"
+        routerLink="/settings/worksheet"
+        (click)="account.close()"
+      >
         <app-icon name="settings" />
         {{ 'settings.title' | translate }}
       </a>
@@ -75,12 +97,12 @@
       <div class="dropdown-menu__item account__language">
         <app-icon name="language" />
         <span id="account-language">{{ 'account.language' | translate }}</span>
-        <div class="language" role="group" aria-labelledby="account-language">
+        <div class="segmented language" role="group" aria-labelledby="account-language">
           @for (lang of language.languages; track lang) {
             <button
               type="button"
-              class="language__option"
-              [class.language__option--active]="language.current() === lang"
+              class="segmented__option"
+              [class.segmented__option--active]="language.current() === lang"
               [attr.aria-pressed]="language.current() === lang"
               [attr.aria-label]="'languages.' + lang | translate"
               (click)="language.use(lang)"

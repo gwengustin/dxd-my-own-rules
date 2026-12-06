@@ -5,6 +5,7 @@ import { VehicleKind } from '../../../core/models/vehicle-brand.model';
 import { PlanningRule, RuleStatus, TemplateLine } from '../../../core/models/worksheet-template.model';
 import { Dropdown } from '../../../shared/dropdown/dropdown';
 import { Icon } from '../../../shared/icon/icon';
+import { SnapToGrid } from '../../../shared/snap-to-grid/snap-to-grid';
 
 interface TriggerChoice {
   value: string;
@@ -23,7 +24,7 @@ interface TriggerLabel {
  */
 @Component({
   selector: 'app-rules-editor',
-  imports: [TranslatePipe, Dropdown, Icon],
+  imports: [TranslatePipe, Dropdown, Icon, SnapToGrid],
   templateUrl: './rules-editor.html',
   styleUrl: './rules-editor.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

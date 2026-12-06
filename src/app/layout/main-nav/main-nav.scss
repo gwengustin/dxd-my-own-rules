@@ -1,8 +1,11 @@
 @use 'breakpoints' as bp;
+@use 'fillet';
 
 // The pages, on the left (the free space of the header is after back / forward; on phones,
-// where back / forward are hidden, after the pages)
+// where back / forward are hidden, after the pages). When the pills do not fit: the button of the
+// phones (.compact)
 :host {
+  position: relative;
   min-width: 0;
   display: flex;
   align-items: center;
@@ -12,46 +15,156 @@
   }
 }
 
+// The pages are one group: the pills side by side, touching, on one dark ground with round ends,
+// except in the corner of the window, where it is joined to it (square corner). Never cut nor
+// scrolled: when they do not fit (MainNav.compact), the button of the phones instead; they stay
+// there, hidden, to be measured
 .pills {
-  min-width: 0;
+  position: relative;
+  flex: none;
   display: flex;
   align-items: center;
-  gap: var(--space-100);
-  padding: var(--space-100) 0;
-  // Narrow tablets: the pills scroll sideways instead of wrapping
-  overflow-x: auto;
-  scrollbar-width: none;
+  border-radius: 0 var(--radius-200) var(--radius-200);
+  background: var(--color-on-background-soft);
+  // The white tab of the current page stays inside (its foot on the ends, its white edge under the
+  // header: not over the top line of a search under it)
+  overflow: clip;
+
+  :host(.compact) & {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: max-content;
+    visibility: hidden;
+    pointer-events: none;
+  }
 
   @include bp.mobile {
     display: none;
   }
+
+  // The links show the ground (darker on hover), in white; the current page is shown by the
+  // white pill over them
+  > .pill {
+    background: transparent;
+
+    &:hover {
+      background: var(--color-on-background);
+    }
+
+    &--active,
+    &--active:hover {
+      color: var(--color-surface);
+    }
+
+    &:first-of-type {
+      border-top-left-radius: 0;
+    }
+  }
 }
 
-.pill {
-  position: relative;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-200);
-  padding: var(--space-200);
-  border-radius: var(--radius-200);
-  color: var(--color-text-default);
-  line-height: var(--line-height-single);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color var(--transition-fast);
+// The current page, a white tab over the links (MainNav.placeCurrent), letting the clicks
+// through: round on top, its foot joined to the page under the header (the dark ground rounds
+// into it on both sides, hollow quarter circles of one cell). Going to another page, it flows like a drop: its front edge goes first, the back one
+// follows, so it stretches, then gathers on the new page. None for a page out of the menu
+// (settings)
+.pills__current {
+  position: absolute;
+  top: 0;
+  left: var(--current-left);
+  z-index: 1;
+  width: calc(var(--current-right) - var(--current-left));
+  height: 100%;
+  border-radius: var(--radius-200) var(--radius-200) 0 0;
+  background: var(--color-surface);
+  // 1px of white around it: the dark ground of the menu does not show as a thin line along its
+  // edges (its foot, the round ends of the menu) at fractional sizes
+  box-shadow: 0 0 0 1px var(--color-surface);
+  pointer-events: none;
+  transition: opacity var(--transition-fast);
 
-  &:hover {
-    background: var(--color-background-hover);
+  // The foot flares out on both sides (1px over the tab and under the menu: no seam). Out of the
+  // menu on its ends: cut off by it
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    width: calc(var(--radius-200) + 1px);
+    height: calc(var(--radius-200) + 1px);
   }
 
-  // Current page: dark pill, like the selected language (EN / FR)
-  &--active,
-  &--active:hover {
-    background: var(--color-background-brand);
-    color: var(--color-text-on-brand);
-    font-weight: var(--font-weight-strong);
+  &::before {
+    right: calc(100% - 1px);
+    @include fillet.hollow-corner('0 0', var(--color-surface), var(--radius-200));
   }
+
+  &::after {
+    left: calc(100% - 1px);
+    @include fillet.hollow-corner('100% 0', var(--color-surface), var(--radius-200));
+  }
+
+  // First page: square in the corner of the window, and round at the bottom on the side of the
+  // window like the end of the menu, so the grey button of the side panel under it shows its join
+  // in that corner (the foot on that side is cut off)
+  &--first {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: var(--radius-200);
+  }
+
+  &--none {
+    opacity: 0;
+  }
+
+  // The edge on its way goes ahead, the other one follows (tokens --transition-tab-*)
+  &--forward {
+    transition:
+      --current-right var(--transition-tab-lead),
+      --current-left var(--transition-tab-follow),
+      border-top-left-radius var(--transition-panel),
+      border-bottom-left-radius var(--transition-panel),
+      opacity var(--transition-fast);
+  }
+
+  &--backward {
+    transition:
+      --current-left var(--transition-tab-lead),
+      --current-right var(--transition-tab-follow),
+      border-top-left-radius var(--transition-panel),
+      border-bottom-left-radius var(--transition-panel),
+      opacity var(--transition-fast);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none !important;
+  }
+}
+
+// The names of the pages, in dark, each one over its link (the white tab shows the ones it is on:
+// cut to its shape)
+.pills__names {
+  position: absolute;
+  top: 0;
+  left: calc(-1 * var(--current-left));
+  display: flex;
+  clip-path: inset(
+    0 calc(100% - var(--current-right)) 0 var(--current-left) round var(--radius-200)
+      var(--radius-200) 0 0
+  );
+
+  .pill {
+    background: transparent;
+    color: var(--color-on-background);
+  }
+}
+
+// The pill of a page is global (styles.scss: .pill). Phones: the pages of the dropdown menu use
+// the title font too (Archivo Black has a single weight, so the current page is not bold), at the
+// size of the text like the button that opens it
+.dropdown-menu__item {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-medium);
+  font-weight: var(--font-weight-regular);
 }
 
 // Number of items (e.g. shopping list): the red badge of the transcript (.problem-badge), inside
@@ -62,10 +175,32 @@
 
 .mobile {
   display: none;
+  flex: 0 1 auto;
+  min-width: 0;
+
+  :host(.compact) & {
+    display: flex;
+  }
 
   @include bp.mobile {
-    display: block;
+    display: flex;
   }
+}
+
+// Smaller than a pill of the desktop menu (the size of the text, less padding), and it gives way to
+// undo / redo: the name of the page ends in … when there is still not enough room
+.mobile__button {
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: var(--space-100); // the icon and its text
+  padding: 0 var(--space-400);
+  font-size: var(--font-size-medium);
+}
+
+.mobile__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 // In the mobile menu, the badge stays on the right of the row

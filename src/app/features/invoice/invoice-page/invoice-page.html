@@ -2,44 +2,60 @@
   <app-vehicle-sidebar
     sidebar
     titleKey="invoices.title"
-    icon="invoice"
+    searchKey="invoices.search"
     emptyKey="invoices.empty"
     [groups]="cardGroups()"
     [selectedId]="invoice()?.id ?? null"
     [open]="layout.sidebarOpen()"
     (openChange)="layout.sidebarOpen.set($event)"
     (selectCard)="select($event)"
+    (closeStart)="card.letGo()"
   />
 
   @if (invoice(); as inv) {
     @if (store.company(); as company) {
       <div class="content">
         @let ws = worksheets.getById(inv.worksheetId);
-        <app-invoice-document
-          [invoice]="inv"
-          [worksheet]="ws"
-          [plate]="ws ? clients.plateOf(ws.client, ws.vehicle) : ''"
-          [address]="ws ? clients.byName(ws.client)?.address : undefined"
-          [company]="company"
-          [sections]="settings.allSections()"
-          (itemChange)="changeItem(inv.id, $event)"
-          (rateChange)="store.setRate(inv.id, $event)"
-          (observationChange)="worksheets.updateComments(inv.worksheetId, $event)"
-          (observationHiddenChange)="store.setObservationHidden(inv.id, $event)"
-        />
+        <div class="sheet">
+          <!-- While billing: the hours noted on the worksheet, on the left of the labour lines,
+               kept in view in the middle as the page scrolls -->
+          @if (inv.status === 'open') {
+            <aside class="hours no-print" #hours [attr.aria-label]="'worksheet.hours' | translate">
+              <span class="field__label">{{ 'worksheet.hours' | translate }}</span>
+              @if (ws?.hours?.trim()) {
+                <p class="hours__text">{{ ws!.hours }}</p>
+              } @else {
+                <p class="hours__text text-secondary">{{ 'invoice.noHours' | translate }}</p>
+              }
+            </aside>
+          }
+          <app-invoice-document
+            [invoice]="inv"
+            [worksheet]="ws"
+            [clientName]="clients.nameOf(ws?.clientId)"
+            [plate]="ws ? clients.plateOf(ws.clientId, ws.vehicle) : ''"
+            [address]="clients.getById(ws?.clientId)?.address"
+            [company]="company"
+            [sections]="settings.allSections()"
+            (itemChange)="changeItem(inv.id, $event)"
+            (rateChange)="store.setRate(inv.id, $event)"
+            (observationChange)="worksheets.updateComments(inv.worksheetId, $event)"
+            (observationHiddenChange)="store.setObservationHidden(inv.id, $event)"
+          />
+        </div>
         <div class="actions no-print">
-          <button type="button" class="button" (click)="saveAsPdf(inv, ws?.client)">
-            <app-icon name="pdf" size="small" />
+          <button type="button" class="button" (click)="saveAsPdf(inv, clients.nameOf(ws?.clientId))">
+            <app-icon name="pdf" />
             {{ 'invoice.savePdf' | translate }}
           </button>
           @if (inv.status === 'open') {
             <button type="button" class="button button--primary" (click)="store.send(inv.id)">
-              <app-icon name="send" size="small" />
+              <app-icon name="send" />
               {{ 'invoice.send' | translate }}
             </button>
           } @else if (inv.status === 'sent') {
             <button type="button" class="button button--primary" (click)="store.markPaid(inv.id)">
-              <app-icon name="check" size="small" />
+              <app-icon name="check" />
               {{ 'invoice.markPaid' | translate }}
             </button>
           }

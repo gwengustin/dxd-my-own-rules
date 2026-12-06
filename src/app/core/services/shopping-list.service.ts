@@ -1,8 +1,9 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { ApiService } from '../api/api.service';
 import { API_ENDPOINTS } from '../api/api.config';
+import { ApiService } from '../api/api.service';
 import { ShoppingListItem } from '../models/shopping-list.model';
 import { UndoService } from './undo.service';
+import { nowIso } from '../utils/dates';
 
 /**
  * Shopping list, kept in memory for the prototype (replace the edits with API calls later).
@@ -16,7 +17,9 @@ export class ShoppingListService {
   private readonly _items = signal<ShoppingListItem[]>([]);
 
   /** Oldest first (order of addition) */
-  readonly items = computed(() => [...this._items()].sort((a, b) => a.addedAt.localeCompare(b.addedAt)));
+  readonly items = computed(() =>
+    [...this._items()].sort((a, b) => a.addedAt.localeCompare(b.addedAt)),
+  );
 
   /** Items not ordered yet: badge of the "Shopping list" navigation pill */
   readonly count = computed(() => this._items().filter((item) => !item.ordered).length);
@@ -33,7 +36,7 @@ export class ShoppingListService {
       ...item,
       id: crypto.randomUUID(),
       // Local time, like the other dates of the mock data
-      addedAt: new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 19),
+      addedAt: nowIso(),
       ordered: false,
     };
     this.history.record();
@@ -43,7 +46,9 @@ export class ShoppingListService {
 
   setOrdered(id: string, ordered: boolean): void {
     this.history.record();
-    this._items.update((items) => items.map((item) => (item.id === id ? { ...item, ordered } : item)));
+    this._items.update((items) =>
+      items.map((item) => (item.id === id ? { ...item, ordered } : item)),
+    );
   }
 
   remove(id: string): void {
@@ -54,6 +59,25 @@ export class ShoppingListService {
   /** Puts a removed item back as it was (same id and date); nothing if it is already there */
   restore(item: ShoppingListItem): void {
     this.history.record();
-    this._items.update((items) => (items.some((existing) => existing.id === item.id) ? items : [...items, item]));
+    this._items.update((items) =>
+      items.some((existing) => existing.id === item.id) ? items : [...items, item],
+    );
+  }
+
+  update(id: string, changes: Partial<Pick<ShoppingListItem, 'label' | 'quantity'>>): void {
+    const current = this._items().find((item) => item.id === id);
+    if (!current) return;
+
+    const label = changes.label === undefined ? current.label : changes.label.trim();
+    const quantity =
+      changes.quantity === undefined ? current.quantity : Math.max(1, changes.quantity);
+    if (label === current.label && quantity === current.quantity) return;
+
+    this.history.record();
+    this._items.update((items) =>
+      items.map((item) =>
+        item.id === id ? { ...item, label: label || current.label, quantity } : item,
+      ),
+    );
   }
 }

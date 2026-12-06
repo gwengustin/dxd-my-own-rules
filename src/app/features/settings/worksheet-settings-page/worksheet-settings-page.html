@@ -1,4 +1,4 @@
-<div class="page">
+<div class="page-content">
   <header class="page__head">
     <!-- Title and kind of vehicle on one row -->
     <div class="page__title">
@@ -15,21 +15,22 @@
             [attr.aria-checked]="kind() === k"
             (click)="kind.set(k)"
           >
-            <app-icon [name]="k === 'car' ? 'car' : 'motorcycle'" size="small" />
+            <app-icon [name]="k === 'car' ? 'car' : 'motorcycle'" />
             {{ 'registration.kinds.' + k | translate }}
           </button>
         }
       </div>
     </div>
 
-    <div class="tabs" role="tablist">
+    <!-- Lines / rules: a segmented control (the chosen one dark), working as tabs -->
+    <div class="segmented" role="tablist">
       @for (t of tabs; track t) {
         <button
           type="button"
           role="tab"
-          class="tabs__tab"
+          class="segmented__option"
           [id]="'settings-tab-' + t"
-          [class.tabs__tab--active]="tab() === t"
+          [class.segmented__option--active]="tab() === t"
           [attr.aria-selected]="tab() === t"
           [attr.aria-controls]="'settings-panel-' + t"
           (click)="tab.set(t)"
@@ -48,9 +49,14 @@
           <!-- Left: the worksheet as it will look; click a line to edit it, drag it to move it -->
           <div class="worksheet-preview" [attr.aria-label]="'settings.preview' | translate" role="group">
             @for (section of tpl.sections; track section.id) {
-              <section class="section" [attr.aria-labelledby]="'preview-' + section.id">
-                <h2 class="text-heading" [id]="'preview-' + section.id">{{ section.titleKey | translate }}</h2>
-                <div class="section__lines">
+              <!-- A group of rows (global .row-group), like a section of the worksheet -->
+              <section class="row-group" [attr.aria-labelledby]="'preview-' + section.id">
+                <div class="row-group__head">
+                  <h2 class="row-group__title" [id]="'preview-' + section.id">
+                    <span class="title-tab" appSnap="inline">{{ section.titleKey | translate }}</span>
+                  </h2>
+                </div>
+                <div class="row-group__rows">
                   @for (line of section.lines; track line.id; let i = $index; let last = $last) {
                     <!-- "Other" lines are fixed: always last, not editable, not movable -->
                     @let fixed = !!line.repeatable;
@@ -86,13 +92,15 @@
                         <ng-container *ngTemplateOutlet="insert; context: { sectionId: section.id, index: i + 1, side: 'after' }" />
                       }
                     </div>
-                  } @empty {
-                    <button type="button" class="button-subtle add-line" (click)="addLine(section.id, 0)">
-                      <app-icon name="plus-circle" />
-                      {{ 'settings.addLine' | translate }}
-                    </button>
                   }
                 </div>
+                <!-- No line yet: under the tab (not joined to it, nothing to join) -->
+                @if (!section.lines.length) {
+                  <button type="button" class="button-subtle add-line" (click)="addLine(section.id, 0)">
+                    <app-icon name="plus-circle" />
+                    {{ 'settings.addLine' | translate }}
+                  </button>
+                }
               </section>
             }
           </div>
@@ -123,6 +131,6 @@
     [attr.title]="'settings.addLine' | translate"
     (click)="addLine(sectionId, index)"
   >
-    <app-icon name="plus-circle" size="small" />
+    <app-icon name="plus-circle" />
   </button>
 </ng-template>

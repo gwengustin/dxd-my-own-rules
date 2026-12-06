@@ -50,9 +50,11 @@
   flex: 1;
   min-width: 0;
   // Scrollbar always shown: the content keeps its width whether it scrolls or not, so it does
-  // not move when another worksheet / invoice is selected
+  // not move when another worksheet / invoice is selected. Never sideways (the content sliding
+  // after a panel, see PanelsLayout, goes past the edge for a moment)
+  overflow-x: hidden;
   overflow-y: scroll;
-  background: var(--color-background-secondary);
+  background: var(--color-background);
   // Children adapt to the space left by the side panels, not to the viewport
   container: work-area / inline-size;
 
@@ -78,5 +80,19 @@
     inset: 0;
     z-index: calc(var(--z-overlay) - 1);
     background: var(--overlay-backdrop);
+  }
+
+}
+
+// Fades in when a panel is opened (not when a page shows it already open)
+@media (prefers-reduced-motion: no-preference) {
+  :host(.overlay-opening) .backdrop {
+    animation: backdrop-in var(--transition-panel);
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
   }
 }

@@ -2,7 +2,7 @@
   <app-vehicle-sidebar
     sidebar
     titleKey="clients.title"
-    icon="person"
+    searchKey="clients.search"
     emptyKey="clients.empty"
     newLabelKey="clients.new"
     untitledKey="clients.untitled"
@@ -13,179 +13,309 @@
     [open]="layout.sidebarOpen()"
     (openChange)="layout.sidebarOpen.set($event)"
     (selectCard)="select($event)"
+    (closeStart)="card.letGo()"
     (create)="create()"
   />
 
   @if (client(); as c) {
-    <div class="content">
-      <!-- Client details: saved while typing -->
-      <section class="block" aria-labelledby="client-details">
-        <h2 class="visually-hidden" id="client-details">{{ c.name || ('clients.untitled' | translate) }}</h2>
-        <!-- With worksheets / invoices: archive (kept, can be restored). Without: delete -->
-        <div class="client-actions">
-          @if (c.archived) {
-            <button type="button" class="button" (click)="setArchived(c, false)">
-              <app-icon name="unarchive" size="small" />
-              {{ 'clients.restore' | translate }}
-            </button>
-            <p class="archived-notice" role="status">{{ 'clients.archivedNotice' | translate }}</p>
-          } @else if (hasWorksheets()) {
-            <button type="button" class="button" [attr.title]="'clients.archiveHint' | translate" (click)="setArchived(c, true)">
-              <app-icon name="archive" size="small" />
-              {{ 'clients.archive' | translate }}
-            </button>
-          } @else {
-            <button type="button" class="button" aria-haspopup="dialog" (click)="confirmDelete.set(true)">
-              <app-icon name="delete" size="small" />
-              {{ 'clients.delete' | translate }}
-            </button>
-          }
-        </div>
-        <div class="client-fields">
-          <label class="field client-fields__double">
+    <div class="page-content">
+      <!-- Archived client: grey notice above it ("Restore" is at the top right of the client) -->
+      @if (c.archived) {
+        <p class="notice" role="status">{{ 'clients.archivedNotice' | translate }}</p>
+      }
+      <!-- The client: its details, vehicles, worksheets and invoices. With the side panel open, like
+           the worksheet: on their left a grey band, joined by the card shown -->
+      <div class="client-sheet" [class.client-sheet--band]="layout.sidebarOpen()" #sheet>
+        <!-- Client details, saved while typing: pills touching each other -->
+        <section class="client-fields" aria-labelledby="client-details">
+          <h2 class="visually-hidden" id="client-details">
+            {{ c.name || ('clients.untitled' | translate) }}
+          </h2>
+          <label class="field client-fields__name">
             <span class="field__label">{{ 'clients.name' | translate }}</span>
             <app-clearable>
-              <input #clearTarget class="input" type="text" autocomplete="off" [value]="c.name" (focus)="onNameFocus($event)" (input)="clients.update(c.id, { name: $any($event.target).value })" (change)="onNameCommit($event)" />
+              <input
+                #clearTarget
+                class="input"
+                type="text"
+                autocomplete="off"
+                [value]="c.name"
+                (input)="clients.update(c.id, { name: $any($event.target).value })"
+              />
             </app-clearable>
           </label>
-          <label class="field">
+          <!-- The actions of the page, on the right of the name, apart from the fields (like those of
+               the worksheet). With worksheets / invoices: archive (kept, can be restored). Without:
+               delete -->
+          <div class="client-actions">
+            @if (c.archived) {
+              <button type="button" class="button" appSnap="inline" (click)="setArchived(c, false)">
+                <app-icon name="unarchive" />
+                {{ 'clients.restore' | translate }}
+              </button>
+            } @else if (hasWorksheets()) {
+              <!-- Not while it has open worksheets or unpaid invoices -->
+              <button
+                type="button"
+                class="button"
+                appSnap="inline"
+                [disabled]="archiveBlocked()"
+                [attr.title]="(archiveBlocked() ? 'clients.archiveBlocked' : 'clients.archiveHint') | translate"
+                (click)="setArchived(c, true)"
+              >
+                <app-icon name="archive" />
+                {{ 'clients.archive' | translate }}
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="button"
+                appSnap="inline"
+                aria-haspopup="dialog"
+                (click)="confirmDelete.set(true)"
+              >
+                <app-icon name="delete" />
+                {{ 'clients.delete' | translate }}
+              </button>
+            }
+          </div>
+          <!-- On the row under the name: how the client pays -->
+          <label class="field client-fields__double">
             <span class="field__label">{{ 'clients.rate' | translate }}</span>
-            <select class="input" (change)="clients.update(c.id, { rateId: $any($event.target).value })">
-              @for (rate of invoices.company()?.hourlyRates ?? []; track rate.id) {
-                <option [value]="rate.id" [selected]="rate.id === (c.rateId || invoices.company()?.defaultRateId)">
-                  {{ rate.nameKey | translate }} ({{ rate.price }}.-/h)
-                </option>
-              }
-            </select>
+            <app-select
+              [value]="c.rateId || invoices.company()?.defaultRateId || ''"
+              [options]="rateOptions()"
+              (valueChange)="clients.update(c.id, { rateId: $event })"
+            />
+          </label>
+          <!-- A pill like the fields, the checkbox in it -->
+          <label class="field client-fields__check">
+            <span class="choice">
+              <input
+                type="checkbox"
+                [checked]="!!c.cashPayment"
+                (change)="clients.update(c.id, { cashPayment: $any($event.target).checked })"
+              />
+              {{ 'clients.cashPayment' | translate }}
+            </span>
           </label>
           <label class="field client-fields__wide">
             <span class="field__label">{{ 'clients.street' | translate }}</span>
             <app-clearable>
-              <input #clearTarget class="input" type="text" autocomplete="off" [value]="c.address.street" (input)="clients.updateAddress(c.id, { street: $any($event.target).value })" />
+              <input
+                #clearTarget
+                class="input"
+                type="text"
+                autocomplete="off"
+                [value]="c.address.street"
+                (input)="clients.updateAddress(c.id, { street: $any($event.target).value })"
+              />
             </app-clearable>
           </label>
           <label class="field">
             <span class="field__label">{{ 'clients.postcode' | translate }}</span>
             <app-clearable>
-              <input #clearTarget class="input" type="text" inputmode="numeric" autocomplete="off" [value]="c.address.postcode" (input)="clients.updateAddress(c.id, { postcode: $any($event.target).value })" />
+              <input
+                #clearTarget
+                class="input"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                [value]="c.address.postcode"
+                (input)="clients.updateAddress(c.id, { postcode: $any($event.target).value })"
+              />
             </app-clearable>
           </label>
           <label class="field client-fields__double">
             <span class="field__label">{{ 'clients.city' | translate }}</span>
             <app-clearable>
-              <input #clearTarget class="input" type="text" autocomplete="off" [value]="c.address.city" (input)="clients.updateAddress(c.id, { city: $any($event.target).value })" />
+              <input
+                #clearTarget
+                class="input"
+                type="text"
+                autocomplete="off"
+                [value]="c.address.city"
+                (input)="clients.updateAddress(c.id, { city: $any($event.target).value })"
+              />
             </app-clearable>
           </label>
-        </div>
-      </section>
+        </section>
 
-      <!-- Vehicles: each tile shows / hides the worksheets and invoices of that vehicle -->
-      <section class="block" aria-labelledby="client-vehicles">
-        <h3 class="text-subheading" id="client-vehicles">{{ 'clients.vehicles' | translate }}</h3>
-        <p class="text-secondary text-small">{{ 'clients.vehiclesHint' | translate }}</p>
-        <div class="tiles">
-          @for (vehicle of c.vehicles; track vehicle.id) {
-            @let checked = !hidden().has(vehicle.id);
-            <div class="tile" [class.tile--checked]="checked">
-              <label class="tile__toggle">
-                <input
-                  class="visually-hidden"
-                  type="checkbox"
-                  [checked]="checked"
-                  (change)="toggleVehicle(vehicle.id)"
-                />
-                <span class="tile__check" aria-hidden="true">
-                  @if (checked) {
-                    <app-icon name="check" size="small" />
-                  }
-                </span>
-                <app-vehicle-logo [vehicle]="vehicle.name" [kind]="vehicle.kind" />
-                <span class="tile__body">
-                  <span class="text-strong">{{
-                    vehicle.name || ('clients.unnamedVehicle' | translate)
-                  }}</span>
-                  @if (vehicle.plate) {
-                    <span class="text-secondary text-small">{{ vehicle.plate }}</span>
-                  }
-                </span>
-              </label>
-              <!-- Vehicle info, and a new worksheet for this vehicle -->
-              <span class="tile__buttons">
-                <button
-                  type="button"
-                  class="icon-button"
-                  aria-haspopup="dialog"
-                  [attr.aria-label]="'registration.open' | translate"
-                  [attr.title]="'registration.open' | translate"
-                  (click)="openVehicle.set({ id: vehicle.id, isNew: false })"
-                >
-                  <app-icon name="registration" />
-                </button>
-                <button
-                  type="button"
-                  class="icon-button"
-                  [disabled]="!vehicle.name.trim()"
-                  [attr.aria-label]="'clients.newWorksheet' | translate"
-                  [attr.title]="'clients.newWorksheet' | translate"
-                  (click)="createWorksheet(c, vehicle)"
-                >
-                  <app-icon name="tool" />
-                </button>
-              </span>
+        <!-- Vehicles on the left; open worksheets and invoices on the right (one column on narrow
+             screens) -->
+        <div class="client-columns">
+          <!-- Vehicles: each row shows / hides the worksheets and invoices of that vehicle; its
+               actions in the menu at its end; its registration document in the round button next to
+               it. The archived ones last, dimmed -->
+          <section class="row-group client-vehicles" aria-labelledby="client-vehicles">
+            <div class="row-group__head">
+              <h3 class="row-group__title" id="client-vehicles">
+                <span class="group-title">{{ 'clients.vehicles' | translate }}</span>
+              </h3>
             </div>
-          }
-          <button type="button" class="tile tile--add" (click)="addVehicle(c)">
-            <app-icon name="plus-circle" />
-            {{ 'clients.addVehicle' | translate }}
-          </button>
-        </div>
-      </section>
-
-      <section class="block" aria-labelledby="client-worksheets">
-        <h3 class="text-subheading" id="client-worksheets">
-          {{ 'clients.openWorksheets' | translate }}
-        </h3>
-        @for (worksheet of openWorksheets(); track worksheet.id) {
-          <a class="row" [routerLink]="['/worksheets', worksheet.id]">
-            <app-vehicle-logo [vehicle]="worksheet.vehicle" [lifted]="true" />
-            <span class="row__main">
-              <span class="text-strong">{{ worksheet.vehicle }}</span>
-              @if (worksheet.date) {
-                <span class="text-secondary">{{ worksheet.date | date: 'dd.MM.yyyy' }}</span>
+            <div class="row-group__rows">
+              @for (vehicle of vehicles(); track vehicle.id) {
+                @let checked = !hidden().has(vehicle.id);
+                <div
+                  class="vehicle-row"
+                  [class.vehicle-row--hidden]="!checked"
+                  [class.vehicle-row--archived]="vehicle.archived"
+                >
+                  <div class="list-row vehicle-row__card">
+                    <label class="vehicle-row__toggle">
+                      <input
+                        class="visually-hidden"
+                        type="checkbox"
+                        [checked]="checked"
+                        (change)="toggleVehicle(vehicle.id)"
+                      />
+                      <span class="vehicle-row__check" aria-hidden="true">
+                        @if (checked) {
+                          <app-icon name="check" />
+                        }
+                      </span>
+                      <app-vehicle-logo [vehicle]="vehicle.name" [kind]="vehicle.kind" />
+                      <span class="list-row__main">
+                        <span class="text-strong">{{
+                          vehicle.name || ('clients.unnamedVehicle' | translate)
+                        }}</span>
+                        @if (vehicle.plate) {
+                          <span class="text-secondary">{{ vehicle.plate }}</span>
+                        }
+                      </span>
+                      @if (vehicle.archived) {
+                        <span class="status-chip">{{ 'clients.vehicleArchived' | translate }}</span>
+                      }
+                    </label>
+                    <!-- Actions of the vehicle: archive / restore it, a new worksheet for it -->
+                    <div class="vehicle-row__more" appDropdown #menu="appDropdown">
+                      <button
+                        type="button"
+                        class="icon-button icon-button--inline"
+                        aria-haspopup="menu"
+                        [attr.aria-expanded]="menu.open()"
+                        [attr.aria-label]="'clients.vehicleActions' | translate"
+                        [attr.title]="'clients.vehicleActions' | translate"
+                        (click)="menu.toggle()"
+                      >
+                        <app-icon name="more" />
+                      </button>
+                      @if (menu.open()) {
+                        <div class="dropdown-menu" role="menu">
+                          <button
+                            type="button"
+                            role="menuitem"
+                            class="dropdown-menu__item"
+                            [disabled]="!vehicle.name.trim() || vehicle.archived"
+                            (click)="menu.close(); createWorksheet(c, vehicle)"
+                          >
+                            <app-icon name="tool" />
+                            {{ 'clients.createWorksheet' | translate }}
+                          </button>
+                          <button
+                            type="button"
+                            role="menuitem"
+                            class="dropdown-menu__item"
+                            (click)="menu.close(); setVehicleArchived(c, vehicle, !vehicle.archived)"
+                          >
+                            <app-icon
+                              [name]="vehicle.archived ? 'unarchive' : 'archive'"
+                             
+                            />
+                            {{
+                              (vehicle.archived ? 'clients.restoreVehicle' : 'clients.archiveVehicle')
+                                | translate
+                            }}
+                          </button>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    class="icon-button icon-button--secondary"
+                    aria-haspopup="dialog"
+                    [attr.aria-label]="'registration.open' | translate"
+                    [attr.title]="'registration.open' | translate"
+                    (click)="openVehicle.set({ id: vehicle.id, isNew: false })"
+                  >
+                    <app-icon name="registration" />
+                  </button>
+                </div>
               }
-            </span>
-            <app-icon name="chevron-right" />
-          </a>
-        } @empty {
-          <p class="text-secondary">{{ 'clients.noWorksheet' | translate }}</p>
-        }
-      </section>
+            </div>
+            <!-- Under the vehicles, as wide as them -->
+            <button type="button" class="button button--outlined vehicles-add" (click)="addVehicle(c)">
+              <app-icon name="plus-circle" />
+              {{ 'clients.addVehicle' | translate }}
+            </button>
+          </section>
 
-      <section class="block" aria-labelledby="client-invoices">
-        <h3 class="text-subheading" id="client-invoices">{{ 'clients.invoices' | translate }}</h3>
-        @for (row of clientInvoices(); track row.invoice.id) {
-          <a class="row" [routerLink]="['/invoices', row.invoice.id]">
-            <app-vehicle-logo [vehicle]="row.vehicle" />
-            <span class="row__main">
-              <span class="text-strong">{{
-                'invoice.number' | translate: { number: row.invoice.number }
-              }}</span>
-              <span class="text-secondary"
-                >{{ row.vehicle }} · {{ row.invoice.date | date: 'dd.MM.yyyy' }}</span
-              >
-            </span>
-            <span class="row__amount"
-              >{{ invoices.company()?.currency }} {{ row.total | money }}</span
-            >
-            <span class="status-chip status-chip--{{ row.invoice.status }}">
-              {{ 'invoice.status.' + row.invoice.status | translate }}
-            </span>
-            <app-icon name="chevron-right" />
-          </a>
-        } @empty {
-          <p class="text-secondary">{{ 'clients.noInvoice' | translate }}</p>
-        }
-      </section>
+          <div class="client-documents">
+            <!-- Open worksheets, invoices: always shown -->
+            <section class="row-group" aria-labelledby="client-worksheets">
+              <div class="row-group__head">
+                <h3 class="row-group__title" id="client-worksheets">
+                  <span class="group-title">{{ 'clients.openWorksheets' | translate }}</span>
+                </h3>
+              </div>
+              <div class="row-group__rows">
+                @for (worksheet of openWorksheets(); track worksheet.id) {
+                  <a class="list-row" appSnap [routerLink]="['/worksheets', worksheet.id]">
+                    <app-vehicle-logo [vehicle]="worksheet.vehicle" [lifted]="true" />
+                    <span class="list-row__main">
+                      <span class="text-strong">{{ worksheet.vehicle }}</span>
+                      @if (worksheet.date) {
+                        <span class="text-secondary">{{ worksheet.date | date: 'dd.MM.yyyy' }}</span>
+                      }
+                    </span>
+                    <app-icon name="chevron-right" />
+                  </a>
+                }
+              </div>
+              @if (!openWorksheets().length) {
+                <p class="block__empty text-secondary">{{ 'clients.noWorksheet' | translate }}</p>
+              }
+            </section>
+
+            <section class="row-group" aria-labelledby="client-invoices">
+              <div class="row-group__head">
+                <h3 class="row-group__title" id="client-invoices">
+                  <span class="group-title">{{ 'clients.invoices' | translate }}</span>
+                </h3>
+              </div>
+              <div class="row-group__rows">
+                @for (row of clientInvoices(); track row.invoice.id) {
+                  <a class="list-row" appSnap [routerLink]="['/invoices', row.invoice.id]">
+                    <app-vehicle-logo [vehicle]="row.vehicle" />
+                    <span class="list-row__main">
+                      <span class="text-strong">{{
+                        'invoice.number' | translate: { number: row.invoice.number }
+                      }}</span>
+                      <span class="text-secondary"
+                        >{{ row.vehicle }} · {{ row.invoice.date | date: 'dd.MM.yyyy' }}</span
+                      >
+                    </span>
+                    <!-- The status on the line of the number, the amount under it -->
+                    <span class="list-row__side">
+                      <span class="status-chip status-chip--{{ row.status }}">
+                        {{ 'invoice.status.' + row.status | translate }}
+                      </span>
+                      <span class="list-row__amount"
+                        >{{ invoices.company()?.currency }} {{ row.total | money }}</span
+                      >
+                    </span>
+                    <app-icon name="chevron-right" />
+                  </a>
+                }
+              </div>
+              @if (!clientInvoices().length) {
+                <p class="block__empty text-secondary">{{ 'clients.noInvoice' | translate }}</p>
+              }
+            </section>
+          </div>
+        </div>
+      </div>
     </div>
 
     @if (confirmDelete()) {

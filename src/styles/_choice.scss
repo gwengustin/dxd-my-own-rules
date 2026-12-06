@@ -1,0 +1,26 @@
+// A box (.choice: checkbox or radio) in a row whose buttons are round (a line of the worksheet,
+// an item of the shopping list): hovered, a round grey ground of one cell behind the box, like
+// those buttons (note, delete), so the box about to be checked shows; not when disabled. On the
+// .choice
+@mixin round-hover {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    left: calc((var(--checkbox-size) - var(--control-height-inline)) / 2);
+    width: var(--control-height-inline);
+    height: var(--control-height-inline);
+    translate: 0 -50%;
+    border-radius: var(--radius-circle);
+    transition: background-color var(--transition-fast);
+    pointer-events: none;
+  }
+
+  &:hover:not(:has(input:disabled))::before {
+    background: var(--color-hover);
+  }
+}

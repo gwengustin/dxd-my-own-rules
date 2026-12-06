@@ -1,7 +1,7 @@
 @let inv = invoice();
 @let ws = worksheet();
 
-<article class="invoice" [attr.aria-label]="'invoice.number' | translate: { number: inv.number }">
+<article class="invoice" #sheet [attr.aria-label]="'invoice.number' | translate: { number: inv.number }">
   <!-- Print: the content is in a table whose empty footer row repeats at the bottom of every page,
        keeping room for the invoice footer, fixed at the bottom of every page. On screen these
        wrappers are transparent (display: contents) -->
@@ -13,7 +13,7 @@
             <header class="invoice__head">
               <img class="invoice__logo" src="images/logo.png" [alt]="company().name" />
               <div class="invoice__client">
-                @if (ws?.client; as client) {
+                @if (clientName(); as client) {
                   <address class="invoice__address">
                     <span class="text-strong">{{ client }}</span>
                     @if (address(); as a) {
@@ -27,10 +27,19 @@
 
             <div class="invoice__title">
               <h2 class="text-heading">{{ 'invoice.number' | translate: { number: inv.number } }}</h2>
-              <span class="status-chip status-chip--large status-chip--{{ inv.status }} invoice__status">
-                {{ 'invoice.status.' + inv.status | translate }}
+              <span class="status-chip status-chip--{{ status() }} invoice__status">
+                {{ 'invoice.status.' + status() | translate }}
               </span>
             </div>
+
+            <!-- Its worksheet was reopened after it was sent: the client has an earlier version (not
+                 printed) -->
+            @if (inv.earlierSentOn && inv.status === 'open') {
+              <p class="notice notice--warning no-print" role="status">
+                <app-icon name="warning" />
+                <span>{{ 'invoice.earlierSent' | translate: { date: (inv.earlierSentOn | date: 'dd.MM.yyyy') } }}</span>
+              </p>
+            }
 
             <dl class="invoice__facts">
               <div>
@@ -51,15 +60,13 @@
                 <dt>{{ 'invoice.hourlyRate' | translate }}</dt>
                 <dd>
                   @if (editable()) {
-                    <select
-                      class="input input--medium invoice__rate no-print"
-                      [attr.aria-label]="'invoice.hourlyRate' | translate"
-                      (change)="rateChange.emit($any($event.target).value)"
-                    >
-                      @for (r of company().hourlyRates; track r.id) {
-                        <option [value]="r.id" [selected]="r.id === inv.rateId">{{ r.nameKey | translate }} ({{ r.price }}.-/h)</option>
-                      }
-                    </select>
+                    <app-select
+                      class="invoice__rate no-print"
+                      [value]="inv.rateId"
+                      [options]="rateOptions()"
+                      [ariaLabel]="'invoice.hourlyRate' | translate"
+                      (valueChange)="rateChange.emit($event)"
+                    />
                   }
                   @if (rate(); as r) {
                     <span [class.print-only]="editable()">{{ r.nameKey | translate }} ({{ r.price }}.-/h)</span>
@@ -67,13 +74,14 @@
                 </dd>
               </div>
               <div>
-                <dt>{{ 'invoice.date' | translate }}</dt>
-                <dd>{{ inv.date | date: 'dd.MM.yyyy' }}</dd>
+                <!-- The date of the work: that of its worksheet -->
+                <dt>{{ 'invoice.workDate' | translate }}</dt>
+                <dd>{{ ws?.date | date: 'dd.MM.yyyy' }}</dd>
               </div>
             </dl>
 
             @for (section of invoiceSections(); track section.sectionId) {
-              <table class="items">
+              <table class="items" [attr.data-section]="section.sectionId">
                 <thead>
                   <tr>
                     <th scope="col" class="items__description">{{ section.titleKey | translate }}</th>

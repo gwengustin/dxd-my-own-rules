@@ -74,7 +74,8 @@
                     · {{ trigger.optionKey | translate }}
                   }
                 </span>
-                <app-icon name="chevron-down" />
+                <!-- The arrow of a list in a field (like <app-select>): on the pill, in its padding -->
+                <span class="field-button field-button--placed" aria-hidden="true"><app-icon name="chevron-down" size="small" /></span>
               </button>
               @if (menu.open()) {
                 @let current = triggerValue(rule);
@@ -115,17 +116,28 @@
         <fieldset class="plan">
           <legend class="field__label">{{ 'settings.also.' + status(rule) | translate }}</legend>
           @for (section of ruleSections(); track section.id) {
-            <h3 class="text-subheading">{{ section.titleKey | translate }}</h3>
-            <div class="plan__lines">
-              @for (line of section.lines; track line.id) {
-                @if (line.id !== rule.lineId) {
-                  @let checked = rule.plan.includes(line.id);
-                  <label class="plan-line" [class.plan-line--checked]="checked" [class.plan-line--done]="status(rule) === 'done'">
-                    <input type="checkbox" [checked]="checked" (change)="togglePlan(rule, line.id)" />
-                    <span class="text-strong">{{ line.titleKey! | translate }}</span>
-                  </label>
+            <!-- A group of rows (global .row-group), like a section of the worksheet -->
+            <div class="row-group">
+              <div class="row-group__head">
+                <h3 class="row-group__title">
+                  <span class="title-tab" appSnap="inline">{{ section.titleKey | translate }}</span>
+                </h3>
+              </div>
+              <div class="row-group__rows">
+                @for (line of section.lines; track line.id) {
+                  @if (line.id !== rule.lineId) {
+                    @let checked = rule.plan.includes(line.id);
+                    <label
+                      class="choice plan-line"
+                      [class.plan-line--checked]="checked"
+                      [class.plan-line--done]="status(rule) === 'done'"
+                    >
+                      <input type="checkbox" [checked]="checked" (change)="togglePlan(rule, line.id)" />
+                      <span class="text-strong">{{ line.titleKey! | translate }}</span>
+                    </label>
+                  }
                 }
-              }
+              </div>
             </div>
           }
         </fieldset>

@@ -30,7 +30,7 @@
               [attr.title]="'settings.removeField' | translate"
               (click)="removeField(slot, i)"
             >
-              <app-icon name="delete" size="small" />
+              <app-icon name="delete" />
             </button>
           </div>
 
@@ -56,12 +56,33 @@
         </div>
       }
 
-      <select class="input add-field" [attr.aria-label]="'settings.addField' | translate" (change)="addField(slot, $any($event.target))">
-        <option value="">+ {{ 'settings.addField' | translate }}</option>
-        @for (type of types; track type) {
-          <option [value]="type">{{ 'settings.types.' + type | translate }}</option>
+      <!-- Adds a field: a button opening the menu of the kinds of field -->
+      <div class="add-field" appDropdown #addMenu="appDropdown">
+        <button
+          type="button"
+          class="button button--outlined"
+          aria-haspopup="menu"
+          [attr.aria-expanded]="addMenu.open()"
+          (click)="addMenu.toggle()"
+        >
+          <app-icon name="plus-circle" />
+          {{ 'settings.addField' | translate }}
+        </button>
+        @if (addMenu.open()) {
+          <div class="dropdown-menu dropdown-menu--start" role="menu">
+            @for (type of types; track type) {
+              <button
+                type="button"
+                class="dropdown-menu__item"
+                role="menuitem"
+                (click)="addField(slot, type); addMenu.close()"
+              >
+                {{ 'settings.types.' + type | translate }}
+              </button>
+            }
+          </div>
         }
-      </select>
+      </div>
     </div>
   }
 </div>
@@ -84,12 +105,12 @@
         [attr.title]="'settings.removeOption' | translate"
         (click)="removeOption(slot, i, field, option.value)"
       >
-        <app-icon name="close" size="small" />
+        <app-icon name="close" />
       </button>
     </div>
   }
   <button type="button" class="button-subtle add-option" (click)="addOption(slot, i, field)">
-    <app-icon name="plus-circle" size="small" />
+    <app-icon name="plus-circle" />
     {{ 'settings.addOption' | translate }}
   </button>
 </ng-template>

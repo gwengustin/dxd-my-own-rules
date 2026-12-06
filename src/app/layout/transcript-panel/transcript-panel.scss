@@ -4,47 +4,18 @@
 
 @include side-panel.side-panel(right);
 
-// Desktop: the width can be changed by dragging the left edge (see .resize)
+// Width, resize handle: side-panel mixin (PanelResize). Desktop: twice as wide as the side panel
+// on the left (--transcript-width), unless a width was chosen by dragging its edge; the side panel
+// closes if the work area would be too narrow then (PanelsLayout)
 .panel {
-  width: var(--transcript-width, var(--panel-width));
-
-  // Desktop only: on smaller screens the panel is an overlay (absolute / fixed, see side-panel)
-  @media (min-width: bp.$tablet-max + 1) {
-    position: relative;
-  }
-
-  min-width: var(--transcript-min-width);
-  max-width: var(--transcript-max-width);
+  width: round(nearest, var(--panel-chosen-width, var(--transcript-width)), 1px);
 
   @include bp.tablet-down {
     width: var(--panel-width);
-    min-width: 0;
   }
 
   @include bp.mobile {
     width: auto;
-    max-width: none;
-  }
-}
-
-.resize {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(var(--resize-handle-width) / -2);
-  z-index: 1;
-  width: var(--resize-handle-width);
-  cursor: col-resize;
-  touch-action: none;
-
-  &:hover,
-  &:focus-visible {
-    outline: none;
-    background: linear-gradient(var(--color-border-strong), var(--color-border-strong)) center / 2px 100% no-repeat;
-  }
-
-  @include bp.tablet-down {
-    display: none;
   }
 }
 
@@ -53,7 +24,7 @@
   flex-direction: column;
   gap: var(--space-200);
   padding: var(--space-200);
-  background: var(--color-background-secondary);
+  background: var(--color-background);
 }
 
 // Today fills the scroll area: opened at the bottom, "Today" is at the top of the panel and the
@@ -62,10 +33,8 @@
   min-height: 100%;
 }
 
+// Title of a day: subheading (.text-subheading), centred over its messages
 .day__date {
-  font-size: var(--font-size-medium);
-  font-weight: var(--font-weight-strong);
-  line-height: var(--line-height-body);
   text-align: center;
 }
 
@@ -74,84 +43,7 @@
   flex: 0 1 auto;
 }
 
-.message {
-  display: flex;
-  border-radius: var(--radius-200);
-}
-
-// "AI Chat -> User message": what was said, a chat bubble on the right with its time above.
-// Each exchange (what was said + the answer) is separated from the next one by a larger space.
-.message--user {
-  flex-direction: column;
-  align-items: flex-end;
-  padding-left: var(--space-600);
-
-  &:not(:first-of-type) {
-    margin-top: var(--space-400);
-  }
-}
-
-.message__bubble {
-  position: relative;
-  padding: var(--space-150) var(--space-300);
-  background: var(--color-background-default);
-  border: var(--stroke-focus) solid var(--color-border-strong);
-  border-radius: var(--radius-300) var(--radius-300) 0 var(--radius-300);
-
-  // Tail of the bubble, bottom right
-  &::after {
-    content: '';
-    position: absolute;
-    right: calc(var(--stroke-focus) * -1);
-    bottom: calc(var(--space-200) * -1);
-    width: var(--space-200);
-    height: var(--space-200);
-    background: var(--color-border-strong);
-    clip-path: polygon(0 0, 100% 0, 100% 100%);
-  }
-}
-
-.message__time {
-  padding: 0 var(--space-100);
-  color: var(--color-text-secondary);
-}
-
-// "AI Chat -> Chat Response": right under what was said (small space)
-.message--assistant {
-  align-items: flex-start;
-  gap: var(--space-200);
-  margin-top: var(--space-100);
-  color: var(--color-icon-default);
-
-  p {
-    color: var(--color-text-default);
-  }
-}
-
-.message__body {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-200);
-}
-
-// Answer the assistant could not apply: light red, to be checked (Ok button)
-.message--problem {
-  padding: var(--space-200);
-  background: var(--color-background-danger);
-  border: var(--stroke-border) solid var(--color-border-danger);
-}
-
-.message__no-action {
-  display: flex;
-  align-items: center;
-  gap: var(--space-100);
-}
-
-.message__validate {
-  align-self: flex-end;
-}
+// Messages (.message…): global, shown in the design system page (styles.scss)
 
 .empty-day {
   padding: var(--space-200);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, isDevMode, signal } from '@angular/core';
 import { Location, UpperCasePipe } from '@angular/common';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -10,6 +10,7 @@ import { MainNav } from '../main-nav/main-nav';
 import { Dropdown } from '../../shared/dropdown/dropdown';
 import { UserService } from '../../core/services/user.service';
 import { UndoService } from '../../core/services/undo.service';
+import { readPreference, writePreference } from '../../core/utils/local-storage';
 
 /** Navigation API (Chromium): tells whether there is a page to go back / forward to */
 interface NavigationHistory {
@@ -41,7 +42,14 @@ export class AppHeader {
   protected readonly canGoBack = signal(true);
   protected readonly canGoForward = signal(true);
 
+  /** Development only: the button of the grid is not in the built app */
+  protected readonly devMode = isDevMode();
+  /** The grid of the layout shown behind the app (class show-grid on <html>), remembered; never in the built app */
+  protected readonly grid = signal(this.devMode && readPreference('grid') !== 'off');
+
   constructor() {
+    effect(() => document.documentElement.classList.toggle('show-grid', this.grid()));
+
     inject(Router)
       .events.pipe(
         filter((event) => event instanceof NavigationEnd),
@@ -54,4 +62,10 @@ export class AppHeader {
         this.canGoForward.set(history.canGoForward);
       });
   }
+
+  protected toggleGrid(): void {
+    this.grid.update((shown) => !shown);
+    writePreference('grid', this.grid() ? null : 'off');
+  }
+
 }

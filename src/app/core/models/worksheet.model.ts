@@ -29,7 +29,9 @@ export interface Worksheet {
   status: WorksheetStatus;
   /** Which template (lines) the worksheet uses */
   kind: VehicleKind;
-  client: string;
+  /** The client (Client.id), '' when none is chosen yet; its name comes from the client file */
+  clientId: string;
+  /** The vehicle, by its name (brand / model) among the vehicles of the client */
   vehicle: string;
   /** ISO date (yyyy-MM-dd) or null when not scheduled yet */
   date: string | null;

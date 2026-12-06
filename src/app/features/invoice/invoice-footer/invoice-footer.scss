@@ -1,10 +1,12 @@
+@use 'breakpoints' as bp;
+
 // Footer of the paper invoice: car | slogan | motorbike on a line, contact details under it
 // (contact + workshop on the left, website in the middle, email + office on the right)
 .footer {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: end;
-  gap: var(--space-100) var(--space-600);
+  gap: var(--space-100) var(--space-400);
 
   a {
     color: inherit;
@@ -14,7 +16,7 @@
     break-inside: avoid;
   }
 
-  @container work-area (max-width: 560px) {
+  @include bp.area-below(bp.$width-sm) {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-200);
   }
@@ -26,8 +28,8 @@
   align-items: flex-end;
   gap: var(--space-400);
   padding-bottom: var(--space-100);
-  border-bottom: var(--stroke-border) solid var(--color-text-default);
-  color: var(--color-icon-default);
+  border-bottom: var(--stroke-border) solid var(--color-on-background);
+  color: var(--color-on-background);
 }
 
 // Car and motorbike drawings of the paper invoice (decorative)
@@ -52,7 +54,7 @@
 .footer__office {
   text-align: right;
 
-  @container work-area (max-width: 560px) {
+  @include bp.area-below(bp.$width-sm) {
     text-align: left;
   }
 }

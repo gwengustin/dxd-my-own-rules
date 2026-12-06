@@ -1,3 +1,10 @@
+/** A rate as a choice (<app-select>): its name, then its price ("Loyalty (100.-/h)") */
+export const rateOption = (rate: HourlyRate) => ({
+  value: rate.id,
+  labelKey: rate.nameKey,
+  suffix: ` (${rate.price}.-/h)`,
+});
+
 export interface HourlyRate {
   id: string;
   /** Translation key of the rate name ("Loyalty", "Standard"…) */

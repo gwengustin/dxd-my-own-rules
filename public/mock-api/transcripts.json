@@ -11,8 +11,8 @@
   {
     "id": "msg-2",
     "text": {
-      "en": "I corrected the brake fluid quantity on Mr Morard’s invoice.",
-      "fr": "J’ai corrigé la quantité de liquide de frein sur la facture de M. Morard."
+      "en": "Brake fluid quantity corrected on Mr Morard’s invoice.",
+      "fr": "Quantité de liquide de frein corrigée sur la facture de M. Morard."
     },
     "timestamp": "2026-11-05T16:42:03",
     "changes": [
@@ -49,8 +49,8 @@
   {
     "id": "msg-4",
     "text": {
-      "en": "I added the start time to the hours of Fabrice's Kia worksheet.",
-      "fr": "J’ai ajouté l’heure de début aux heures de la fiche de la Kia de Fabrice."
+      "en": "Start time added to the hours of Fabrice's Kia worksheet.",
+      "fr": "Heure de début ajoutée aux heures de la fiche de la Kia de Fabrice."
     },
     "timestamp": "2026-11-06T13:37:02",
     "worksheetId": "ws-1006",
@@ -79,8 +79,8 @@
     "id": "msg-5",
     "userId": "user-1",
     "text": {
-      "en": "Oil change done with three and a half litres of 5W30, the oil filter is a 1566.",
-      "fr": "Vidange faite avec trois litres et demi de 5W30, le filtre à huile c’est un 1566."
+      "en": "The oil filter for Fabrice's Kia is reference 1566.",
+      "fr": "Le filtre à huile de la Kia de Fabrice est la référence 1566."
     },
     "timestamp": "2026-11-06T14:05:00",
     "worksheetId": "ws-1006"
@@ -88,38 +88,12 @@
   {
     "id": "msg-6",
     "text": {
-      "en": "I marked the engine oil and the oil filter as done on Fabrice's Kia worksheet.",
-      "fr": "J’ai coché « Fait » pour l’huile moteur et le filtre à huile sur la fiche de la Kia de Fabrice."
+      "en": "Oil filter reference 1566 noted on Fabrice's Kia worksheet.",
+      "fr": "Référence 1566 du filtre à huile notée sur la fiche de la Kia de Fabrice."
     },
     "timestamp": "2026-11-06T14:05:03",
     "worksheetId": "ws-1006",
     "changes": [
-      {
-        "target": {
-          "type": "worksheet",
-          "id": "ws-1006"
-        },
-        "area": "line:engineOil",
-        "labelKey": "template.fluids.engineOil",
-        "before": "",
-        "after": "5W30 · 3.50",
-        "statusBefore": "planned",
-        "statusAfter": "done",
-        "patch": {
-          "before": {
-            "done": false,
-            "values": {},
-            "quantity": ""
-          },
-          "after": {
-            "done": true,
-            "values": {
-              "grade": "5W30"
-            },
-            "quantity": "3.50"
-          }
-        }
-      },
       {
         "target": {
           "type": "worksheet",
@@ -130,14 +104,14 @@
         "before": "",
         "after": "1566",
         "statusBefore": "planned",
-        "statusAfter": "done",
+        "statusAfter": "planned",
         "patch": {
           "before": {
             "done": false,
             "note": ""
           },
           "after": {
-            "done": true,
+            "done": false,
             "note": "1566"
           }
         }
@@ -157,8 +131,8 @@
   {
     "id": "msg-8",
     "text": {
-      "en": "I planned the brake fluid change on Fabrice's Kia worksheet.",
-      "fr": "J’ai prévu le changement du liquide de frein sur la fiche de la Kia de Fabrice."
+      "en": "Brake fluid change planned on Fabrice's Kia worksheet.",
+      "fr": "Changement du liquide de frein prévu sur la fiche de la Kia de Fabrice."
     },
     "timestamp": "2026-11-06T14:20:03",
     "worksheetId": "ws-1006",
@@ -189,6 +163,93 @@
     ]
   },
   {
+    "id": "msg-9a",
+    "userId": "user-1",
+    "text": {
+      "en": "Note that some parts have rusted.",
+      "fr": "Note qu’il y a des éléments qui ont rouillé sur la moto de Corentin."
+    },
+    "timestamp": "2026-11-16T07:48:00",
+    "worksheetId": "ws-1007"
+  },
+  {
+    "id": "msg-9b",
+    "text": {
+      "en": "Should the note go in the comments or in the labour?",
+      "fr": "La note doit-elle être mise dans observations ou dans main d’œuvre ?"
+    },
+    "timestamp": "2026-11-16T07:48:03",
+    "worksheetId": "ws-1007",
+    "problem": true,
+    "options": [
+      {
+        "label": {
+          "en": "Comments",
+          "fr": "Observations"
+        },
+        "reply": {
+          "en": "Note added to the comments of Corentin's Ducati worksheet.",
+          "fr": "Note ajoutée aux observations de la fiche de la Ducati de Corentin."
+        },
+        "changes": [
+          {
+            "target": {
+              "type": "worksheet",
+              "id": "ws-1007"
+            },
+            "area": "comments",
+            "labelKey": "worksheet.comments",
+            "before": "",
+            "after": "• Éléments rouillés",
+            "patch": {
+              "before": {
+                "comments": ""
+              },
+              "after": {
+                "comments": "• Éléments rouillés"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "label": {
+          "en": "Labour",
+          "fr": "Main d’œuvre"
+        },
+        "reply": {
+          "en": "Note added to the labour of Corentin's Ducati worksheet.",
+          "fr": "Note ajoutée à la main d’œuvre de la fiche de la Ducati de Corentin."
+        },
+        "changes": [
+          {
+            "target": {
+              "type": "worksheet",
+              "id": "ws-1007"
+            },
+            "area": "line:labourOther",
+            "labelKey": "common.other",
+            "before": "",
+            "after": "Éléments rouillés",
+            "statusAfter": "planned",
+            "patch": {
+              "before": {
+                "planned": false,
+                "values": {}
+              },
+              "after": {
+                "planned": true,
+                "values": {
+                  "text": "Éléments rouillés"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "msg-9",
     "userId": "user-1",
     "text": {
@@ -200,11 +261,118 @@
   {
     "id": "msg-10",
     "text": {
-      "en": "Wheel change not marked as done: Fabrice's Kia and Matthieu's Bus both have one planned, so the vehicle was not clear.",
-      "fr": "Changement de roues pas coché : la Kia de Fabrice et le Bus de Matthieu en ont tous les deux un de prévu, le véhicule n’était donc pas clair."
+      "en": "Wheel change done on which vehicle? Fabrice's Kia and Matthieu's Bus both have one planned.",
+      "fr": "Changement de roues fait sur quel véhicule ? La Kia de Fabrice et le Bus de Matthieu en ont tous les deux un de prévu."
     },
     "timestamp": "2026-11-16T08:12:03",
-    "problem": true
+    "problem": true,
+    "options": [
+      {
+        "label": {
+          "en": "Fabrice's Kia",
+          "fr": "La Kia de Fabrice"
+        },
+        "reply": {
+          "en": "Wheel change marked as done on Fabrice's Kia worksheet.",
+          "fr": "Changement de roues coché « Fait » sur la fiche de la Kia de Fabrice."
+        },
+        "changes": [
+          {
+            "target": {
+              "type": "worksheet",
+              "id": "ws-1006"
+            },
+            "area": "line:wheelChange",
+            "labelKey": "template.labour.wheelChange",
+            "before": "",
+            "after": "",
+            "statusBefore": "planned",
+            "statusAfter": "done",
+            "patch": {
+              "before": {
+                "done": false
+              },
+              "after": {
+                "done": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "label": {
+          "en": "Matthieu's Bus",
+          "fr": "Le Bus de Matthieu"
+        },
+        "reply": {
+          "en": "Wheel change marked as done on Matthieu's Bus worksheet.",
+          "fr": "Changement de roues coché « Fait » sur la fiche du Bus de Matthieu."
+        },
+        "changes": [
+          {
+            "target": {
+              "type": "worksheet",
+              "id": "ws-1008"
+            },
+            "area": "line:wheelChange",
+            "labelKey": "template.labour.wheelChange",
+            "before": "",
+            "after": "",
+            "statusBefore": "planned",
+            "statusAfter": "done",
+            "patch": {
+              "before": {
+                "done": false
+              },
+              "after": {
+                "done": true
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "msg-10a",
+    "userId": "user-1",
+    "text": {
+      "en": "The Kia.",
+      "fr": "La Kia."
+    },
+    "timestamp": "2026-11-16T08:12:40",
+    "answers": "msg-10"
+  },
+  {
+    "id": "msg-10b",
+    "text": {
+      "en": "Wheel change marked as done on Fabrice's Kia worksheet.",
+      "fr": "Changement de roues coché « Fait » sur la fiche de la Kia de Fabrice."
+    },
+    "timestamp": "2026-11-16T08:12:43",
+    "worksheetId": "ws-1006",
+    "changes": [
+      {
+        "target": {
+          "type": "worksheet",
+          "id": "ws-1006"
+        },
+        "area": "line:wheelChange",
+        "labelKey": "template.labour.wheelChange",
+        "before": "",
+        "after": "",
+        "statusBefore": "planned",
+        "statusAfter": "done",
+        "patch": {
+          "before": {
+            "done": false
+          },
+          "after": {
+            "done": true
+          }
+        }
+      }
+    ]
   },
   {
     "id": "msg-11",
@@ -218,8 +386,8 @@
   {
     "id": "msg-12",
     "text": {
-      "en": "I added an air filter for Fabrice's Kia to the shopping list.",
-      "fr": "J’ai ajouté un filtre à air pour la Kia de Fabrice à la liste d’achats."
+      "en": "Air filter for Fabrice's Kia added to the shopping list.",
+      "fr": "Filtre à air pour la Kia de Fabrice ajouté à la liste d’achats."
     },
     "timestamp": "2026-11-16T08:30:03",
     "changes": [
@@ -242,6 +410,133 @@
             "clientId": "client-1",
             "vehicleId": "vehicle-1",
             "ordered": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "msg-13",
+    "userId": "user-1",
+    "text": {
+      "en": "For Fabrice's Kia, which oil filter reference was used?",
+      "fr": "Pour la Kia de Fabrice, quelle référence de filtre à huile a été utilisée ?"
+    },
+    "timestamp": "2026-11-16T09:05:00",
+    "worksheetId": "ws-1006"
+  },
+  {
+    "id": "msg-14",
+    "text": {
+      "en": "Oil filter 1566 was recorded in the Kia worksheet.",
+      "fr": "Le filtre à huile 1566 est bien enregistré dans la fiche de la Kia."
+    },
+    "timestamp": "2026-11-16T09:05:03",
+    "worksheetId": "ws-1006"
+  },
+  {
+    "id": "msg-19",
+    "userId": "user-1",
+    "text": {
+      "en": "Engine oil and oil filter done on Fabrice's Kia.",
+      "fr": "Huile moteur et filtre à huile faits sur la Kia de Fabrice."
+    },
+    "timestamp": "2026-11-16T09:10:00",
+    "worksheetId": "ws-1006"
+  },
+  {
+    "id": "msg-20",
+    "text": {
+      "en": "Engine oil and oil filter marked as done on Fabrice's Kia worksheet.",
+      "fr": "Huile moteur et filtre à huile cochés « Fait » sur la fiche de la Kia de Fabrice."
+    },
+    "timestamp": "2026-11-16T09:10:03",
+    "worksheetId": "ws-1006",
+    "changes": [
+      {
+        "target": {
+          "type": "worksheet",
+          "id": "ws-1006"
+        },
+        "area": "line:engineOil",
+        "labelKey": "template.fluids.engineOil",
+        "before": "",
+        "after": "3.50",
+        "statusBefore": "planned",
+        "statusAfter": "done",
+        "patch": {
+          "before": {
+            "done": false,
+            "quantity": ""
+          },
+          "after": {
+            "done": true,
+            "quantity": "3.50"
+          }
+        }
+      },
+      {
+        "target": {
+          "type": "worksheet",
+          "id": "ws-1006"
+        },
+        "area": "line:oilFilter",
+        "labelKey": "template.parts.oilFilter",
+        "before": "1566",
+        "after": "1566",
+        "statusBefore": "planned",
+        "statusAfter": "done",
+        "patch": {
+          "before": {
+            "done": false,
+            "note": "1566"
+          },
+          "after": {
+            "done": true,
+            "note": "1566"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "msg-17",
+    "userId": "user-1",
+    "text": {
+      "en": "I started the pressure check on the bus and was interrupted; add it to the note.",
+      "fr": "J’ai commencé le contrôle des pressions sur le Bus et j’ai été interrompu ; ajoute la note."
+    },
+    "timestamp": "2026-11-16T10:12:00",
+    "worksheetId": "ws-1008"
+  },
+  {
+    "id": "msg-18",
+    "text": {
+      "en": "Interrupted pressure check recorded on Matthieu's Bus worksheet.",
+      "fr": "Contrôle des pressions interrompu enregistré sur la fiche du Bus de Matthieu."
+    },
+    "timestamp": "2026-11-16T10:12:03",
+    "worksheetId": "ws-1008",
+    "changes": [
+      {
+        "target": {
+          "type": "worksheet",
+          "id": "ws-1008"
+        },
+        "area": "line:wheelChange",
+        "labelKey": "template.labour.wheelChange",
+        "before": "",
+        "after": "Pression checkée, mais doute sur roue avant droite",
+        "statusBefore": "planned",
+        "statusAfter": "planned",
+        "patch": {
+          "before": {
+            "done": false,
+            "note": ""
+          },
+          "after": {
+            "done": false,
+            "note": "Pression checkée, mais doute sur roue avant droite"
           }
         }
       }

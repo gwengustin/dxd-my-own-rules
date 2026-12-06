@@ -2,7 +2,7 @@
   <div class="sidebar"><ng-content select="[sidebar]" /></div>
 }
 
-<div class="work-area"><ng-content /></div>
+<div class="work-area" #workArea><ng-content /></div>
 
 @if (withTranscript()) {
   <app-transcript-panel

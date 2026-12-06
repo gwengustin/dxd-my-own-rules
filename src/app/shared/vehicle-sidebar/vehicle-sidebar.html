@@ -1,66 +1,81 @@
-@if (open()) {
-  <aside class="panel" [attr.aria-label]="titleKey() | translate">
+<!-- Closing: still shown, sliding out over the rail (PanelLeave) -->
+@if (open() || leave.leaving()) {
+  <aside
+    class="panel"
+    [attr.aria-label]="titleKey() | translate"
+    [style.--panel-chosen-width.px]="widths.width('sidebar')"
+    (animationend)="leave.animationEnd($event)"
+  >
+    <!-- Drag (or arrow keys) to change the width of the panel; double click: default width -->
+    <div
+      appPanelResize="sidebar"
+      side="left"
+      [attr.aria-label]="'common.resizePanel' | translate"
+      [attr.title]="'common.resizePanel' | translate"
+    ></div>
     <div class="panel__head">
-      <button type="button" class="panel__title" [attr.aria-expanded]="true" (click)="openChange.emit(false)">
-        <h2 class="text-heading">{{ titleKey() | translate }}</h2>
-        <span class="icon-button icon-button--primary"><app-icon name="left-panel-close" /></span>
-        <span class="visually-hidden">{{ 'common.collapse' | translate }}</span>
-      </button>
-
+      <!-- The button closing the panel, the search, the order of the cards (if any), touching. No
+           title shown: the search says what the panel holds (the panel is named for screen readers) -->
       <div class="search-row">
-      <div class="search">
-        <app-clearable>
-          <input
-            #clearTarget
-            type="search"
-            class="input"
-            [placeholder]="'common.search' | translate"
-            [attr.aria-label]="'common.search' | translate"
-            [value]="query()"
-            (input)="query.set($any($event.target).value)"
-          />
-        </app-clearable>
-        <app-icon name="search" size="small" />
-      </div>
+        <button type="button" class="panel__title" [attr.aria-expanded]="true" (click)="close()">
+          <span class="icon-button icon-button--secondary panel__button"><app-icon [name]="leave.leaving() ? 'left-panel-open' : 'left-panel-close'" /></span>
+          <span class="visually-hidden">{{ 'common.collapse' | translate }}</span>
+        </button>
 
-      <!-- Order of the cards (e.g. last date / name) -->
-      @if (sortOptions().length) {
-        <div appDropdown #sortMenu="appDropdown">
-          <button
-            type="button"
-            class="icon-button"
-            aria-haspopup="menu"
-            [attr.aria-expanded]="sortMenu.open()"
-            [attr.aria-label]="'common.sortBy' | translate"
-            [attr.title]="'common.sortBy' | translate"
-            (click)="sortMenu.toggle()"
-          >
-            <app-icon name="sort" />
-          </button>
-          @if (sortMenu.open()) {
-            <div class="dropdown-menu" role="menu">
-              <p class="dropdown-menu__title text-small text-secondary">{{ 'common.sortBy' | translate }}</p>
-              @for (option of sortOptions(); track option.id) {
-                <button
-                  type="button"
-                  role="menuitemradio"
-                  class="dropdown-menu__item"
-                  [attr.aria-checked]="sort() === option.id"
-                  (click)="sort.set(option.id); sortMenu.close()"
-                >
-                  <app-icon name="check" size="small" [class.sort__check--hidden]="sort() !== option.id" />
-                  {{ option.labelKey | translate }}
-                </button>
-              }
-            </div>
-          }
+        <div class="search">
+          <app-clearable>
+            <input
+              #clearTarget
+              type="search"
+              class="input"
+              [placeholder]="searchKey() | translate"
+              [attr.aria-label]="searchKey() | translate"
+              [value]="query()"
+              (input)="query.set($any($event.target).value)"
+            />
+          </app-clearable>
+          <app-icon name="search" size="small" />
         </div>
-      }
+
+        <!-- Order of the cards (e.g. last date / name) -->
+        @if (sortOptions().length) {
+          <div appDropdown #sortMenu="appDropdown">
+            <button
+              type="button"
+              class="icon-button icon-button--secondary"
+              aria-haspopup="menu"
+              [attr.aria-expanded]="sortMenu.open()"
+              [attr.aria-label]="'common.sortBy' | translate"
+              [attr.title]="'common.sortBy' | translate"
+              (click)="sortMenu.toggle()"
+            >
+              <app-icon name="sort" />
+            </button>
+            @if (sortMenu.open()) {
+              <div class="dropdown-menu" role="menu">
+                <p class="dropdown-menu__title text-small text-secondary">{{ 'common.sortBy' | translate }}</p>
+                @for (option of sortOptions(); track option.id) {
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    class="dropdown-menu__item"
+                    [attr.aria-checked]="sort() === option.id"
+                    (click)="sort.set(option.id); sortMenu.close()"
+                  >
+                    <app-icon name="check" [class.sort__check--hidden]="sort() !== option.id" />
+                    {{ option.labelKey | translate }}
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        }
       </div>
 
+      <!-- New worksheet / client: on the whole row -->
       @if (newLabelKey(); as newLabel) {
-        <button type="button" class="button-subtle" (click)="create.emit()">
-          <app-icon name="plus-circle" size="small" />
+        <button type="button" class="button button--outlined panel__new" (click)="create.emit()">
+          <app-icon name="plus-circle" />
           {{ newLabel | translate }}
         </button>
       }
@@ -68,15 +83,36 @@
 
     <div class="panel__scroll">
       @for (group of visibleGroups(); track group.id) {
+        <!-- The cards touch each other, under the title: a tab only for a group that opens / closes -->
         <section class="group">
           @if (group.titleKey) {
-            <h3 class="text-subheading">{{ group.titleKey | translate }}</h3>
+            <h3 class="group__heading text-subheading">
+              @if (group.collapsible) {
+                <!-- Done items: the tab opens / closes the group (closed at first) -->
+                <button
+                  type="button"
+                  class="title-tab-toggle group__toggle"
+                  [attr.aria-expanded]="group.expanded"
+                  (click)="toggleGroup(group.id, group.expanded)"
+                >
+                  <span class="title-tab" appSnap="inline">{{ group.titleKey | translate }}</span>
+                  <span class="title-tab__chevron">
+                    <app-icon name="chevron-down" />
+                  </span>
+                  <span class="visually-hidden">{{ group.cards.length }}</span>
+                </button>
+              } @else {
+                <span class="group-title">{{ group.titleKey | translate }}</span>
+              }
+            </h3>
           }
-          @for (card of group.cards; track card.id) {
+          @for (card of group.expanded ? group.cards : []; track card.id) {
             <button
               type="button"
-              class="card"
-              [class.card--selected]="card.id === selectedId()"
+              class="side-card"
+              appSnap
+              [class.side-card--done]="card.done"
+              [class.side-card--selected]="card.id === selectedId()"
               [attr.aria-current]="card.id === selectedId() ? 'true' : null"
               (click)="selectCard.emit(card.id)"
             >
@@ -86,33 +122,44 @@
               } @else {
                 <app-vehicle-logo [vehicle]="card.vehicle" [lifted]="!!card.lifted" />
               }
-              <span class="card__body">
-                <span class="card__title">
-                  @if (card.title) {
-                    {{ card.title }}
-                  } @else if (card.vehicle || card.client) {
-                    {{ card.vehicle }}@if (card.vehicle && card.client) { - }{{ card.client }}
-                  } @else {
-                    {{ untitledKey() | translate }}
+              <!-- Two rows: what it is, then where it stands (date + chip, counts, or else the
+                   second line) -->
+              <span class="side-card__body">
+                <span class="side-card__head">
+                  @if (card.flagKey; as flagKey) {
+                    <span class="flag-dot" role="img" [attr.aria-label]="flagKey | translate" [attr.title]="flagKey | translate"></span>
                   }
+                  <span class="side-card__title">
+                    @if (card.title) {
+                      {{ card.title }}
+                    } @else if (card.vehicle || card.client) {
+                      {{ card.vehicle }}@if (card.vehicle && card.client) { - }{{ card.client }}
+                    } @else {
+                      {{ untitledKey() | translate }}
+                    }
+                  </span>
                 </span>
-                @if (card.subtitle) {
-                  <span class="card__subtitle">{{ card.subtitle }}</span>
-                }
-                @if (card.date) {
-                  <span class="card__date">{{ card.date | date: 'dd.MM.yyyy' }}</span>
-                }
-                @if (card.badges?.length) {
-                  <span class="card__badges">
-                    @for (badge of card.badges; track badge.icon) {
-                      <span
-                        class="count-badge count-badge--{{ badge.tone }}"
-                        [attr.title]="badge.labelKey | translate: { count: badge.count }"
-                        [attr.aria-label]="badge.labelKey | translate: { count: badge.count }"
-                      >
-                        <app-icon [name]="badge.icon" size="small" />
-                        {{ badge.count }}
-                      </span>
+                @if (card.chip || card.date || card.badges?.length || card.subtitle) {
+                  <span class="side-card__meta">
+                    @if (card.date) {
+                      <span class="side-card__date">{{ card.date | date: 'dd.MM.yyyy' }}</span>
+                    }
+                    @if (card.chip; as chip) {
+                      <span class="status-chip status-chip--{{ chip.status }}">{{ chip.labelKey | translate }}</span>
+                    }
+                    @if (card.badges?.length) {
+                      @for (badge of card.badges; track badge.labelKey) {
+                        <span
+                          class="count-badge count-badge--{{ badge.tone }}"
+                          [attr.title]="badge.labelKey | translate: { count: badge.count }"
+                          [attr.aria-label]="badge.labelKey | translate: { count: badge.count }"
+                        >
+                          <app-icon [name]="badge.icon" size="small" />
+                          {{ badge.count }}
+                        </span>
+                      }
+                    } @else if (card.subtitle && !card.chip && !card.date) {
+                      <span class="side-card__subtitle">{{ card.subtitle }}</span>
                     }
                   </span>
                 }
@@ -125,9 +172,10 @@
       }
     </div>
   </aside>
-} @else {
+}
+@if (!open()) {
   <button type="button" class="rail" [attr.aria-expanded]="false" (click)="openChange.emit(true)">
-    <span class="icon-button icon-button--primary"><app-icon [name]="icon()" /></span>
-    <span class="rail__label text-heading">{{ titleKey() | translate }}</span>
+    <span class="icon-button icon-button--secondary panel__button"><app-icon name="left-panel-open" /></span>
+    <span class="visually-hidden">{{ titleKey() | translate }}</span>
   </button>
 }

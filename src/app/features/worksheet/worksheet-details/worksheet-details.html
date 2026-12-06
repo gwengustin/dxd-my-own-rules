@@ -1,33 +1,45 @@
 @let ws = worksheet();
 
-<!-- Left column: the page's actions (projected, aligned with the fields), then the fields -->
+<!-- Left column: the fields, pills touching each other -->
 <div class="main">
-  <ng-content select="[actions]" />
-
   <div class="fields">
-    <label class="field" data-area="client">
+    <label class="field" appSnap data-area="client">
       <span class="field__label">{{ 'worksheet.client' | translate }}</span>
-      <app-combobox
-        [value]="ws.client"
-        [options]="clients.clientNames()"
-        [disabled]="locked()"
-        (valueChange)="fieldChange.emit({ client: $event })"
-      />
+      <span class="client-value">
+        <!-- A client who pays cash: a small yellow dot before the name -->
+        @if (clients.getById(ws.clientId)?.cashPayment) {
+          <span
+            class="flag-dot"
+            role="img"
+            [attr.aria-label]="'worksheet.cashPayment' | translate"
+            [attr.title]="'worksheet.cashPayment' | translate"
+          ></span>
+        }
+        <app-combobox
+          [value]="clientText()"
+          [options]="clients.clientNames()"
+          [marked]="clients.cashClientNames()"
+          [markedLabel]="'worksheet.cashPayment' | translate"
+          [disabled]="locked()"
+          (valueChange)="clientText.set($event)"
+          (commit)="chooseClient($event)"
+        />
+      </span>
     </label>
 
     <div class="field-row">
-      <label class="field" data-area="vehicle">
+      <label class="field" appSnap data-area="vehicle">
         <span class="field__label">{{ 'worksheet.vehicle' | translate }}</span>
         <app-combobox
           [value]="ws.vehicle"
-          [options]="clients.vehiclesFor(ws.client)"
+          [options]="clients.vehiclesFor(ws.clientId)"
           [disabled]="locked()"
           (valueChange)="fieldChange.emit({ vehicle: $event })"
         />
       </label>
       <button
         type="button"
-        class="icon-button icon-button--primary registration-button"
+        class="icon-button icon-button--secondary registration-button"
         aria-haspopup="dialog"
         [attr.aria-label]="'registration.open' | translate"
         [attr.title]="'registration.open' | translate"
@@ -40,7 +52,7 @@
     @if (vehicleFile(); as file) {
       <app-vehicle-dialog
         [vehicle]="file.vehicle"
-        [owner]="ws.client"
+        [owner]="clients.nameOf(ws.clientId)"
         [locked]="locked() || !file.clientId"
         (vehicleChange)="clients.updateVehicle(file.clientId, file.vehicle.id, $event)"
         (renamed)="vehicleRenamed.emit($event)"
@@ -48,74 +60,122 @@
       />
     }
 
-    <label class="field" data-area="date">
+    <label class="field" appSnap data-area="date">
       <span class="field__label">{{ 'worksheet.date' | translate }}</span>
       <span class="date-field date-field--full">
-        <input class="input" type="date" [disabled]="locked()" [value]="ws.date ?? ''" (change)="update('date', $event)" />
+        <input
+          class="input"
+          type="date"
+          [disabled]="locked()"
+          [value]="ws.date ?? ''"
+          (change)="update('date', $event)"
+        />
         <app-icon name="calendar" size="small" />
       </span>
     </label>
 
-    <label class="field" data-area="kilometers">
+    <label class="field" appSnap data-area="kilometers">
       <span class="field__label">{{ 'worksheet.kilometers' | translate }}</span>
       <app-clearable>
-        <input #clearTarget class="input" type="text" inputmode="numeric" [disabled]="locked()" [value]="ws.kilometers" (input)="update('kilometers', $event)" />
+        <input
+          #clearTarget
+          class="input"
+          type="text"
+          inputmode="numeric"
+          [disabled]="locked()"
+          [value]="ws.kilometers"
+          (input)="update('kilometers', $event)"
+        />
       </app-clearable>
     </label>
 
-    <label class="field" data-area="hours">
+    <label class="field" appSnap data-area="hours">
       <span class="field__label">{{ 'worksheet.hours' | translate }}</span>
       <app-clearable>
-        <textarea #clearTarget class="textarea" appAutoGrow appBulletList [disabled]="locked()" [value]="ws.hours" (input)="update('hours', $event)"></textarea>
+        <textarea
+          #clearTarget
+          class="textarea"
+          appAutoGrow
+          appBulletList
+          [disabled]="locked()"
+          [value]="ws.hours"
+          (input)="update('hours', $event)"
+        ></textarea>
       </app-clearable>
     </label>
 
-    <label class="field" data-area="comments">
+    <label class="field" appSnap data-area="comments">
       <span class="field__label">{{ 'worksheet.comments' | translate }}</span>
       <app-clearable>
-        <textarea #clearTarget class="textarea" appAutoGrow appBulletList [disabled]="locked()" [value]="ws.comments" (input)="update('comments', $event)"></textarea>
+        <textarea
+          #clearTarget
+          class="textarea"
+          appAutoGrow
+          appBulletList
+          [disabled]="locked()"
+          [value]="ws.comments"
+          (input)="update('comments', $event)"
+        ></textarea>
       </app-clearable>
     </label>
-
   </div>
 </div>
 
-<figure class="damage">
-  <div
-    class="damage__diagram"
-    [class.damage__diagram--placing]="activeDamage() && !locked()"
-    (click)="placeDamage($event)"
-  >
-    <img src="images/car-damage-diagram.png" [alt]="'damage.diagramAlt' | translate" draggable="false" />
-    @for (damage of ws.damages; track $index) {
-      <button
-        type="button"
-        class="damage__marker"
-        [style.left.%]="damage.x"
-        [style.top.%]="damage.y"
-        [disabled]="locked()"
-        [attr.aria-label]="('damage.remove' | translate) + ' ' + ('damage.' + damage.type | translate)"
-        (click)="$event.stopPropagation(); damageRemove.emit($index)"
-      >
-        <app-icon [name]="iconOf(damage.type)" size="small" />
-      </button>
-    }
-  </div>
+<!-- Right column: the page's actions (projected), then the damage diagram -->
+<div class="aside">
+  <ng-content select="[actions]" />
 
-  <figcaption class="damage__legend" role="radiogroup" [attr.aria-label]="'damage.tools' | translate">
-    @for (item of legend; track item.type) {
-      <button
-        type="button"
-        class="damage__legend-item"
-        [class.damage__legend-item--active]="activeDamage() === item.type"
-        role="radio"
-        [attr.aria-checked]="activeDamage() === item.type"
-        [disabled]="locked()"
-        (click)="toggleDamage(item.type)"
-      >
-        <app-icon [name]="item.icon" size="small" />
-        {{ item.labelKey | translate }}
-      </button>
-    }
-  </figcaption>
-</figure>
+  <figure class="damage">
+    <div
+      class="damage__diagram"
+      [class.damage__diagram--placing]="activeDamage() && !locked()"
+      (click)="placeDamage($event)"
+    >
+      <img
+        [src]="
+          ws.kind === 'motorcycle'
+            ? 'images/moto-damage-diagram.png'
+            : 'images/car-damage-diagram.png'
+        "
+        [alt]="'damage.diagramAlt' | translate"
+        draggable="false"
+      />
+      @for (damage of ws.damages; track $index) {
+        <button
+          type="button"
+          class="damage__marker"
+          [style.left.%]="damage.x"
+          [style.top.%]="damage.y"
+          [disabled]="locked()"
+          [attr.aria-label]="
+            ('damage.remove' | translate) + ' ' + ('damage.' + damage.type | translate)
+          "
+          (click)="$event.stopPropagation(); damageRemove.emit($index)"
+        >
+          <app-icon [name]="iconOf(damage.type)" />
+        </button>
+      }
+    </div>
+
+    <figcaption
+      class="segmented damage__legend"
+      role="radiogroup"
+      [attr.aria-label]="'damage.tools' | translate"
+    >
+      @for (item of legend; track item.type) {
+        <button
+          type="button"
+          class="segmented__option"
+          [class.segmented__option--active]="activeDamage() === item.type"
+          role="radio"
+          [attr.aria-checked]="activeDamage() === item.type"
+          [disabled]="locked()"
+          (click)="toggleDamage(item.type)"
+        >
+          <app-icon [name]="item.icon" />
+          {{ item.labelKey | translate }}
+        </button>
+      }
+    </figcaption>
+  </figure>
+</div>

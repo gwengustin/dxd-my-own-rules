@@ -13,6 +13,9 @@ const MATERIAL_SYMBOLS = {
   check: 'check',
   'chevron-down': 'keyboard_arrow_down',
   'chevron-right': 'keyboard_arrow_right',
+  grid: 'grid_on',
+  'grid-off': 'grid_off',
+  more: 'more_vert',
   close: 'close',
   delete: 'delete',
   edit: 'edit',
@@ -26,30 +29,40 @@ const MATERIAL_SYMBOLS = {
   person: 'person',
   registration: 'two_pager',
   invoice: 'receipt_long',
-  receipt: 'receipt',
   redo: 'redo',
   forward: 'arrow_forward',
   hide: 'visibility_off',
   show: 'visibility',
   undo: 'undo',
   unarchive: 'unarchive',
-  'left-panel-close': 'left_panel_close',
+  // Side panels: the menu icon with its arrow, which points where the panel goes (the left one
+  // closes to the left…): mirrored when it points to the right (FLIPPED). A collapsed panel on the
+  // right shows its own icon and name instead
+  'left-panel-close': 'menu_open',
+  'left-panel-open': 'menu_open',
   language: 'language',
   lift: 'car_repair',
   menu: 'menu',
   'plus-circle': 'add_circle',
-  'right-panel-close': 'right_panel_close',
+  'right-panel-close': 'menu_open',
   search: 'search',
   send: 'send',
   settings: 'settings',
   sort: 'sort',
   tool: 'build',
-  transcript: 'speech_to_text',
+  transcript: 'speech_to_text_2',
   upload: 'add_photo_alternate',
   motorcycle: 'two_wheeler',
+  warning: 'warning',
 } as const;
 
 export type IconName = keyof typeof MATERIAL_SYMBOLS;
+
+/** Drawn mirrored (left / right): Material Symbols has no glyph for them */
+const FLIPPED: ReadonlySet<IconName> = new Set<IconName>(['left-panel-open', 'right-panel-close']);
+
+/** Every icon of the app (design system page) */
+export const ICON_NAMES = Object.keys(MATERIAL_SYMBOLS) as IconName[];
 export type IconSize = 'small' | 'medium' | 'large' | 'xlarge';
 
 /** Google Material Symbols icon; takes the current text color and the size tokens. */
@@ -62,6 +75,7 @@ export type IconSize = 'small' | 'medium' | 'large' | 'xlarge';
     'aria-hidden': 'true',
     translate: 'no',
     '[style.--icon-size]': 'sizeVar()',
+    '[style.transform]': 'flipped() ? "scaleX(-1)" : null',
   },
   styles: `
     // Material Symbols keep ~1/6 of empty margin around each glyph: the glyph is
@@ -75,7 +89,7 @@ export type IconSize = 'small' | 'medium' | 'large' | 'xlarge';
       height: var(--glyph-size);
       margin: calc((var(--icon-size) - var(--glyph-size)) / 2);
       font-size: var(--glyph-size);
-      line-height: 1;
+      line-height: var(--line-height-single);
       text-align: center;
       user-select: none;
     }
@@ -86,5 +100,6 @@ export class Icon {
   readonly size = input<IconSize>('medium');
 
   protected readonly symbol = computed(() => MATERIAL_SYMBOLS[this.name()]);
+  protected readonly flipped = computed(() => FLIPPED.has(this.name()));
   protected readonly sizeVar = computed(() => `var(--icon-size-${this.size()})`);
 }

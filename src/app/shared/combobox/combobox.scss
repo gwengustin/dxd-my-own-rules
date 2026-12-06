@@ -3,49 +3,44 @@
   display: block;
 }
 
+// The arrow is a button inside the field (global .field-button--placed): same place and size as
+// the clear / hide buttons, so the icons of every field line up
 .combobox__input {
-  padding-right: calc(var(--space-400) * 2 + var(--icon-size-small));
+  padding-right: calc(var(--space-200) + var(--field-button-size) + var(--space-200));
 }
 
-.combobox__toggle {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: calc(var(--space-400) * 2 + var(--icon-size-small));
-  height: var(--control-height);
-  display: grid;
-  place-content: center;
-  color: var(--color-icon-default);
+// Inside a field the arrow is placed on the pill, in its padding (see .field)
+:host-context(.field) .combobox__input {
+  padding-right: var(--field-button-size);
 }
 
+
+// The app's menu (global .dropdown-menu), as wide as the field and right under it (no gap); its
+// options are menu items (the current one grey and bold, with its check)
 .combobox__list {
-  position: absolute;
-  top: calc(100% + var(--space-100));
+  top: 100%;
   left: 0;
   right: 0;
-  z-index: var(--z-overlay);
-  max-height: 240px;
+  max-height: min(60dvh, var(--dropdown-max-height));
   overflow-y: auto;
   margin: 0;
-  padding: var(--space-100);
   list-style: none;
-  background: var(--color-background-default);
-  border: var(--stroke-border) solid var(--color-border-default);
-  border-radius: var(--radius-200);
-  box-shadow: var(--shadow-overlay);
+
+  // Slides down a little when it opens, like the dropdown menus (keyframes in styles.scss)
+  @media (prefers-reduced-motion: no-preference) {
+    animation: menu-in var(--transition-fast);
+  }
 }
 
 .combobox__option {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: var(--space-200);
-  padding: var(--space-200) var(--space-300);
-  border-radius: var(--radius-100);
   cursor: pointer;
+}
 
-  &:hover,
-  &--active {
-    background: var(--color-background-hover);
-  }
+// The option and, before it, its dot if it has one
+.combobox__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-100);
+  min-width: 0;
 }

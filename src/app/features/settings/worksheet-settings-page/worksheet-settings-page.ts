@@ -11,6 +11,7 @@ import { TaskLine } from '../../worksheet/task-line/task-line';
 import { emptyLineState } from '../../../core/models/worksheet.model';
 import { TemplateTextService } from '../../../core/services/template-text.service';
 import { Icon } from '../../../shared/icon/icon';
+import { SnapToGrid } from '../../../shared/snap-to-grid/snap-to-grid';
 
 type SettingsTab = 'lines' | 'rules';
 
@@ -22,7 +23,7 @@ type SettingsTab = 'lines' | 'rules';
  */
 @Component({
   selector: 'app-worksheet-settings-page',
-  imports: [NgTemplateOutlet, TranslatePipe, LineEditor, RulesEditor, TaskLine, Icon],
+  imports: [NgTemplateOutlet, TranslatePipe, LineEditor, RulesEditor, TaskLine, Icon, SnapToGrid],
   templateUrl: './worksheet-settings-page.html',
   styleUrl: './worksheet-settings-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -130,6 +130,7 @@
   {
     "id": "client-7",
     "name": "Mrs Jacquet",
+    "cashPayment": true,
     "address": {
       "street": "Place du Marché 2",
       "postcode": "1260",

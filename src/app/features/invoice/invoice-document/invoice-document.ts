@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, input, output, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MoneyPipe } from '../../../shared/money/money.pipe';
@@ -7,12 +7,14 @@ import { AutoGrow } from '../../../shared/auto-grow/auto-grow';
 import { BulletList } from '../../../shared/bullet-list/bullet-list';
 import { DecimalInput } from '../../../shared/decimal-input/decimal-input';
 import { HideableField } from '../hideable-field/hideable-field';
-import { Company } from '../../../core/models/company.model';
+import { Company, rateOption } from '../../../core/models/company.model';
 import { Address } from '../../../core/models/client.model';
-import { Invoice, InvoiceItem, invoiceTotals, itemAmount } from '../../../core/models/invoice.model';
+import { Invoice, InvoiceItem, invoiceTotals, itemAmount, shownStatus } from '../../../core/models/invoice.model';
 import { TemplateSection } from '../../../core/models/worksheet-template.model';
 import { Worksheet } from '../../../core/models/worksheet.model';
 import { EditableItemFields } from '../../../core/services/invoice.store';
+import { Select } from '../../../shared/select/select';
+import { Icon } from '../../../shared/icon/icon';
 
 export interface ItemChange {
   sectionId: string;
@@ -31,19 +33,22 @@ const QUANTITY_STEP = { hour: 0.25, litre: 0.1, piece: 1, flatRate: 1 } as const
  */
 @Component({
   selector: 'app-invoice-document',
-  imports: [DatePipe, TranslatePipe, MoneyPipe, AutoGrow, BulletList, DecimalInput, HideableField, InvoiceFooter],
+  imports: [DatePipe, TranslatePipe, MoneyPipe, AutoGrow, BulletList, DecimalInput, HideableField, InvoiceFooter, Select, Icon],
   templateUrl: './invoice-document.html',
   styleUrl: './invoice-document.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InvoiceDocument {
   readonly invoice = input.required<Invoice>();
+  /** The sheet of paper (the card of the side panel joins it) */
+  readonly sheet = viewChild<ElementRef<HTMLElement>>('sheet');
   /** Worksheet of the invoice: client, vehicle, kilometers and observation */
   readonly worksheet = input<Worksheet | undefined>();
   readonly company = input.required<Company>();
   /** Template sections: titles of the sections and of their lines */
   readonly sections = input.required<TemplateSection[]>();
-  /** Licence plate of the vehicle and address of the client (from the client data) */
+  /** Name and address of the client, licence plate of the vehicle (from the client data) */
+  readonly clientName = input('');
   readonly plate = input('');
   readonly address = input<Address | undefined>();
 
@@ -56,8 +61,12 @@ export class InvoiceDocument {
   readonly observationHiddenChange = output<boolean>();
 
   protected readonly editable = computed(() => this.invoice().status === 'open');
+  /** Status chip next to the number: 'overdue' when sent and past the payment term */
+  protected readonly status = computed(() => shownStatus(this.invoice(), this.company().paymentTermDays));
   protected readonly totals = computed(() => invoiceTotals(this.invoice(), this.company().vatRate));
   protected readonly rate = computed(() => this.company().hourlyRates.find((rate) => rate.id === this.invoice().rateId));
+  /** The hourly rates, as choices */
+  protected readonly rateOptions = computed(() => this.company().hourlyRates.map(rateOption));
   protected readonly quantityStep = QUANTITY_STEP;
   protected readonly amount = itemAmount;
 

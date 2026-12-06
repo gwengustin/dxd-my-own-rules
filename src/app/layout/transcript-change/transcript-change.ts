@@ -5,6 +5,7 @@ import { Icon } from '../../shared/icon/icon';
 import { TranscriptChange } from '../../core/models/transcript.model';
 import { WorksheetStore } from '../../core/services/worksheet.store';
 import { InvoiceStore } from '../../core/services/invoice.store';
+import { ClientService } from '../../core/services/client.service';
 import { ChangeState, TranscriptRollbackService } from '../../core/services/transcript-rollback.service';
 
 /**
@@ -23,10 +24,12 @@ import { ChangeState, TranscriptRollbackService } from '../../core/services/tran
 export class TranscriptChangeCard {
   private readonly worksheets = inject(WorksheetStore);
   private readonly invoices = inject(InvoiceStore);
+  private readonly clients = inject(ClientService);
   private readonly rollback = inject(TranscriptRollbackService);
 
   readonly change = input.required<TranscriptChange>();
-  readonly show = output<void>();
+  /** Clicked: the card (the changed element is joined to it) */
+  readonly show = output<HTMLElement>();
 
   /** Applied / rolled back… (null: no rollback button) */
   protected readonly state = computed<ChangeState | null>(() => this.rollback.state(this.change()));
@@ -68,6 +71,6 @@ export class TranscriptChangeCard {
       return { key: 'transcript.invoice', params: { number: this.invoices.getById(this.change().target.id)?.number ?? '' } };
     }
     const worksheet = this.worksheets.getById(this.change().target.id);
-    return { key: 'transcript.worksheet', params: { vehicle: worksheet?.vehicle ?? '', client: worksheet?.client ?? '' } };
+    return { key: 'transcript.worksheet', params: { vehicle: worksheet?.vehicle ?? '', client: this.clients.nameOf(worksheet?.clientId) } };
   }
 }

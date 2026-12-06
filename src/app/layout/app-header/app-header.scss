@@ -1,34 +1,44 @@
 @use 'breakpoints' as bp;
 
+// Pills as high as the header, against the top of the window. No background: what is under the
+// header shows in the round corners of its pills (the dark button of a side panel joins the menu).
+// Phones: no room to lose, the groups touch (a long page name runs up to undo / redo)
 :host {
   position: relative;
   z-index: var(--z-menu);
   flex: none;
   display: flex;
   align-items: center;
-  gap: var(--space-400);
+  gap: var(--space-800);
   height: var(--header-height);
-  padding: var(--space-400);
-  background: var(--color-background-default);
-  border-bottom: var(--stroke-border) solid var(--color-border-default);
 
   @include bp.mobile {
-    gap: var(--space-200);
-    padding: var(--space-400) var(--space-300);
+    gap: 0;
   }
 }
 
-// Back / forward, undo / redo
+// The pages and back / forward, touching. The free space of the header comes after them (undo /
+// redo and the logo on the right)
+.start {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+// Back / forward, undo / redo: two round buttons in a grey pill
 .tools {
   flex: none;
   display: flex;
   align-items: center;
+  border-radius: var(--radius-200);
+  // Its buttons are grey circles (.icon-button--secondary) on the same grey
+  background: var(--color-neutral);
 
-  // Back / forward: the free space of the header comes after them (undo / redo on the right).
-  // Phones: the browser has its own back / forward, keep the room for the rest
-  &--history {
-    flex: 1;
-
+  // Phones: the browser has its own back / forward, and the grid is checked on a wide screen; keep
+  // the room for the rest
+  &--history,
+  &--view {
     @include bp.mobile {
       display: none;
     }
@@ -48,43 +58,16 @@
   }
 }
 
-// EN | FR segmented switch
+// EN | FR switch: global .segmented (styles.scss), kept on one line
 .language {
   flex: none;
-  display: flex;
-  padding: var(--space-050);
-  border: var(--stroke-border) solid var(--color-border-default);
-  border-radius: var(--radius-200);
+  flex-wrap: nowrap;
 }
 
-.language__option {
-  min-width: var(--avatar-size);
-  padding: var(--space-100) var(--space-200);
-  border-radius: var(--radius-100);
-  font-size: var(--font-size-small);
-  line-height: var(--line-height-single);
-  color: var(--color-text-secondary);
-  transition: background-color var(--transition-fast);
-
-  &:hover {
-    background: var(--color-background-hover);
-  }
-
-  &--active,
-  &--active:hover {
-    background: var(--color-background-brand);
-    color: var(--color-text-on-brand);
-    font-weight: var(--font-weight-strong);
-  }
-}
-
+// The logo in a dark circle (.icon-button--primary), in the top right corner of the window:
+// joined to it (square corner); the grey button of the vocal notes joins it from under
 .account__trigger {
-  display: flex;
-  align-items: center;
-  gap: var(--space-200);
-  height: var(--avatar-size);
-  border-radius: var(--radius-200);
-  color: var(--color-icon-default);
+  border-top-right-radius: 0;
 }
 
 // Company logo (round image): opens the user menu
@@ -92,13 +75,12 @@
   display: block;
   width: var(--logo-size);
   height: var(--logo-size);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-circle);
 }
 
 .account__name {
-  padding: var(--space-200) var(--space-200) var(--space-300);
+  padding: var(--space-200) var(--space-200) var(--space-200);
   margin-bottom: var(--space-100);
-  border-bottom: var(--stroke-border) solid var(--color-border-default);
+  border-bottom: var(--stroke-border) solid var(--color-neutral);
   font-weight: var(--font-weight-strong);
 }
-

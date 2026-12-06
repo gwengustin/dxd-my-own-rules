@@ -1,74 +1,74 @@
 // ---------------------------------------------------------------------------
 // Design tokens — single source of truth for the visual language.
 //
-// The current values are a greyscale WIREFRAME taken from the Figma
-// "Simple Design System" file. To apply the final brand, only change the
-// values below: every component reads these variables, none hard-codes them.
+// Metaball look: everything sits on a grid of cells of about 32px (fitted to the window
+// width, see GridService). Controls are pills two cells high, rounded by one cell, that
+// touch each other; a group of them sits on a grey ground that fills the gaps between
+// their round ends, its own outer corners round too. Dark pills for the main menu,
+// Archivo Black titles and DM Sans text. Every component reads these variables, none
+// hard-codes them.
 // ---------------------------------------------------------------------------
 
+@use 'breakpoints' as bp;
+
 :root {
-  // ---- Colors: backgrounds ------------------------------------------------
-  --color-background-default: #ffffff;
-  --color-background-secondary: #f5f5f5;
-  --color-background-tertiary: #d9d9d9;
-  --color-background-hover: #f5f5f5;
-  --color-background-disabled: #f5f5f5;
-  --color-background-brand: #2c2c2c;
-  --color-background-brand-hover: #1e1e1e;
-  --color-background-brand-subtle: #f5f5f5;
+  // ---- Colors: neutrals ---------------------------------------------------
+  --color-background: #ffffff; // every background area (page, panels, groups), chips, done cards and rows
+  --color-on-background: #000000; // text, icons, focus ring
+  --color-on-background-soft: #3a3a3a; // dark pills and buttons (main menu, main actions), secondary text
+  --color-on-background-faint: #9e9e9e; // placeholders, labels inside a field, border of fields and lines
+  --color-surface: #ffffff; // elements (cards, fields, lines, dialogs), text on dark buttons
+  --color-neutral: #cfcfcf; // grey ground under a group of pills, grey buttons, selected item, border of cards, scrollbar thumb
+  --color-hover: color-mix(
+    in srgb,
+    var(--color-neutral) 45%,
+    var(--color-surface)
+  ); // hover of white elements, read-only fields
 
-  // Line status backgrounds (Labour / Parts / Fluids / Various lines)
-  --color-background-status-planned: #f1f6fd;
-  --color-background-status-done: #ebffee;
-  // Problems (transcript answer the assistant could not apply)
-  --color-background-danger: #fdecec;
-  --color-border-danger: #f3b9b9;
-  --color-background-danger-strong: #d92d20;
-  --color-text-danger: #b42318;
-  --color-text-info: #1d5bbf; // open invoice count
-  --color-border-info: #b5ccf2;
-  --color-text-success: #1a7f3c; // paid
-  --color-border-success: #a8dcb8;
-  --color-icon-status-planned: #2f6fd6; // check of a planned line (transcript changes)
-  --color-icon-status-done: #1e9e4a; // check of a done line
-  // Invoice status chips (open / sent / paid)
-  --color-background-invoice-open: var(--color-background-status-planned);
-  --color-background-invoice-sent: var(--color-background-danger); // sent: waiting for payment
-  --color-background-invoice-paid: var(--color-background-status-done);
+  // ---- Colors: status -----------------------------------------------------
+  // The colours of racing flags, and the colour says whose turn it is: yellow = the garage acts
+  // (planned line, invoice to bill), blue = waiting for the client (invoice awaiting payment),
+  // green = finished (done line, paid invoice, ordered item), red = problems (overdue invoice,
+  // damage marks). The flags for the grounds and solid fills, darker shades of them for text and
+  // icons so they stay readable. Light grounds: 20% of the flag; borders: 32%.
+  --flag-yellow: #ffd100;
+  --flag-green: #00a651;
+  --flag-blue: #1d5bbf;
+  --flag-red: #c4271b;
 
-  // ---- Colors: borders ----------------------------------------------------
-  --color-border-default: #d9d9d9;
-  --color-border-strong: #757575;
-  // Scrollbars: wide enough to be grabbed with the mouse, rounded thumb on a transparent track,
+  --color-info: #7a5c00;
+  --color-info-bg: color-mix(in srgb, var(--flag-yellow) 20%, var(--color-surface));
+  --color-info-line: var(--flag-yellow); // solid: the garage acts (to bill, cash payment)
+
+  --color-sent: var(--flag-blue);
+  --color-sent-bg: color-mix(in srgb, var(--flag-blue) 20%, var(--color-surface));
+  --color-sent-line: color-mix(in srgb, var(--flag-blue) 32%, var(--color-surface));
+
+  --color-success: #006b31;
+  --color-success-bg: color-mix(in srgb, var(--flag-green) 20%, var(--color-surface));
+  --color-success-line: var(--flag-green);
+
+  --color-error: var(--flag-red);
+  --color-error-bg: color-mix(in srgb, var(--flag-red) 20%, var(--color-surface));
+  --color-error-line: color-mix(in srgb, var(--flag-red) 32%, var(--color-surface));
+  --color-error-hover: color-mix(
+    in srgb,
+    var(--color-error) 80%,
+    var(--color-on-background)
+  ); // hover of the red buttons
+
+  // Scrollbars: wide enough to be grabbed with the mouse, thumb on a transparent track,
   // arrow buttons at both ends
   --scrollbar-size: 16px;
   --scrollbar-button-size: 20px; // length of an arrow button along the scrollbar
-  --color-scrollbar-thumb: #c4c4c4;
-  --color-scrollbar-thumb-hover: var(--color-border-strong);
-  --color-border-brand: #2c2c2c;
-  --color-focus-ring: #2c2c2c;
-  --color-highlight: #2c2c2c; // border of an element shown from a transcript change
-
-  // ---- Colors: text & icons -----------------------------------------------
-  --color-text-default: #1e1e1e;
-  --color-text-secondary: #757575;
-  --color-text-tertiary: #b3b3b3;
-  --color-text-neutral: #303030;
-  --color-text-on-brand: #f5f5f5;
-  --color-icon-default: #1e1e1e;
-  // Arrow of the select fields: Material "keyboard_arrow_down", in --color-icon-default (an image
-  // cannot read CSS variables: update its fill (%23 = #) together with that colour)
-  --icon-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath fill='%231e1e1e' d='M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z'/%3E%3C/svg%3E");
-  --color-icon-on-brand: #f5f5f5;
-
-  // Damage: legend symbols, and marks drawn on the car diagram (red so they stand out)
-  --color-damage-marker: #757575;
-  --color-damage-mark: #e02424;
 
   // ---- Typography ---------------------------------------------------------
-  --font-family-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-family-heading: var(--font-family-body);
+  --font-body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  // Titles and main menu. Archivo Black only exists in one weight (regular)
+  --font-heading: 'Archivo Black', 'DM Sans', system-ui, sans-serif;
 
+  // Titles a major third apart (×1.25) from the text; on phones a minor third (×1.2, see the end).
+  // The text stays 16px everywhere (smaller, phones zoom into a field when it is touched)
   --font-size-small: 14px;
   --font-size-medium: 16px;
   --font-size-subheading: 20px;
@@ -78,62 +78,84 @@
   --font-weight-strong: 600;
 
   --line-height-single: 1;
-  --line-height-body: 1.4;
+  --line-height-body: 1.375; // 22px at 16px: whole pixels, so heights add up exactly on the grid
   --line-height-heading: 1.2;
-  --letter-spacing-heading: -0.02em;
 
   // ---- Spacing scale ------------------------------------------------------
-  --space-0: 0;
-  --space-050: 2px;
-  --space-100: 4px;
-  --space-150: 6px;
-  --space-200: 8px;
-  --space-300: 12px;
-  --space-400: 16px;
-  --space-600: 24px;
-  --space-800: 32px;
+  // Five steps, chosen by how close the things are
+  --space-050: 2px; // inside chips and badges
+  --space-100: 4px; // cannot be split: an icon and its text
+  --space-200: 8px; // grouped elements: label and field, items of a list, inside controls
+  --space-400: 16px; // same area: padding of cards, panels, dialogs; blocks of an area
+  --space-800: var(
+    --cell-size
+  ); // separate areas: sections of a page, columns of a layout (one grid cell)
 
   // ---- Radius -------------------------------------------------------------
-  --radius-100: 4px;
-  --radius-200: 8px;
-  --radius-300: 16px; // chat bubbles
-  --radius-pill: 32px;
-  --radius-full: 9999px;
+  // Pills: everything is rounded by one cell of the grid (half the height of a control), so
+  // two pills side by side meet on round ends; only the small marks inside a control are square
+  --radius-100: 2px; // small parts inside a control (checkbox)
+  --radius-200: var(
+    --cell-size
+  ); // default: cards, fields, buttons, chips, menus, dialogs, images, chat bubbles
+  --radius-circle: 50%;
 
   // ---- Strokes ------------------------------------------------------------
   --stroke-border: 1px;
-  --stroke-focus: 2px;
-  --stroke-border-dashed: 2px; // drop areas (upload)
+  --stroke-strong: 2px; // focus ring, selection, highlight, drop area (dashed)
   --opacity-disabled: 0.5;
 
   // ---- Sizes --------------------------------------------------------------
-  --icon-size-small: 16px;
-  --icon-size-medium: 20px;
-  --icon-size-large: 24px;
-  --icon-size-xlarge: 32px;
+  // One size per use (see the Icons section of the design system page)
+  --icon-size-small: 16px; // inside a field (search, date, clear, arrow of a list, hide), a chip or a badge
+  --icon-size-medium: 20px; // in a button (text or round: side panels, header…), menus, links, the chevrons of accordions and title tabs
+  --icon-size-large: 24px; // alone in a main (black) icon button
+  --icon-size-xlarge: 32px; // stands for the item: vehicle logo, client card, photo to add
 
-  --control-height: 40px;
+  // The cell of the layout grid: every size and position is a whole number of cells (the column
+  // of the pages, the panels; the elements keep to it, see SnapToGrid). --grid-cell is the size
+  // wanted; the cell used, --cell-size, is fitted so the window is a whole number of cells wide
+  // (GridService sets --grid-cell-fit)
+  --grid-cell: 32px;
+  --cell-size: var(--grid-cell-fit, var(--grid-cell));
+  --control-height: calc(
+    2 * var(--cell-size)
+  ); // two cells: buttons, icon buttons, fields, search, menu, cards, lines
+  --control-height-inline: var(
+    --cell-size
+  ); // one cell: a field inside a row (text of a line, quantity, invoice tables)
   --control-width-small: 120px;
   --control-width-medium: 200px;
   --control-width-quantity: 72px;
   --textarea-height: 80px;
   --checkbox-size: 16px;
+  --field-button-size: 24px; // button inside a field (clear, hide, delete), list arrow
   --logo-size: 40px;
   --badge-size: 22px;
-  --badge-font-size: 12px;
+  --dot-size: 8px; // small dot before a name (client who pays cash)
   --avatar-size: 32px;
 
   // ---- Layout -------------------------------------------------------------
-  --header-height: 64px;
+  --header-height: var(--control-height);
   // Empty space under the content of every page (not the side panels), the height of the header
   --page-bottom-space: var(--header-height);
-  --panel-width: 300px; // left sidebar & transcript when open
-  --rail-width: 76px; // left sidebar & transcript when collapsed
-  // Transcript width chosen by dragging its left edge (desktop only)
-  --transcript-min-width: 260px;
-  --transcript-max-width: 640px;
+  // Content of every page at most this wide (without its padding), centred in the work area; an
+  // invoice sheet is exactly this wide
+  --page-max-width: calc(28 * var(--cell-size));
+  --panel-width: calc(
+    10 * var(--cell-size)
+  ); // side panels when open (left sidebar, transcript, tokens)
+  --transcript-width: calc(
+    2 * var(--panel-width)
+  ); // the transcript when open (desktop): twice a side panel
+  --rail-width: var(--control-height); // side panels when collapsed: one button wide
+  // Width of a side panel chosen by dragging its inner edge (desktop only)
+  --panel-min-width: calc(8 * var(--cell-size));
+  --panel-max-width: calc(20 * var(--cell-size));
   --resize-handle-width: 8px;
-  --damage-diagram-width: 350px; // max width of the car damage diagram
+  --damage-diagram-width: calc(
+    10 * var(--cell-size)
+  ); // the damage diagram (car or motorcycle), with the actions of the page above it
   --dialog-width: 600px;
   --dialog-width-wide: 1024px; // dialogs showing a document (registration)
   // Height of everything around the document in the Vehicle info dialog (title, vehicle fields, note, button,
@@ -141,13 +163,10 @@
   --registration-chrome-height: 500px;
   --registration-image-min-height: 160px;
   --registration-upload-height: 240px;
-  --invoice-max-width: 880px;
-  --vehicle-tile-min-width: 220px;
   --vehicle-field-min-width: 200px;
   --text-key-min-width: 160px;
-  --stroke-highlight: 3px; // element shown from a transcript change
-  --settings-max-width: 1400px;
   --dropdown-min-width: 200px;
+  --dropdown-max-height: 420px; // long lists of choices scroll (combobox, choices of a rule)
   --invoice-logo-size: 72px;
   --invoice-totals-width: 320px;
   --invoice-number-input-width: 88px;
@@ -158,13 +177,31 @@
   --registration-note-max-height: 120px;
   --registration-zoom: 2.5;
 
-  // ---- Elevation & motion -------------------------------------------------
-  --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.12);
-  --overlay-backdrop: rgb(0 0 0 / 0.24);
-  --transition-fast: 120ms ease;
+  // ---- Elevation & motion (not in the design system page for now) ---------
+  --shadow-panel-head: none; // under the head of the side panels (flat: the list scrolls under it)
+  --overlay-backdrop: rgb(0 0 0 / 0.32);
+  --transition-fast: 120ms ease; // hover, open / close
+  --transition-panel: 200ms ease-out; // a side panel or a dialog opened (and the backdrop behind it)
+  --transition-panel-out: 220ms ease-in; // a side panel closed: it slides out to its side
+  --transition-reveal: 400ms ease-out; // new colour of a line, spreading from where it was pressed
+  // The tab of the current page moving to another page: the edge on its way goes ahead, the other
+  // one follows a little later and catches up (the tab stretches, then shrinks)
+  --transition-tab-lead: 300ms cubic-bezier(0.3, 0, 0.2, 1);
+  --transition-tab-follow: 420ms cubic-bezier(0.6, 0, 0.2, 1) 60ms;
 
   // ---- Stacking -----------------------------------------------------------
+  --z-raised: 1; // above the next elements (head of a side panel over its list)
   --z-sticky: 10;
   --z-overlay: 100;
   --z-menu: 200;
+
+  // ---- Phones -------------------------------------------------------------
+  // A smaller grid: every size that counts in cells follows (controls 56px high instead of 64px,
+  // still above the size of a finger; two rows of text still fit in two cells), and so does the
+  // grid drawn in the background. Titles a minor third apart from the text (×1.2)
+  @include bp.mobile {
+    --grid-cell: 28px;
+    --font-size-subheading: 19px;
+    --font-size-heading: 23px;
+  }
 }

@@ -20,8 +20,13 @@ let nextId = 0;
 export class Combobox {
   readonly value = input('');
   readonly options = input<string[]>([]);
+  /** Options shown with a small dot (.flag-dot) (e.g. clients who pay cash), and what the dot means */
+  readonly marked = input<readonly string[]>([]);
+  readonly markedLabel = input('');
   readonly disabled = input(false);
   readonly valueChange = output<string>();
+  /** The value is chosen: an option picked, Enter pressed or the field left (e.g. find the client) */
+  readonly commit = output<string>();
 
   protected readonly listId = `combobox-list-${nextId++}`;
   protected readonly open = signal(false);
@@ -51,7 +56,13 @@ export class Combobox {
 
   protected select(option: string): void {
     this.valueChange.emit(option);
+    this.commit.emit(option);
     this.close();
+  }
+
+  protected onBlur(): void {
+    this.close();
+    this.commit.emit(this.value());
   }
 
   protected close(): void {
@@ -78,6 +89,9 @@ export class Combobox {
         if (this.open() && this.activeIndex() >= 0) {
           event.preventDefault();
           this.select(this.filtered()[this.activeIndex()]);
+        } else {
+          this.close();
+          this.commit.emit(this.value());
         }
         break;
       case 'Escape':

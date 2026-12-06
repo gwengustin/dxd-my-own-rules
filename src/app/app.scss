@@ -1,14 +1,21 @@
 // Pinned to the screen: <html> / <body> have nothing that overflows, so the page itself can never
 // scroll (only the work area and the side panels do), whatever is focused or shown
+// The window is a whole number of grid cells wide (GridService), so what is on the right edge
+// (transcript, logo) is on the grid too
 :host {
   position: fixed;
   inset: 0;
+  right: auto;
+  // The cell is rounded to whole layout units: the nearest whole number of cells (off by less
+  // than a pixel)
+  width: round(nearest, 100%, var(--cell-size));
   display: flex;
   flex-direction: column;
 
   // Printing (invoice as PDF): back in the flow, over several pages
   @media print {
     position: static;
+    width: auto;
   }
 }
 

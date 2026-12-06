@@ -1,0 +1,18 @@
+# Netlify (branch dev): build settings. GitHub Pages (branch main) ignores this file.
+
+[build]
+  command = "npx ng build"
+  publish = "dist/greasy-notes/browser"
+
+[build.environment]
+  # Latest Node, like the developers' machines
+  NODE_VERSION = "26"
+  # The npm of "packageManager" in package.json (Node 26 comes with npm 11.20.0)
+  NPM_VERSION = "12.2.2"
+
+# Single-page app: every URL serves index.html, so deep links (/worksheets/ws-1006,
+# /design-system) work on refresh
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

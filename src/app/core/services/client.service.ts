@@ -8,8 +8,9 @@ import { sameName } from '../utils/names';
 
 /**
  * Clients and their vehicle files, kept in memory for the prototype (replace the edit methods
- * with API calls once a backend exists). Worksheets refer to clients and vehicles by name: a
- * rename must also be applied to them (WorksheetStore.rename).
+ * with API calls once a backend exists). Worksheets refer to their client by id (a new name
+ * changes nothing for them) and to its vehicle by name: a vehicle renamed must also be renamed
+ * on them (WorksheetStore.renameVehicle).
  * Edits are recorded for undo / redo (see UndoService).
  */
 @Injectable({ providedIn: 'root' })
@@ -31,6 +32,13 @@ export class ClientService {
       .filter(Boolean),
   );
 
+  /** Names of the clients who pay cash (a yellow dot next to them on worksheets) */
+  readonly cashClientNames = computed(() =>
+    this.clients()
+      .filter((client) => client.cashPayment)
+      .map((client) => client.name),
+  );
+
   constructor() {
     this.api.get<Client[]>(API_ENDPOINTS.clients).subscribe((clients) => {
       this._clients.set(clients);
@@ -39,22 +47,42 @@ export class ClientService {
   }
 
   getById(id: string | undefined): Client | undefined {
-    return this._clients().find((client) => client.id === id);
+    return id ? this._clients().find((client) => client.id === id) : undefined;
   }
 
-  /** Vehicle names of the given client, or every known vehicle when the client is unknown */
-  vehiclesFor(clientName: string): string[] {
-    const client = this.byName(clientName);
-    const vehicles = client ? client.vehicles : this.clients().flatMap((c) => c.vehicles);
+  /** Name of a client ('' when none) */
+  nameOf(id: string | undefined): string {
+    return this.getById(id)?.name ?? '';
+  }
+
+  /**
+   * The client chosen by typing its name (worksheet): the client with that name, or a new client
+   * of that name when none has it; '' when the name is empty
+   */
+  idForName(name: string): string {
+    const trimmed = name.trim();
+    if (!trimmed) return '';
+    return (this.byName(trimmed) ?? this.create(trimmed)).id;
+  }
+
+  /**
+   * Vehicle names of the given client, or every known vehicle when there is none (not the archived
+   * vehicles)
+   */
+  vehiclesFor(clientId: string): string[] {
+    const client = this.getById(clientId);
+    const vehicles = (client ? client.vehicles : this.clients().flatMap((c) => c.vehicles)).filter(
+      (vehicle) => !vehicle.archived,
+    );
     return [...new Set(vehicles.map((vehicle) => vehicle.name).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   }
 
   /** Licence plate of a client's vehicle; empty when the vehicle is not known */
-  plateOf(clientName: string, vehicleName: string): string {
-    return this.vehicleOf(clientName, vehicleName)?.plate ?? '';
+  plateOf(clientId: string, vehicleName: string): string {
+    return this.vehicleOf(clientId, vehicleName)?.plate ?? '';
   }
 
-  /** Client with this name (worksheets refer to clients by name), if known */
+  /** Client with this name, if known */
   byName(clientName: string): Client | undefined {
     return clientName.trim() ? this.clients().find((client) => sameName(client.name, clientName)) : undefined;
   }
@@ -67,21 +95,23 @@ export class ClientService {
     );
   }
 
-  vehicleOf(clientName: string, vehicleName: string): Vehicle | undefined {
-    return this.byName(clientName)?.vehicles.find((vehicle) => sameName(vehicle.name, vehicleName));
+  /** A vehicle of a client, by its name (worksheets refer to vehicles by name) */
+  vehicleOf(clientId: string | undefined, vehicleName: string): Vehicle | undefined {
+    return this.getById(clientId)?.vehicles.find((vehicle) => sameName(vehicle.name, vehicleName));
   }
 
-  create(): Client {
+  /** A new client; without a name, dropped if left without any edit (see discardIfUntouched) */
+  create(name = ''): Client {
     const client: Client = {
       id: crypto.randomUUID(),
-      name: '',
+      name,
       address: { street: '', postcode: '', city: '' },
       rateId: '',
       vehicles: [],
     };
     this.history.record();
     this._clients.update((list) => [...list, client]);
-    this.untouched.add(client.id);
+    if (!name) this.untouched.add(client.id);
     return client;
   }
 
@@ -138,24 +168,16 @@ export class ClientService {
     );
   }
 
-  /**
-   * Vehicle file of a worksheet's vehicle, created (with its client) when not known yet.
-   * Null without a client name.
-   */
-  ensureVehicle(clientName: string, vehicleName: string): { clientId: string; vehicleId: string } | null {
-    if (!clientName.trim()) return null;
-    let client = this.byName(clientName);
-    if (!client) {
-      client = this.create();
-      this.update(client.id, { name: clientName.trim() });
-    }
-    const vehicle = this.vehicleOf(clientName, vehicleName) ?? this.addVehicle(client.id, vehicleName.trim());
-    return { clientId: client.id, vehicleId: vehicle.id };
+  /** Vehicle file of a worksheet's vehicle, created when not known yet. Null without a client */
+  ensureVehicle(clientId: string, vehicleName: string): { clientId: string; vehicleId: string } | null {
+    if (!this.getById(clientId)) return null;
+    const vehicle = this.vehicleOf(clientId, vehicleName) ?? this.addVehicle(clientId, vehicleName.trim());
+    return { clientId, vehicleId: vehicle.id };
   }
 
   /** Car or motorcycle: from the vehicle file, else from the brand */
-  kindOf(clientName: string, vehicleName: string): VehicleKind {
-    return this.vehicleOf(clientName, vehicleName)?.kind ?? this.defaultKind(vehicleName);
+  kindOf(clientId: string, vehicleName: string): VehicleKind {
+    return this.vehicleOf(clientId, vehicleName)?.kind ?? this.defaultKind(vehicleName);
   }
 
   /** Car or motorcycle, from the brand when known */

@@ -1,46 +1,149 @@
+@use 'breakpoints' as bp;
+@use 'fillet';
+
 // The page is only a wrapper: the shared layout is the element that fills the screen
 :host {
   display: contents;
 }
 
-.content {
+// The page: global .page-content (styles.scss), a cell on each side like the worksheet (room for
+// the band of the client); an archived client: its notice, then the client right under it
+.page-content {
+  gap: var(--space-200);
+  max-width: calc(var(--page-max-width) + 2 * var(--space-800));
+  padding-inline: var(--space-800);
+}
+
+// The client: its details, vehicles, worksheets and invoices, a cell apart. With the side panel
+// open (--band), like the worksheet: on their left a grey band one cell wide, from the top of the
+// details to the bottom of the vehicles (in the padding of the page), its left corners round; the
+// grey grounds of the fields and of the vehicles join it. Between the side panel and
+// the band the grid shows: only the card shown joins the band, by a fluid link (ClientsPage.card)
+.client-sheet {
   display: flex;
   flex-direction: column;
   gap: var(--space-800);
-  // Full width of the work area, like the worksheet page
-  padding: var(--space-400);
-  padding-bottom: var(--page-bottom-space);
 }
 
-// Client details: name, street and rate on a full row; postcode and city side by side
-// Save / delete, where the client name heading was
-.client-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-200);
+// The band, in two parts: along the details (and the space under them), along the vehicles. 1px
+// under the grey grounds on both sides (the fields, the card shown) and over each other: no light
+// seam at fractional sizes. It fades in / out as the side panel opens / closes
+.client-fields::before,
+.client-vehicles::before {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--cell-size) - 1px);
+  width: calc(var(--cell-size) + 2px);
+  background: var(--color-neutral);
+  opacity: 0;
+  transition: opacity var(--transition-panel-out);
+  pointer-events: none;
+
+  .client-sheet--band & {
+    opacity: 1;
+  }
 }
 
-// Archived client: grey notice next to "Restore"
-.archived-notice {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  min-height: var(--control-height);
-  padding: var(--space-200) var(--space-400);
-  border-radius: var(--radius-200);
-  background: var(--color-background-tertiary);
+// Along the details, and on its right under them the white space rounding into the band (hollow
+// quarter circle of one cell, 1px over the fields): in this pseudo-element, painted before the
+// fields, so their borders stay over it. The quarter circle stops 1px above the end of this part
+// of the band, which goes 1px over the vehicles. From the top of the name (under the actions when
+// they are above it)
+.client-fields::before {
+  top: 0;
+  bottom: calc(-1 * var(--space-800) - 1px);
+
+  @include bp.area-below(bp.$width-md) {
+    top: var(--control-height);
+  }
+
+  width: calc(2 * var(--cell-size) + 1px);
+  border-radius: var(--radius-200) 0 0 0;
+  background:
+    fillet.hollow-corner-gradient('100% 100%') right 0 bottom 1px /
+      calc(var(--cell-size) + 1px) calc(var(--cell-size) + 1px) no-repeat,
+    linear-gradient(var(--color-neutral), var(--color-neutral)) left top /
+      calc(var(--cell-size) + 2px) 100% no-repeat;
 }
 
-// Three columns: name (2) + rate (1), street (3), postcode (1) + city (2)
+.client-vehicles {
+  position: relative;
+
+  &::before {
+    top: 0;
+    bottom: 0;
+    border-radius: 0 0 0 var(--radius-200);
+  }
+}
+
+// Three columns: the name (2) and on its right the actions of the page (1), apart from the fields
+// like those of the worksheet; the hourly rate (2) + cash payment (1), street (3), postcode (1) +
+// city (2). As in the worksheet: pills touching each other (the ones of a row as high as each
+// other), on a grey ground that fills the gaps between their round ends inside the grid: under the
+// name and under the rows below it, not under the actions; the gaps on the edges stay open. With
+// the band, on the left the ground joins it, and under the fields the white space rounds into it
+// (hollow quarter circle of one cell: .client-fields::before). Narrower, the actions are on a row
+// of their own above the name (the ground under the rows below); one column: a field per row
 .client-fields {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-400);
+  background:
+    linear-gradient(var(--color-neutral), var(--color-neutral)) var(--cell-size) var(--cell-size) /
+      calc(200% / 3 - 2 * var(--cell-size)) var(--control-height) no-repeat,
+    linear-gradient(var(--color-neutral), var(--color-neutral)) var(--cell-size)
+      calc(var(--control-height) + var(--cell-size)) / calc(100% - 2 * var(--cell-size))
+      calc(100% - var(--control-height) - 2 * var(--cell-size)) no-repeat;
 
-  @container work-area (max-width: 480px) {
+  .client-sheet--band & {
+    background:
+      linear-gradient(var(--color-neutral), var(--color-neutral)) left top / var(--cell-size) 100%
+        no-repeat,
+      linear-gradient(var(--color-neutral), var(--color-neutral)) left var(--cell-size) /
+        calc(200% / 3 - var(--cell-size)) var(--control-height) no-repeat,
+      linear-gradient(var(--color-neutral), var(--color-neutral)) left
+        calc(var(--control-height) + var(--cell-size)) / calc(100% - var(--cell-size))
+        calc(100% - var(--control-height) - 2 * var(--cell-size)) no-repeat;
+  }
+
+  @include bp.area-below(bp.$width-md) {
+    background: linear-gradient(var(--color-neutral), var(--color-neutral)) var(--cell-size)
+      calc(var(--control-height) + var(--cell-size)) / calc(100% - 2 * var(--cell-size))
+      calc(100% - var(--control-height) - 2 * var(--cell-size)) no-repeat;
+
+    .client-sheet--band & {
+      background:
+        linear-gradient(var(--color-neutral), var(--color-neutral)) left var(--control-height) /
+          var(--cell-size) calc(100% - var(--control-height)) no-repeat,
+        linear-gradient(var(--color-neutral), var(--color-neutral)) left
+          calc(var(--control-height) + var(--cell-size)) / calc(100% - var(--cell-size))
+          calc(100% - var(--control-height) - 2 * var(--cell-size)) no-repeat;
+    }
+  }
+
+  @include bp.area-below(bp.$width-xs) {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.client-fields__name {
+  grid-column: span 2;
+
+  @include bp.area-below(bp.$width-md) {
+    grid-column: 1 / -1;
+  }
+}
+
+// Archive / delete / restore: at the top right, on the right of the name (one control high, like
+// it); narrower, on their own row above it, still on the right
+.client-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+
+  @include bp.area-below(bp.$width-md) {
+    grid-column: 1 / -1;
+    order: -1;
   }
 }
 
@@ -48,155 +151,71 @@
   grid-column: 1 / -1;
 }
 
+// Cash payment: a pill like the fields, the checkbox centred in it
+.client-fields__check {
+  justify-content: center;
+}
+
 .client-fields__double {
   grid-column: span 2;
 
   // Single column: no span, or it would add an implicit column
-  @container work-area (max-width: 480px) {
+  @include bp.area-below(bp.$width-xs) {
     grid-column: auto;
   }
 }
 
-.block {
+// Vehicles on the left (two fifths, on the grid), open worksheets and invoices on the right, a
+// cell apart; one column on narrow screens
+.client-columns {
+  display: grid;
+  grid-template-columns: round(nearest, 40%, var(--cell-size)) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-800);
+
+  @include bp.area-below(bp.$width-sm) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.client-documents {
   display: flex;
   flex-direction: column;
-  gap: var(--space-200);
+  gap: var(--space-800);
 }
 
-// Vehicle tiles: a hidden checkbox each (checked = its worksheets and invoices are shown) and a
-// button opening the vehicle file
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--vehicle-tile-min-width), 1fr));
-  gap: var(--space-200);
+// "Add a vehicle": under the vehicles, as wide as them (row and round button). Over the band
+// (its border stays whole)
+.vehicles-add {
+  position: relative;
+  width: 100%;
 }
 
-.tile {
-  display: flex;
-  align-items: center;
-  gap: var(--space-200);
-  padding: var(--space-300) var(--space-200) var(--space-300) var(--space-400);
-  background: var(--color-background-default);
-  border: var(--stroke-border) solid var(--color-border-default);
-  border-radius: var(--radius-200);
-  color: var(--color-icon-default);
-  user-select: none;
-  transition: background-color var(--transition-fast);
+// No worksheet / invoice: under the title
+.block__empty {
+  padding: var(--space-200) var(--space-400);
+}
 
-  &:hover {
-    background: var(--color-background-hover);
-  }
+// The vehicles with the band: the white space above them (the gap, then their title, one cell
+// high: global .group-title) rounds into the band at the first vehicle (hollow quarter circle of
+// one cell); grey along the round ends on the left (every vehicle, "Add a vehicle") from there
+// down to the end of the band, so they all join it
+.client-sheet--band .client-vehicles {
+  background: linear-gradient(var(--color-neutral), var(--color-neutral)) left bottom /
+    var(--cell-size) calc(100% - var(--cell-size)) no-repeat;
 
-  &:has(input:focus-visible) {
-    outline: var(--stroke-focus) solid var(--color-focus-ring);
-    outline-offset: 2px;
-  }
+  .row-group__head {
+    position: relative;
 
-  // Not shown: dimmed
-  &:not(.tile--checked, .tile--add) {
-    color: var(--color-text-tertiary);
-
-    .tile__body * {
-      color: var(--color-text-tertiary);
+    &::before {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: -1px;
+      width: calc(var(--cell-size) + 1px);
+      height: calc(var(--cell-size) + 1px);
+      @include fillet.hollow-corner('100% 0');
+      pointer-events: none;
     }
   }
-
-  // Shown: strong border (like the selected card of the side panel)
-  &--checked {
-    border: var(--stroke-focus) solid var(--color-border-strong);
-    padding: calc(var(--space-300) - var(--stroke-focus) + var(--stroke-border))
-      calc(var(--space-200) - var(--stroke-focus) + var(--stroke-border))
-      calc(var(--space-300) - var(--stroke-focus) + var(--stroke-border))
-      calc(var(--space-400) - var(--stroke-focus) + var(--stroke-border));
-  }
-
-  // "Add a vehicle": a dashed tile
-  &--add {
-    justify-content: center;
-    min-height: var(--control-height);
-    border-style: dashed;
-    color: var(--color-text-default);
-    font: inherit;
-    cursor: pointer;
-  }
-}
-
-// Vehicle info, new worksheet: one above the other on the right of the tile. The tile itself
-// turns grey on hover: the buttons take a darker grey so they stand out from it
-.tile__buttons {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-
-  .icon-button:not(:disabled):hover {
-    background: var(--color-background-tertiary);
-  }
-}
-
-.tile__toggle {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--space-300);
-  cursor: pointer;
-}
-
-.tile__body {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-// Checkbox look of the tile (the real checkbox is visually hidden)
-.tile__check {
-  flex: none;
-  display: grid;
-  place-content: center;
-  width: var(--checkbox-size);
-  height: var(--checkbox-size);
-  border: var(--stroke-border) solid var(--color-border-strong);
-  border-radius: var(--radius-100);
-
-  .tile--checked & {
-    background: var(--color-background-brand);
-    border-color: var(--color-background-brand);
-    color: var(--color-icon-on-brand);
-  }
-}
-
-// One worksheet or invoice: a link to it
-.row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-300);
-  padding: var(--space-300) var(--space-400);
-  background: var(--color-background-default);
-  border: var(--stroke-border) solid var(--color-border-default);
-  border-radius: var(--radius-200);
-  color: var(--color-icon-default);
-  text-decoration: none;
-  transition: background-color var(--transition-fast);
-
-  &:hover {
-    background: var(--color-background-hover);
-  }
-
-  @container work-area (max-width: 480px) {
-    flex-wrap: wrap;
-  }
-}
-
-.row__main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  color: var(--color-text-default);
-}
-
-.row__amount {
-  color: var(--color-text-default);
-  white-space: nowrap;
 }

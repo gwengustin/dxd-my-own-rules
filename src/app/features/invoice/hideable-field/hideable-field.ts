@@ -24,7 +24,7 @@ import { Icon } from '../../../shared/icon/icon';
         @let hideKey = hidden() ? 'invoice.fieldShow' : 'invoice.fieldHide';
         <button
           type="button"
-          class="hideable-field__button"
+          class="field-button"
           [attr.aria-pressed]="hidden()"
           [attr.aria-label]="hideKey | translate"
           [attr.title]="hideKey | translate"
@@ -34,7 +34,7 @@ import { Icon } from '../../../shared/icon/icon';
         </button>
         <button
           type="button"
-          class="hideable-field__button"
+          class="field-button"
           [attr.aria-label]="'invoice.fieldDelete' | translate"
           [attr.title]="'invoice.fieldDelete' | translate"
           (click)="remove.emit()"
@@ -52,31 +52,24 @@ import { Icon } from '../../../shared/icon/icon';
     :host {
       position: relative;
       display: grid;
+      width: 100%;
       min-width: 0;
+      box-sizing: border-box;
     }
 
-    // On the first row of the field, like the cross of <app-clearable>
+    :host > .textarea {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    // On the first row of the field, like the cross of <app-clearable> (global .field-button)
     .hideable-field__buttons {
       position: absolute;
-      top: calc(var(--control-height) / 2);
+      top: calc(var(--control-height-inline) / 2);
       right: var(--space-200);
       transform: translateY(-50%);
       display: flex;
       gap: var(--space-100);
-    }
-
-    .hideable-field__button {
-      display: grid;
-      place-content: center;
-      width: var(--icon-size-large);
-      height: var(--icon-size-large);
-      border-radius: var(--radius-full);
-      color: var(--color-text-secondary);
-
-      &:hover {
-        background: var(--color-background-hover);
-        color: var(--color-text-default);
-      }
     }
   `,
 })

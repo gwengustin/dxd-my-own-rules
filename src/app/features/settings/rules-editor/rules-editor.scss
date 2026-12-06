@@ -1,17 +1,20 @@
+@use 'breakpoints' as bp;
+@use 'shared-border';
+
 :host {
   display: flex;
   flex-direction: column;
-  gap: var(--space-600);
+  gap: var(--space-800);
 }
 
 // List of rules | selected rule; stacked when the page is narrow
 .split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: var(--space-600);
+  gap: var(--space-800);
   align-items: start;
 
-  @container work-area (max-width: 900px) {
+  @include bp.area-below(bp.$width-md) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -24,14 +27,16 @@
   flex-direction: column;
   gap: var(--space-200);
 
-  @container work-area (max-width: 900px) {
+  @include bp.area-below(bp.$width-md) {
     position: static;
   }
 }
 
+// The plan lines touch each other: one line between them (see shared-border)
 .card {
-  background: var(--color-background-default);
-  border: var(--stroke-border) solid var(--color-border-default);
+  background: var(--color-surface);
+  border: var(--stroke-border) solid;
+  @include shared-border.line;
   border-radius: var(--radius-200);
 }
 
@@ -40,16 +45,19 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-100);
-  padding: var(--space-300) var(--space-400);
+  padding: var(--space-200) var(--space-400);
   text-align: left;
 
+  // Same hover as every card; the selected one has the strong outline
+  transition: background-color var(--transition-fast);
+
   &:hover {
-    outline: var(--stroke-focus) solid var(--color-border-strong);
+    background: var(--color-hover);
   }
 
   &--selected,
   &--selected:hover {
-    outline: var(--stroke-focus) solid var(--color-background-brand);
+    outline: var(--stroke-strong) solid var(--color-on-background);
   }
 }
 
@@ -61,7 +69,7 @@
   @extend .card;
   display: flex;
   flex-direction: column;
-  gap: var(--space-600);
+  gap: var(--space-400);
   padding: var(--space-400);
 }
 
@@ -71,7 +79,10 @@
   gap: var(--space-200);
 }
 
+// A field like the others (label, then the value in a list): the arrow centred on the whole pill,
+// which is taller than one field because of the radios
 .rule__trigger {
+  --field-button-top: 50%;
   flex: 1;
 }
 
@@ -80,21 +91,20 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-200) var(--space-300);
+  gap: var(--space-200) var(--space-200);
 }
 
-// Trigger menu: as wide as its button, scrolls when long (stays in the page)
+// The value row of the field (global .field .input); room on the right for the arrow, which is
+// placed on the pill like the arrow of <app-select>, so is the menu (.trigger static, not .dropdown's
+// relative)
 .trigger {
-  position: relative;
+  position: static;
 }
 
 .trigger__button {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-200);
-  padding-block: 0;
-  min-height: var(--control-height);
+  padding-right: var(--field-button-size);
   text-align: left;
   cursor: pointer;
 }
@@ -105,9 +115,11 @@
   white-space: nowrap;
 }
 
+// Trigger menu: under the pill and as wide as it (like <app-select>), scrolls when long (stays in
+// the page)
 .trigger-menu {
   right: 0;
-  max-height: min(60dvh, 420px);
+  max-height: min(60dvh, var(--dropdown-max-height));
   overflow-y: auto;
   gap: 0;
 
@@ -122,55 +134,43 @@
   }
 }
 
-// "Also mark as…": one card per line like the worksheet, checkbox on the left; planned colour when checked
+// "Also mark as…": the sections as groups of rows (global .row-group), a cell apart, like the
+// worksheet; a line per row, the app's checkbox (.choice) on its left
 .plan {
   display: flex;
   flex-direction: column;
-  gap: var(--space-200);
+  gap: var(--space-800);
   margin: 0;
   padding: 0;
   border: none;
 
   legend {
     padding: 0;
-    margin-bottom: var(--space-200);
-  }
-
-  h3 {
-    margin: var(--space-200) 0 0;
+    margin-bottom: var(--space-400);
   }
 }
 
-.plan__lines {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-200);
-}
-
+// Each line a pill like a line of the worksheet, the same hover as the cards; the colour of the
+// state the rule gives when checked, as in the worksheet: planned (yellow) or done (green)
 .plan-line {
   @extend .card;
   display: flex;
-  align-items: center;
-  gap: var(--space-300);
+  gap: var(--space-200);
   min-height: var(--control-height);
   padding: var(--space-200) var(--space-400);
-  cursor: pointer;
+  white-space: normal;
   transition: background-color var(--transition-fast);
 
-  // Colour of the state the rule gives, as in the worksheet: planned (blue) or done (green)
-  &--checked {
-    background: var(--color-background-status-planned);
+  &:hover {
+    background: var(--color-hover);
+  }
+
+  &--checked,
+  &--checked:hover {
+    background: var(--color-info-bg);
   }
 
   &--checked.plan-line--done {
-    background: var(--color-background-status-done);
-  }
-
-  > input {
-    flex: none;
-    width: var(--checkbox-size);
-    height: var(--checkbox-size);
-    margin: 0;
-    accent-color: var(--color-background-brand);
+    background: var(--color-success-bg);
   }
 }

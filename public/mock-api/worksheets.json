@@ -3,7 +3,7 @@
     "id": "ws-1006",
     "status": "open",
     "kind": "car",
-    "client": "Fabrice Favre",
+    "clientId": "client-1",
     "vehicle": "Kia Ceed 1.5 T-GDi",
     "date": "2026-11-06",
     "kilometers": "119",
@@ -22,7 +22,7 @@
       },
       "wheelChange": {
         "planned": true,
-        "done": false,
+        "done": true,
         "note": "",
         "values": {
           "season": "winter"
@@ -92,7 +92,7 @@
     "id": "ws-1008",
     "status": "open",
     "kind": "car",
-    "client": "Matthieu Berclaz",
+    "clientId": "client-6",
     "vehicle": "Bus",
     "date": "2026-11-04",
     "kilometers": "",
@@ -103,7 +103,7 @@
       "wheelChange": {
         "planned": true,
         "done": false,
-        "note": "",
+        "note": "Pression checkée, mais doute sur roue avant droite",
         "values": {
           "season": "winter"
         }
@@ -114,24 +114,93 @@
     "id": "ws-1007",
     "status": "open",
     "kind": "motorcycle",
-    "client": "Corentin Despont",
+    "clientId": "client-2",
     "vehicle": "Ducati Monster 937",
     "date": null,
     "kilometers": "",
     "hours": "",
     "comments": "",
     "damages": [],
-    "lines": {}
+    "lines": {
+      "drainPlugWasher": {
+        "planned": true,
+        "done": false,
+        "note": "",
+        "values": {}
+      },
+      "oilFilter": {
+        "planned": true,
+        "done": false,
+        "note": "",
+        "values": {}
+      },
+      "chainKit": {
+        "planned": true,
+        "done": false,
+        "note": "15/43",
+        "values": {}
+      },
+      "battery": {
+        "planned": true,
+        "done": false,
+        "note": "",
+        "values": {}
+      },
+      "partsOther": {
+        "planned": true,
+        "done": false,
+        "note": "",
+        "values": {
+          "text": "Douille roues AR 55/12"
+        }
+      },
+      "partsOther~2": {
+        "planned": true,
+        "done": false,
+        "note": "",
+        "values": {
+          "text": "Crache barre / tampons ?"
+        }
+      }
+    }
+  },
+  {
+    "id": "ws-0997",
+    "status": "invoiced",
+    "kind": "motorcycle",
+    "clientId": "client-2",
+    "vehicle": "Ducati Monster 937",
+    "date": "2026-11-28",
+    "kilometers": "",
+    "hours": "",
+    "comments": "",
+    "damages": [],
+    "lines": {
+      "labourOther": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "text": "Contrôle du train avant"
+        }
+      },
+      "smallSupplies": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      }
+    }
   },
   {
     "id": "ws-1005",
     "status": "invoiced",
     "kind": "car",
-    "client": "Mr Morard",
+    "clientId": "client-3",
     "vehicle": "Peugeot 308 SW",
     "date": "2026-11-05",
     "kilometers": "120 450",
-    "hours": "",
+    "hours": "• 14h → 15h freins AV\n• 16h15 → 16h45 purge",
     "comments": "",
     "damages": [],
     "lines": {
@@ -151,7 +220,14 @@
         "note": "",
         "values": {
           "grade": "DOT 4"
-        }
+        },
+        "quantity": "0.1"
+      },
+      "smallSupplies": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
       }
     }
   },
@@ -159,111 +235,402 @@
     "id": "ws-1004",
     "status": "invoiced",
     "kind": "car",
-    "client": "Patrice Petit",
+    "clientId": "client-4",
     "vehicle": "VW Golf 8 Variant",
     "date": "2026-11-05",
     "kilometers": "54'900",
-    "hours": "",
+    "hours": "• 8h → 8h30 roues hiver\n• 9h → 10h géométrie + essai",
     "comments": "",
     "damages": [],
-    "lines": {}
+    "lines": {
+      "wheelChange": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "season": "winter"
+        }
+      },
+      "alignment": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      },
+      "washerFluid": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "season": "winter"
+        },
+        "quantity": "2"
+      },
+      "smallSupplies": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      }
+    }
   },
   {
     "id": "ws-1003",
     "status": "invoiced",
     "kind": "motorcycle",
-    "client": "Gwen Gustin",
+    "clientId": "client-5",
     "vehicle": "Honda CB 500 X",
     "date": "2026-11-01",
     "kilometers": "12'030",
-    "hours": "",
+    "hours": "• 10h → 10h30\n• 11h15 → 11h45 pneus",
     "comments": "• Kit chaîne usé : à changer à la prochaine intervention",
     "damages": [],
     "lines": {
-      "labourOther": {
+      "tyreFitting": {
         "planned": true,
         "done": true,
         "note": "",
         "values": {
-          "text": "Changement des pneus"
+          "quantity": "2"
         }
       },
-      "labourOther~2": {
+      "chainKit": {
         "planned": true,
         "done": false,
         "note": "",
-        "values": {
-          "text": "Changement du kit chaîne"
-        }
+        "values": {}
+      },
+      "smallSupplies": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
       }
     },
     "carryOver": [
-      "labourOther~2"
+      "chainKit"
     ]
   },
   {
     "id": "ws-1002",
     "status": "invoiced",
     "kind": "car",
-    "client": "Fabrice Favre",
+    "clientId": "client-1",
     "vehicle": "Kia Ceed 1.5 T-GDi",
     "date": "2026-10-25",
     "kilometers": "103'886",
     "hours": "",
     "comments": "• Niveau d'huile à contrôler tous les 5'000 km !\n• Service tous les 15'000 km ou 1 année.",
     "damages": [],
-    "lines": {}
+    "lines": {
+      "service": {
+        "planned": true,
+        "done": true,
+        "note": "sans les bougies",
+        "values": {
+          "km": "105'000",
+          "size": "small"
+        }
+      },
+      "wheelChange": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "season": "summer"
+        }
+      },
+      "inspectionPreparation": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      },
+      "brakes": {
+        "planned": true,
+        "done": true,
+        "note": "Disques avant au minimum",
+        "values": {
+          "axle": [
+            "front"
+          ]
+        }
+      },
+      "alignment": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      },
+      "labourOther": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "text": "Remplacement des ampoules des feux avant"
+        }
+      },
+      "labourOther~2": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "text": "Diagnostic du voyant moteur et effacement des défauts"
+        }
+      },
+      "engineOil": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "grade": "5W/30 spécial VX LL"
+        },
+        "quantity": "3.5"
+      },
+      "engineCoolant": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {},
+        "quantity": "0.5"
+      },
+      "washerFluid": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "season": "summer"
+        },
+        "quantity": "2"
+      },
+      "brakeFluid": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "grade": "DOT 4"
+        },
+        "quantity": "1"
+      },
+      "smallSupplies": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      }
+    }
   },
   {
     "id": "ws-1001",
     "status": "invoiced",
     "kind": "car",
-    "client": "Matthieu Berclaz",
+    "clientId": "client-6",
     "vehicle": "Bus",
     "date": "2026-10-24",
     "kilometers": "61'240",
     "hours": "",
     "comments": "• Pneus avant à remplacer avant le printemps",
     "damages": [],
-    "lines": {}
+    "lines": {
+      "service": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "km": "60'000",
+          "size": "big"
+        }
+      },
+      "wheelChange": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "season": "winter"
+        }
+      },
+      "engineOil": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "grade": "5W/30"
+        },
+        "quantity": "7.5"
+      },
+      "washerFluid": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "season": "winter"
+        },
+        "quantity": "3"
+      },
+      "smallSupplies": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      }
+    }
   },
   {
     "id": "ws-1000",
     "status": "invoiced",
     "kind": "car",
-    "client": "Mrs Jacquet",
+    "clientId": "client-7",
     "vehicle": "Toyota Yaris Hybrid",
     "date": "2026-10-20",
     "kilometers": "45'310",
     "hours": "",
     "comments": "• Prochain service à 60'000 km",
     "damages": [],
-    "lines": {}
+    "lines": {
+      "service": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "km": "45'000",
+          "size": "small"
+        }
+      },
+      "technicalInspection": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      },
+      "engineOil": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "grade": "0W/20"
+        },
+        "quantity": "4.2"
+      },
+      "brakeFluid": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "grade": "DOT 4"
+        },
+        "quantity": "1"
+      },
+      "smallSupplies": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      }
+    }
   },
   {
     "id": "ws-0999",
     "status": "invoiced",
     "kind": "car",
-    "client": "Mr Jacquet",
+    "clientId": "client-8",
     "vehicle": "Audi A4 Avant",
     "date": "2026-10-20",
     "kilometers": "128'760",
     "hours": "",
     "comments": "• Disques arrière à surveiller",
     "damages": [],
-    "lines": {}
+    "lines": {
+      "brakes": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "axle": [
+            "front"
+          ]
+        }
+      },
+      "wheelChange": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "season": "winter"
+        }
+      },
+      "brakeFluid": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "grade": "DOT 4"
+        },
+        "quantity": "1"
+      },
+      "smallSupplies": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      }
+    }
   },
   {
     "id": "ws-0998",
     "status": "invoiced",
     "kind": "motorcycle",
-    "client": "Matthieu Berclaz",
+    "clientId": "client-6",
     "vehicle": "Triumph Street Triple RS",
     "date": "2026-10-15",
     "kilometers": "18'450",
     "hours": "",
     "comments": "• Niveau d'huile à contrôler tous les 5'000 km",
     "damages": [],
-    "lines": {}
+    "lines": {
+      "service": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "km": "20'000",
+          "size": "small"
+        }
+      },
+      "labourOther": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "text": "Contrôle, nettoyage et réglage de la chaîne"
+        }
+      },
+      "oilFilter": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      },
+      "chainKit": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      },
+      "engineOil": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "grade": "10W/40 moto"
+        },
+        "quantity": "3.50"
+      },
+      "smallSupplies": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      }
+    }
   }
 ]

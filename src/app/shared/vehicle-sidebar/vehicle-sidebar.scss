@@ -1,76 +1,87 @@
 @use 'side-panel';
+@use 'fillet';
 
 @include side-panel.side-panel(left);
 
-.panel {
-  background: var(--color-background-secondary);
+// First row: the button closing the panel (no title: only the button), the search, the order,
+// touching (global .search-row)
+.search-row {
+  gap: 0;
+
+  .panel__title {
+    flex: none;
+    width: auto;
+  }
 }
 
+// "New worksheet / client": on the whole row under them
+.panel__new {
+  width: 100%;
+}
+
+// Groups one under the other; in a group the cards touch each other. The cards reach the right
+// edge of the panel, where the card shown is joined to the page: the scrollbar is on the left, on
+// the edge of the window (right to left for the scrolling area only, its content left to right)
 .panel__scroll {
   display: flex;
   flex-direction: column;
-  gap: var(--space-400);
-  padding: var(--space-400);
+  gap: var(--space-800);
+  direction: rtl;
+  // The scrollbar always shown, its track too (a light pill), even when nothing scrolls: the cards
+  // do not move when the list gets long enough to scroll, and no empty strip beside them
+  overflow-y: scroll;
+
+  &::-webkit-scrollbar-track {
+    background: var(--color-hover) padding-box;
+    border: var(--space-050) solid transparent;
+    border-radius: var(--radius-200);
+  }
+  // One line wider on each side than the panel (and back with the padding: the cards stay in
+  // place): the line of the cards, one line longer at the top and on the left (see shared-border),
+  // is not cut by the scrolling edge
+  margin: calc(-1 * var(--stroke-border));
+  padding: var(--stroke-border) var(--stroke-border) calc(var(--space-800) + var(--stroke-border));
+  > * {
+    direction: ltr;
+  }
+
+  > .text-secondary {
+    padding: var(--space-400);
+  }
 }
 
 .group {
   display: flex;
   flex-direction: column;
-  gap: var(--space-200);
+}
+
+// Title of a group on top of its cards: plain (global .group-title); a collapsible group (done
+// items) has a grey tab with its arrow in a round tab next to it. Under the gap between the two
+// round ends, grey down to the cards, and after the last one a hollow quarter circle of one cell
+// joins the tab to the cards
+.group__heading {
+  display: flex;
+}
+
+// The title tab and its arrow (global .title-tab-toggle), joined to the cards (fillet.tab-join);
+// closed: nothing under the tab to join
+.group__toggle {
+  @include fillet.tab-join;
+
+  &[aria-expanded='false'] {
+    background: none;
+
+    &::after {
+      display: none;
+    }
+  }
+}
+
+// Painted after the title of their group: their borders stay over the quarter circle of its tab
+.side-card {
+  position: relative;
 }
 
 .sort__check--hidden {
   visibility: hidden;
-}
-
-// Counts under the title of a card: icon + number; grey, blue (open invoices), red (sent)
-.card__badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-100);
-  margin-top: var(--space-100);
-}
-
-
-.card {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-300);
-  width: 100%;
-  padding: var(--space-400);
-  text-align: left;
-  background: var(--color-background-default);
-  border: var(--stroke-border) solid var(--color-border-default);
-  border-radius: var(--radius-200);
-  color: var(--color-icon-default);
-  transition: background-color var(--transition-fast);
-
-  &:hover {
-    background: var(--color-background-hover);
-  }
-
-  // "Variant3" of the Left sidebar: the worksheet currently displayed
-  &--selected,
-  &--selected:hover {
-    background: var(--color-background-tertiary);
-    border: var(--stroke-focus) solid var(--color-border-strong);
-    padding: calc(var(--space-400) - var(--stroke-focus) + var(--stroke-border));
-  }
-}
-
-.card__body {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.card__title {
-  font-weight: var(--font-weight-strong);
-  color: var(--color-text-default);
-}
-
-.card__subtitle,
-.card__date {
-  color: var(--color-text-secondary);
 }

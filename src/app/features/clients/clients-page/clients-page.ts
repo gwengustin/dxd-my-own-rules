@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, linkedSignal, signal, untracked, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, input, linkedSignal, signal, untracked, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { SnapToGrid } from '../../../shared/snap-to-grid/snap-to-grid';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ClientService } from '../../../core/services/client.service';
@@ -8,6 +9,7 @@ import { InvoiceStore } from '../../../core/services/invoice.store';
 import { ClientActivityService } from '../../../core/services/client-activity.service';
 import { invoiceTotals } from '../../../core/models/invoice.model';
 import { Client, Vehicle } from '../../../core/models/client.model';
+import { Dropdown } from '../../../shared/dropdown/dropdown';
 import { PanelsLayout } from '../../../layout/panels-layout/panels-layout';
 import { CardBadge, SortOption, VehicleCardGroup, VehicleSidebar } from '../../../shared/vehicle-sidebar/vehicle-sidebar';
 import { VehicleLogo } from '../../../shared/vehicle-logo/vehicle-logo';
@@ -17,6 +19,10 @@ import { Clearable } from '../../../shared/clearable/clearable';
 import { Icon } from '../../../shared/icon/icon';
 import { MoneyPipe } from '../../../shared/money/money.pipe';
 import { familyName, sameName } from '../../../core/utils/names';
+import { Select } from '../../../shared/select/select';
+import { rateOption } from '../../../core/models/company.model';
+import { cardLink } from '../../../shared/vehicle-sidebar/card-link';
+import { LinkBox } from '../../../core/services/fluid-link.service';
 
 
 /**
@@ -39,7 +45,8 @@ import { familyName, sameName } from '../../../core/utils/names';
     Clearable,
     Icon,
     MoneyPipe,
-  ],
+    SnapToGrid,
+    Dropdown, Select],
   templateUrl: './clients-page.html',
   styleUrl: './clients-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,9 +58,21 @@ export class ClientsPage {
   protected readonly invoices = inject(InvoiceStore);
   private readonly activity = inject(ClientActivityService);
   private readonly layout = viewChild.required(PanelsLayout);
+  private readonly sheet = viewChild<ElementRef<HTMLElement>>('sheet');
 
   /** Route parameter `:id` (bound via withComponentInputBinding) */
   readonly id = input<string>();
+
+  /** The card shown joins the band on the left of the client (details, vehicles) */
+  protected readonly card = cardLink({
+    shown: this.id,
+    open: () => this.layout().sidebarOpen(),
+    target: () => {
+      const sheet = this.sheet()?.nativeElement;
+      return sheet && { element: sheet, box: () => bandBox(sheet) };
+    },
+    elbow: true,
+  });
 
   protected readonly sortOptions: SortOption[] = [
     { id: 'name', labelKey: 'clients.sort.name' },
@@ -62,6 +81,9 @@ export class ClientsPage {
   /** Order of the list: family name (default) or last activity */
   protected readonly sort = signal<string | null>('name');
 
+  /** The hourly rates, as choices */
+  protected readonly rateOptions = computed(() => (this.invoices.company()?.hourlyRates ?? []).map(rateOption));
+
   /** Family name order (last word: "Fabrice Favre" → Favre), or most recent activity first */
   private readonly sortedClients = computed(() => {
     const byName = (a: Client, b: Client) =>
@@ -69,7 +91,7 @@ export class ClientsPage {
     const clients = [...this.clients.clients()];
     if (this.sort() === 'date') {
       return clients.sort(
-        (a, b) => this.activity.of(b.name).lastDate.localeCompare(this.activity.of(a.name).lastDate) || byName(a, b),
+        (a, b) => this.activity.of(b.id).lastDate.localeCompare(this.activity.of(a.id).lastDate) || byName(a, b),
       );
     }
     return clients.sort(byName);
@@ -77,7 +99,7 @@ export class ClientsPage {
 
   protected readonly client = computed(() => this.clients.getById(this.id()));
 
-  /** Active clients, then the archived ones in their own group */
+  /** Active clients, then the archived ones in their own group, closed at first like the done items */
   protected readonly cardGroups = computed<VehicleCardGroup[]>(() =>
     [
       { id: 'clients', titleKey: null, archived: false },
@@ -85,6 +107,7 @@ export class ClientsPage {
     ].map(({ id, titleKey, archived }) => ({
       id,
       titleKey,
+      collapsible: archived,
       cards: this.sortedClients()
         .filter((client) => !!client.archived === archived)
         .map((client) => ({
@@ -93,18 +116,20 @@ export class ClientsPage {
           client: client.name,
           date: null,
           title: client.name,
+          // Shown only when there are no counts (nothing going on); always found by the search
           subtitle: `${client.address.postcode} ${client.address.city}`.trim(),
           icon: 'person' as const,
+          // The yellow dot of the worksheets: pays cash
+          flagKey: client.cashPayment ? 'worksheet.cashPayment' : undefined,
           badges: this.badgesOf(client),
         })),
     })),
   );
 
+  /** Its worksheets (by client id: a new name changes nothing) */
   private readonly clientWorksheets = computed(() => {
-    const client = this.client();
-    return client?.name.trim()
-      ? this.worksheets.worksheets().filter((worksheet) => sameName(worksheet.client, client.name))
-      : [];
+    const id = this.client()?.id;
+    return id ? this.worksheets.worksheets().filter((worksheet) => worksheet.clientId === id) : [];
   });
 
   /** Vehicles (ids) whose worksheets and invoices are hidden: none when the client changes */
@@ -133,6 +158,8 @@ export class ClientsPage {
       .sort((a, b) => b.date.localeCompare(a.date) || b.number.localeCompare(a.number))
       .map((invoice) => ({
         invoice,
+        // 'overdue': sent and past the payment term
+        status: this.invoices.shownStatus(invoice),
         vehicle: worksheets.get(invoice.worksheetId)?.vehicle ?? '',
         total: invoiceTotals(invoice, vatRate).total,
       }));
@@ -145,11 +172,15 @@ export class ClientsPage {
     return open ? this.client()?.vehicles.find((vehicle) => vehicle.id === open.id) : undefined;
   });
 
-  /** Client name when its field got the focus (worksheets follow a new name, see onNameCommit) */
-  private nameBefore = '';
-
   /** A client with worksheets (and their invoices) is archived instead of deleted */
   protected readonly hasWorksheets = computed(() => this.clientWorksheets().length > 0);
+  /** Archived once everything is closed: not while it has open worksheets or unpaid invoices */
+  protected readonly archiveBlocked = computed(() => {
+    const id = this.client()?.id;
+    if (!id) return false;
+    const { openWorksheets, openInvoices, sentInvoices, overdueInvoices } = this.activity.of(id);
+    return openWorksheets + openInvoices + sentInvoices + overdueInvoices > 0;
+  });
   protected readonly confirmDelete = signal(false);
 
   constructor() {
@@ -174,13 +205,14 @@ export class ClientsPage {
     });
   }
 
-  /** Open worksheets (grey), open invoices (blue), sent invoices not paid (red); none when 0 */
+  /** Open worksheets (neutral), invoices to bill, awaiting payment, overdue; none when 0 */
   private badgesOf(client: Client): CardBadge[] {
-    const activity = this.activity.of(client.name);
+    const activity = this.activity.of(client.id);
     const badges: CardBadge[] = [
       { count: activity.openWorksheets, icon: 'tool', tone: 'neutral', labelKey: 'clients.badges.openWorksheets' },
       { count: activity.openInvoices, icon: 'invoice', tone: 'open', labelKey: 'clients.badges.openInvoices' },
-      { count: activity.sentInvoices, icon: 'send', tone: 'alert', labelKey: 'clients.badges.sentInvoices' },
+      { count: activity.sentInvoices, icon: 'send', tone: 'sent', labelKey: 'clients.badges.sentInvoices' },
+      { count: activity.overdueInvoices, icon: 'send', tone: 'overdue', labelKey: 'clients.badges.overdueInvoices' },
     ];
     return badges.filter((badge) => badge.count > 0);
   }
@@ -189,6 +221,8 @@ export class ClientsPage {
     this.openVehicle.set(null);
     this.router.navigate(['/clients', id]);
     this.layout().closeSidebarOnSmallScreens();
+    // Also the card already shown: joined again
+    this.card.join();
   }
 
   protected create(): void {
@@ -197,19 +231,9 @@ export class ClientsPage {
     this.layout().closeSidebarOnSmallScreens();
   }
 
-  protected onNameFocus(event: Event): void {
-    this.nameBefore = (event.target as HTMLInputElement).value;
-  }
-
-  /** Worksheets refer to their client by name: they follow the new name (when the field is left) */
-  protected onNameCommit(event: Event): void {
-    const name = (event.target as HTMLInputElement).value;
-    this.worksheets.rename('client', this.nameBefore, name);
-    this.nameBefore = name;
-  }
-
   /** Archived: kept with its documents, listed under "Archived"; can be restored */
   protected setArchived(client: Client, archived: boolean): void {
+    if (archived && this.archiveBlocked()) return;
     this.clients.setArchived(client.id, archived);
   }
 
@@ -229,19 +253,30 @@ export class ClientsPage {
     });
   }
 
+  /** The vehicles of the client shown, the archived ones last */
+  protected readonly vehicles = computed(() => {
+    const vehicles = this.client()?.vehicles ?? [];
+    return [...vehicles.filter((vehicle) => !vehicle.archived), ...vehicles.filter((vehicle) => vehicle.archived)];
+  });
+
+  /** New worksheet for this vehicle (and this client), then opened */
+  protected createWorksheet(client: Client, vehicle: Vehicle): void {
+    const worksheet = this.worksheets.create(vehicle.kind, { clientId: client.id, vehicle: vehicle.name });
+    this.router.navigate(['/worksheets', worksheet.id]);
+  }
+
+  /** Archived: kept with its worksheets and invoices, shown last, no longer suggested */
+  protected setVehicleArchived(client: Client, vehicle: Vehicle, archived: boolean): void {
+    this.clients.updateVehicle(client.id, vehicle.id, { archived: archived || undefined });
+  }
+
   protected addVehicle(client: Client): void {
     const vehicle = this.clients.addVehicle(client.id);
     this.openVehicle.set({ id: vehicle.id, isNew: true });
   }
 
-  /** New worksheet for this vehicle (and this client), then opened */
-  protected createWorksheet(client: Client, vehicle: Vehicle): void {
-    const worksheet = this.worksheets.create(vehicle.kind, { client: client.name, vehicle: vehicle.name });
-    this.router.navigate(['/worksheets', worksheet.id]);
-  }
-
   protected renameVehicle(client: Client, { from, to }: { from: string; to: string }): void {
-    this.worksheets.rename('vehicle', from, to, client.name);
+    this.worksheets.renameVehicle(client.id, from, to);
   }
 
   /** A vehicle added then closed without any information is not kept */
@@ -253,4 +288,23 @@ export class ClientsPage {
       this.clients.removeVehicle(client.id, vehicle.id);
     }
   }
+}
+
+/**
+ * The grey band on the left of the client (.client-sheet--band): one cell wide, from the top of
+ * its name (under the actions when they are above it) to the bottom of its vehicles, its left
+ * corners round
+ */
+function bandBox(sheet: HTMLElement): LinkBox {
+  const rect = sheet.getBoundingClientRect();
+  const start = sheet.querySelector('.client-fields__name')?.getBoundingClientRect() ?? rect;
+  const end = sheet.querySelector('.client-vehicles')?.getBoundingClientRect() ?? rect;
+  const cell = parseFloat(getComputedStyle(sheet).getPropertyValue('--cell-size'));
+  return {
+    left: rect.left - cell,
+    right: rect.left,
+    top: start.top,
+    bottom: end.bottom,
+    radii: [cell, 0, 0, cell],
+  };
 }

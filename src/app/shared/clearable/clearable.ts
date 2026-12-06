@@ -26,7 +26,7 @@ import { Icon } from '../icon/icon';
     @if (hasValue()) {
       <button
         type="button"
-        class="clearable__button"
+        class="field-button field-button--placed"
         [attr.aria-label]="'common.clear' | translate"
         [attr.title]="'common.clear' | translate"
         (click)="clear()"
@@ -44,24 +44,6 @@ import { Icon } from '../icon/icon';
       position: relative;
       display: inline-grid;
       min-width: 0;
-    }
-
-    .clearable__button {
-      position: absolute;
-      top: calc(var(--control-height) / 2);
-      right: var(--space-200);
-      transform: translateY(-50%);
-      display: grid;
-      place-content: center;
-      width: var(--icon-size-large);
-      height: var(--icon-size-large);
-      border-radius: var(--radius-full);
-      color: var(--color-text-secondary);
-
-      &:hover {
-        background: var(--color-background-hover);
-        color: var(--color-text-default);
-      }
     }
   `,
 })

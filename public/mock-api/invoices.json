@@ -76,64 +76,7 @@
       },
       {
         "sectionId": "parts",
-        "items": [
-          {
-            "id": "drainPlugWasher",
-            "lineId": "drainPlugWasher",
-            "quantity": 1,
-            "unit": "piece",
-            "price": 3,
-            "discount": 0
-          },
-          {
-            "id": "oilFilter",
-            "lineId": "oilFilter",
-            "quantity": 1,
-            "unit": "piece",
-            "price": 14,
-            "discount": 0
-          },
-          {
-            "discount": 0,
-            "id": "airFilter",
-            "lineId": "airFilter",
-            "quantity": 1,
-            "unit": "piece",
-            "price": 28
-          },
-          {
-            "id": "partsOther",
-            "text": "H7 longue vision croisement gauche",
-            "quantity": 1,
-            "unit": "piece",
-            "price": 30,
-            "discount": 0
-          },
-          {
-            "id": "partsOther~2",
-            "text": "H7 12V 55W feux de direction gauche",
-            "quantity": 1,
-            "unit": "piece",
-            "price": 15,
-            "discount": 0
-          },
-          {
-            "discount": 0,
-            "id": "partsOther~3",
-            "text": "Plaquettes de frein avant",
-            "quantity": 1,
-            "unit": "piece",
-            "price": 85
-          },
-          {
-            "discount": 0,
-            "id": "partsOther~4",
-            "text": "Disques de frein avant (paire)",
-            "quantity": 1,
-            "unit": "piece",
-            "price": 140
-          }
-        ]
+        "items": []
       },
       {
         "sectionId": "fluids",
@@ -216,24 +159,7 @@
       },
       {
         "sectionId": "parts",
-        "items": [
-          {
-            "id": "partsOther",
-            "text": "Disques de frein avant (paire)",
-            "quantity": 1,
-            "unit": "piece",
-            "price": 165,
-            "discount": 0
-          },
-          {
-            "id": "partsOther~2",
-            "text": "Plaquettes de frein avant",
-            "quantity": 1,
-            "unit": "piece",
-            "price": 68,
-            "discount": 0
-          }
-        ]
+        "items": []
       },
       {
         "sectionId": "fluids",
@@ -337,11 +263,33 @@
         "sectionId": "labour",
         "items": [
           {
-            "id": "labourOther",
-            "text": "Changement des pneus",
+            "id": "tyreFitting",
+            "lineId": "tyreFitting",
+            "text": "2 pneus neufs",
             "quantity": 1,
             "unit": "hour",
             "price": 110,
+            "discount": 0
+          }
+        ]
+      },
+      {
+        "sectionId": "parts",
+        "items": []
+      },
+      {
+        "sectionId": "fluids",
+        "items": []
+      },
+      {
+        "sectionId": "various",
+        "items": [
+          {
+            "id": "smallSupplies",
+            "lineId": "smallSupplies",
+            "quantity": 1,
+            "unit": "flatRate",
+            "price": 5,
             "discount": 0
           }
         ]
@@ -382,40 +330,7 @@
       },
       {
         "sectionId": "parts",
-        "items": [
-          {
-            "id": "drainPlugWasher",
-            "lineId": "drainPlugWasher",
-            "quantity": 1,
-            "unit": "piece",
-            "price": 3,
-            "discount": 0
-          },
-          {
-            "id": "oilFilter",
-            "lineId": "oilFilter",
-            "quantity": 1,
-            "unit": "piece",
-            "price": 18,
-            "discount": 0
-          },
-          {
-            "id": "airFilter",
-            "lineId": "airFilter",
-            "quantity": 1,
-            "unit": "piece",
-            "price": 32,
-            "discount": 0
-          },
-          {
-            "id": "cabinAirFilter",
-            "lineId": "cabinAirFilter",
-            "quantity": 1,
-            "unit": "piece",
-            "price": 28,
-            "discount": 0
-          }
-        ]
+        "items": []
       },
       {
         "sectionId": "fluids",
@@ -488,24 +403,7 @@
       },
       {
         "sectionId": "parts",
-        "items": [
-          {
-            "id": "drainPlugWasher",
-            "lineId": "drainPlugWasher",
-            "quantity": 1,
-            "unit": "piece",
-            "price": 3,
-            "discount": 0
-          },
-          {
-            "id": "oilFilter",
-            "lineId": "oilFilter",
-            "quantity": 1,
-            "unit": "piece",
-            "price": 15,
-            "discount": 0
-          }
-        ]
+        "items": []
       },
       {
         "sectionId": "fluids",
@@ -558,19 +456,19 @@
         "sectionId": "labour",
         "items": [
           {
-            "id": "brakes",
-            "lineId": "brakes",
-            "text": "disques et plaquettes avant",
-            "quantity": 2,
+            "id": "wheelChange",
+            "lineId": "wheelChange",
+            "text": "d'hiver",
+            "quantity": 0.5,
             "unit": "hour",
             "price": 100,
             "discount": 0
           },
           {
-            "id": "wheelChange",
-            "lineId": "wheelChange",
-            "text": "d'hiver",
-            "quantity": 0.5,
+            "id": "brakes",
+            "lineId": "brakes",
+            "text": "disques et plaquettes avant",
+            "quantity": 2,
             "unit": "hour",
             "price": 100,
             "discount": 0
@@ -579,24 +477,7 @@
       },
       {
         "sectionId": "parts",
-        "items": [
-          {
-            "id": "partsOther",
-            "text": "Disques de frein avant (paire)",
-            "quantity": 1,
-            "unit": "piece",
-            "price": 189,
-            "discount": 10
-          },
-          {
-            "id": "partsOther~2",
-            "text": "Plaquettes de frein avant",
-            "quantity": 1,
-            "unit": "piece",
-            "price": 76,
-            "discount": 10
-          }
-        ]
+        "items": []
       },
       {
         "sectionId": "fluids",
@@ -666,24 +547,17 @@
             "lineId": "oilFilter",
             "quantity": 1,
             "unit": "piece",
-            "price": 22,
+            "price": 18.5,
             "discount": 0
           },
           {
-            "id": "airFilter",
-            "lineId": "airFilter",
+            "id": "chainKit",
+            "lineId": "chainKit",
+            "text": "15/43",
             "quantity": 1,
             "unit": "piece",
-            "price": 38,
+            "price": 189,
             "discount": 0
-          },
-          {
-            "id": "partsOther",
-            "text": "Kit chaîne + pignons",
-            "quantity": 1,
-            "unit": "piece",
-            "price": 245,
-            "discount": 5
           }
         ]
       },
@@ -700,6 +574,47 @@
             "discount": 0
           }
         ]
+      },
+      {
+        "sectionId": "various",
+        "items": [
+          {
+            "id": "smallSupplies",
+            "lineId": "smallSupplies",
+            "quantity": 1,
+            "unit": "flatRate",
+            "price": 5,
+            "discount": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "inv-2261201",
+    "number": "2261201",
+    "worksheetId": "ws-0997",
+    "status": "sent",
+    "date": "2026-12-01",
+    "sentOn": "2026-12-01",
+    "rateId": "standard",
+    "sections": [
+      {
+        "sectionId": "labour",
+        "items": [
+          {
+            "id": "labourOther",
+            "text": "Contrôle du train avant",
+            "quantity": 1,
+            "unit": "hour",
+            "price": 110,
+            "discount": 0
+          }
+        ]
+      },
+      {
+        "sectionId": "parts",
+        "items": []
       },
       {
         "sectionId": "various",

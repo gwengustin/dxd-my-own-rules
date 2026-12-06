@@ -7,6 +7,7 @@ import { VehicleKind } from '../../../core/models/vehicle-brand.model';
 import { LineField, LineFieldType, TemplateLine } from '../../../core/models/worksheet-template.model';
 import { TextKeyInput } from '../text-key-input/text-key-input';
 import { Icon } from '../../../shared/icon/icon';
+import { Dropdown } from '../../../shared/dropdown/dropdown';
 
 /** "fields": on the title row; "details": on a second row */
 type Slot = 'fields' | 'details';
@@ -19,7 +20,7 @@ const FIELD_TYPES: LineFieldType[] = ['text', 'date', 'label', 'radio', 'checkbo
  */
 @Component({
   selector: 'app-line-editor',
-  imports: [NgTemplateOutlet, TranslatePipe, TextKeyInput, Icon],
+  imports: [NgTemplateOutlet, TranslatePipe, TextKeyInput, Icon, Dropdown],
   templateUrl: './line-editor.html',
   styleUrl: './line-editor.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,10 +44,7 @@ export class LineEditor {
     this.update((line) => ({ ...line, titleKey }));
   }
 
-  protected addField(slot: Slot, select: HTMLSelectElement): void {
-    const type = select.value as LineFieldType;
-    select.value = '';
-    if (!type) return;
+  protected addField(slot: Slot, type: LineFieldType): void {
     const field: LineField = { id: `field-${crypto.randomUUID().slice(0, 8)}`, type };
     if (type === 'label') field.labelKey = this.texts.create('…');
     if (type === 'radio' || type === 'checkbox') field.options = [this.newOption(), this.newOption()];

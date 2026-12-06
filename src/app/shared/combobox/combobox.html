@@ -12,12 +12,12 @@
   [disabled]="disabled()"
   (input)="onInput(input.value)"
   (keydown)="onKeydown($event)"
-  (blur)="close()"
+  (blur)="onBlur()"
 />
 @if (!disabled()) {
 <button
   type="button"
-  class="combobox__toggle"
+  class="field-button field-button--placed"
   tabindex="-1"
   [attr.aria-label]="'common.showOptions' | translate"
   (mousedown)="$event.preventDefault()"
@@ -28,20 +28,26 @@
 }
 
 @if (open() && filtered().length) {
-  <ul class="combobox__list" role="listbox" [id]="listId">
+  <ul class="dropdown-menu combobox__list" role="listbox" [id]="listId">
     @for (option of filtered(); track option; let i = $index) {
       <li
         role="option"
-        class="combobox__option"
+        class="dropdown-menu__item combobox__option"
         [id]="optionId(i)"
-        [class.combobox__option--active]="i === activeIndex()"
+        [class.dropdown-menu__item--active]="option === value()"
+        [class.is-hover]="i === activeIndex()"
         [attr.aria-selected]="option === value()"
         (mousedown)="$event.preventDefault()"
         (click)="select(option)"
       >
-        {{ option }}
+        <span class="combobox__label">
+          @if (marked().includes(option)) {
+            <span class="flag-dot" role="img" [attr.aria-label]="markedLabel()" [attr.title]="markedLabel()"></span>
+          }
+          {{ option }}
+        </span>
         @if (option === value()) {
-          <app-icon name="check" size="small" />
+          <app-icon name="check" />
         }
       </li>
     }

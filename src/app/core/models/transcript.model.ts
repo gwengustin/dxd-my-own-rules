@@ -44,6 +44,16 @@ export type LineStatus = 'planned' | 'done';
  */
 export type LocalizedText = string | Partial<Record<string, string>>;
 
+/** An answer to choose for a request the assistant did not understand (a button) */
+export interface TranscriptOption {
+  /** The answer, short */
+  label: LocalizedText;
+  /** What the assistant says once it is chosen (what was done) */
+  reply: LocalizedText;
+  /** What is changed then */
+  changes?: TranscriptChange[];
+}
+
 export interface TranscriptMessage {
   id: string;
   /** User who sent the message (User.id). Absent for replies from the assistant. */
@@ -58,4 +68,8 @@ export interface TranscriptMessage {
   changes?: TranscriptChange[];
   /** Assistant replies: the request could not be applied (e.g. which vehicle?); to be answered */
   problem?: boolean;
+  /** Assistant replies not applied: the two most likely answers, to choose with a button */
+  options?: TranscriptOption[];
+  /** User messages: the question of the assistant they answer (said right after it) */
+  answers?: string;
 }

@@ -2,62 +2,77 @@
   <app-vehicle-sidebar
     sidebar
     titleKey="worksheets.title"
-    icon="tool"
+    searchKey="worksheets.search"
     newLabelKey="worksheets.new"
     emptyKey="worksheets.empty"
     [groups]="cardGroups()"
     [selectedId]="worksheet()?.id ?? null"
     [open]="layout.sidebarOpen()"
     (openChange)="layout.sidebarOpen.set($event)"
+    (closeStart)="card.letGo()"
     (selectCard)="select($event)"
     (create)="create()"
   />
 
   @for (ws of displayed(); track ws.id) {
-    <div class="work-area__content">
+    <!-- Fields, tabs and lines touch each other and the grey band on the left -->
+    <div class="work-area__content" [class.work-area__content--band]="layout.sidebarOpen()" #content>
       <app-worksheet-details
         [worksheet]="ws"
+        [band]="layout.sidebarOpen()"
         (fieldChange)="updateWorksheet(ws.id, $event)"
         (damageAdd)="store.addDamage(ws.id, $event)"
         (damageRemove)="store.removeDamage(ws.id, $event)"
-        (vehicleRenamed)="store.rename('vehicle', $event.from, $event.to, ws.client)"
+        (vehicleRenamed)="store.renameVehicle(ws.clientId, $event.from, $event.to)"
       >
-        <!-- Above the fields (the damage diagram is on the right of both): secondary action on the
-             left, primary action on the right. Open: delete, create the invoice. Invoiced: reopen,
-             open the invoice -->
+        <!-- Above the damage diagram, on the right of the fields: the secondary action, then the main
+             one (black, on the right). Open: delete, create the invoice. Closed (invoiced): reopen,
+             go to the invoice (round) -->
         <div class="worksheet-actions" actions>
           @if (ws.status === 'invoiced') {
-            <!-- Only while its invoice is still open (not sent yet) -->
-            @let reopenable = canReopen(ws);
+            <!-- Unless its invoice is paid (the title says what happens to the invoice) -->
             <button
               type="button"
               class="button"
-              [disabled]="!reopenable"
-              [attr.title]="reopenable ? ('worksheet.reopenHint' | translate) : ('worksheet.reopenSent' | translate)"
+              appSnap="inline"
+              [disabled]="!canReopen(ws)"
+              [attr.title]="reopenHintKey(ws) | translate"
               (click)="reopen(ws)"
             >
-              <app-icon name="edit" size="small" />
+              <app-icon name="edit" />
               {{ 'worksheet.reopen' | translate }}
             </button>
-            <button type="button" class="button button--primary" (click)="openInvoice(ws)">
-              <app-icon name="receipt" size="small" />
-              {{ 'worksheet.openInvoice' | translate }}
+            <button
+              type="button"
+              class="icon-button icon-button--primary"
+              [attr.aria-label]="'worksheet.openInvoice' | translate"
+              [attr.title]="'worksheet.openInvoice' | translate"
+              (click)="openInvoice(ws)"
+            >
+              <app-icon name="invoice" size="large" />
             </button>
           } @else {
-            <button type="button" class="button" aria-haspopup="dialog" (click)="deleting.set(ws)">
-              <app-icon name="delete" size="small" />
-              {{ 'worksheet.delete' | translate }}
+            <button
+              type="button"
+              class="icon-button icon-button--secondary"
+              aria-haspopup="dialog"
+              [attr.aria-label]="'worksheet.delete' | translate"
+              [attr.title]="'worksheet.delete' | translate"
+              (click)="deleting.set(ws)"
+            >
+              <app-icon name="delete" />
             </button>
             <!-- An invoice needs a client and at least one done line -->
-            @let blockedKey = !ws.client.trim() ? 'worksheet.invoiceNeedsClient' : !hasDoneLine(ws) ? 'worksheet.invoiceNeedsDone' : null;
+            @let blockedKey = !ws.clientId ? 'worksheet.invoiceNeedsClient' : !hasDoneLine(ws) ? 'worksheet.invoiceNeedsDone' : null;
             <button
               type="button"
               class="button button--primary"
+              appSnap="inline"
               [disabled]="!!blockedKey"
               [attr.title]="blockedKey ? (blockedKey | translate) : null"
               (click)="createInvoice(ws)"
             >
-              <app-icon name="invoice" size="small" />
+              <app-icon name="invoice" />
               {{ 'worksheet.createInvoice' | translate }}
             </button>
           }
@@ -72,13 +87,13 @@
             <h2 class="section__heading">
               <button
                 type="button"
-                class="section__toggle"
+                class="title-tab-toggle section__toggle"
                 [attr.aria-expanded]="!collapsed"
                 [attr.aria-controls]="'section-' + section.id"
                 (click)="toggleSection(section.id)"
               >
-                <span class="text-heading">{{ section.titleKey | translate }}</span>
-                <app-icon name="chevron-down" class="section__chevron" />
+                <span class="title-tab" appSnap="inline">{{ section.titleKey | translate }}</span>
+                <span class="title-tab__chevron"><app-icon name="chevron-down" /></span>
               </button>
             </h2>
             @if (collapsed) {
@@ -111,12 +126,25 @@
       }
     </div>
 
-    <!-- Delete the worksheet: confirmation (can be undone) -->
+    <!-- Delete the worksheet: confirmation (can be undone). Reopened: a warning, its hidden invoice
+         is deleted with it (sent before: the client has it) -->
     @if (deleting(); as ws) {
+      @let invoice = hiddenInvoiceOf(ws);
       <app-confirm-dialog
         titleKey="worksheet.deleteTitle"
         messageKey="worksheet.deleteMessage"
-        [params]="{ name: worksheetName(ws) }"
+        [warningKey]="
+          invoice
+            ? invoice.earlierSentOn
+              ? 'worksheet.deleteSentInvoiceWarning'
+              : 'worksheet.deleteInvoiceWarning'
+            : null
+        "
+        [params]="{
+          name: worksheetName(ws),
+          number: invoice?.number ?? '',
+          date: (invoice?.earlierSentOn | date: 'dd.MM.yyyy') ?? '',
+        }"
         confirmKey="worksheet.delete"
         [danger]="true"
         (confirmed)="remove(ws)"

@@ -1,22 +1,16 @@
+@use 'breakpoints' as bp;
+
 // The page scrolls inside the main area (the window itself never scrolls); like the work area of
 // the other pages, it is the `work-area` container the task lines adapt to
 :host {
   flex: 1;
   min-height: 0;
   overflow-y: scroll; // always shown, like the work area of the other pages
-  background: var(--color-background-secondary);
+  background: var(--color-background);
   container: work-area / inline-size;
 }
 
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-600);
-  max-width: var(--settings-max-width);
-  margin-inline: auto;
-  padding: var(--space-400);
-  padding-bottom: var(--page-bottom-space);
-}
+// The page: global .page-content (styles.scss)
 
 .page__head {
   display: flex;
@@ -32,83 +26,32 @@
   gap: var(--space-400);
 }
 
-// Car / motorcycle switch (same look as the EN / FR switch of the header)
-.segmented {
-  display: inline-flex;
-  gap: var(--space-100);
-  padding: var(--space-100);
-  background: var(--color-background-default);
-  border: var(--stroke-border) solid var(--color-border-default);
-  border-radius: var(--radius-200);
-}
+// Car / motorcycle switch: global .segmented (styles.scss)
 
-.segmented__option {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-200);
-  padding: var(--space-200) var(--space-300);
-  border-radius: var(--radius-100);
-  color: var(--color-text-secondary);
-  transition: background-color var(--transition-fast);
+// Lines / rules: global .segmented too
 
-  &:hover {
-    background: var(--color-background-hover);
-  }
-
-  &--active,
-  &--active:hover {
-    background: var(--color-background-brand);
-    color: var(--color-text-on-brand);
-    font-weight: var(--font-weight-strong);
-  }
-}
-
-.tabs {
+.panel {
   display: flex;
+  flex-direction: column;
   gap: var(--space-400);
-  border-bottom: var(--stroke-border) solid var(--color-border-default);
 }
 
-.tabs__tab {
-  padding: var(--space-200) 0;
-  margin-bottom: calc(-1 * var(--stroke-border));
-  border-bottom: var(--stroke-focus) solid transparent;
-  color: var(--color-text-secondary);
-
-  &:hover {
-    color: var(--color-text-default);
-  }
-
-  &--active {
-    border-bottom-color: var(--color-border-strong);
-    color: var(--color-text-default);
-    font-weight: var(--font-weight-strong);
-  }
-}
-
-// The preview has the spacing of the worksheet page
-.panel,
+// The sections of the preview: groups of rows (global .row-group), a cell apart like the sections
+// of the worksheet
 .worksheet-preview {
   display: flex;
   flex-direction: column;
-  gap: var(--space-600);
-}
-
-.section,
-.section__lines {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-200);
+  gap: var(--space-800);
 }
 
 // Lines tab: editor of the selected line | the worksheet preview; stacked when the page is narrow
 .lines-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-600);
+  gap: var(--space-800);
   align-items: start;
 
-  @container work-area (max-width: 900px) {
+  @include bp.area-below(bp.$width-md) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -120,7 +63,7 @@
   max-height: calc(100dvh - var(--header-height) - 2 * var(--space-400));
   overflow-y: auto;
 
-  @container work-area (max-width: 900px) {
+  @include bp.area-below(bp.$width-md) {
     position: static;
     max-height: none;
   }
@@ -144,14 +87,16 @@
     cursor: grab;
   }
 
-  &[role='button']:hover,
-  &:focus-visible {
-    outline: var(--stroke-focus) solid var(--color-border-strong);
+  // Same hover as every card (the colour of the line: --line-bg of TaskLine); the outline for the
+  // keyboard focus and the selected line, over the lines touching it
+  &[role='button']:hover app-task-line {
+    --line-bg: var(--color-hover);
   }
 
-  &--selected,
-  &--selected:hover {
-    outline: var(--stroke-focus) solid var(--color-background-brand);
+  &:focus-visible,
+  &--selected {
+    z-index: 1;
+    outline: var(--stroke-strong) solid var(--color-on-background);
   }
 
   // Dragging: the dragged line is dimmed, a bar shows where it goes (in the gap)
@@ -165,35 +110,37 @@
     position: absolute;
     left: 0;
     right: 0;
-    height: var(--stroke-focus);
-    background: var(--color-border-strong);
+    height: var(--stroke-strong);
+    background: var(--color-on-background);
   }
 
-  // In the middle of the gap above / under the line
+  // On the edge between the line and the one above / under it
   &.drop-before::before {
-    top: calc(var(--space-100) / -1 - 1px);
+    top: calc(var(--stroke-strong) / -2);
   }
 
   &.drop-after::after {
-    bottom: calc(var(--space-100) / -1 - 1px);
+    bottom: calc(var(--stroke-strong) / -2);
   }
 }
 
-// "+" centred in the gap above a line (or under the last one), shown on hover / keyboard focus
+// "+" centred on the edge above a line (or under the last one), shown on hover / keyboard focus;
+// over the lines (and the selected one)
 .insert {
   position: absolute;
-  top: calc(-1 * var(--space-200) / 2);
+  z-index: 2;
+  top: 0;
   left: 50%;
   transform: translate(-50%, -50%);
   display: grid;
   place-content: center;
-  background: var(--color-background-secondary);
-  border-radius: var(--radius-full);
-  color: var(--color-text-default);
+  background: var(--color-background);
+  border-radius: var(--radius-200);
+  color: var(--color-on-background);
   opacity: 0;
 
   &--after {
-    top: calc(100% + var(--space-200) / 2);
+    top: 100%;
   }
 
   .line-slot:hover > &,

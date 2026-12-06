@@ -1,13 +1,32 @@
+@use 'breakpoints' as bp;
+@use 'choice';
+@use 'shared-border';
+
 :host {
+  // Colour of the line (to do, planned, done), also used by the spreading colour below
+  --line-bg: var(--color-surface);
+  // Containing block and stacking context of the spreading colour (under the content)
+  position: relative;
+  isolation: isolate;
+  // A pill as high as a control (its row of fields and buttons centred in it), stacked on the
+  // next line
+  // Rows of one cell, touching; the whole line rounded up to whole cells (SnapToGrid: --snap-y)
   display: flex;
   flex-direction: column;
-  gap: var(--space-100);
-  padding: var(--space-200) var(--space-400);
+  justify-content: center;
+  min-height: var(--control-height);
+  --line-padding-block: calc(
+    (var(--control-height) - var(--control-height-inline)) / 2 - var(--stroke-border)
+  );
+  padding: calc(var(--line-padding-block) + var(--snap-y-start, 0px)) var(--space-400)
+    calc(var(--line-padding-block) + var(--snap-y-end, 0px));
   // The title starts where the text of an "Other" line does (its field: line padding + field
   // border + field padding), so the texts of both kinds of lines are aligned
-  padding-left: calc(var(--space-200) + var(--stroke-border) + var(--space-400));
-  background: var(--color-background-default);
-  border: var(--stroke-border) solid var(--color-border-default);
+  padding-left: calc(var(--space-400) + var(--stroke-border) + var(--space-400));
+  background: var(--line-bg);
+  // Lines touching each other share one line (see shared-border)
+  border: var(--stroke-border) solid;
+  @include shared-border.line;
   border-radius: var(--radius-200);
   transition: background-color var(--transition-fast);
 }
@@ -15,15 +34,62 @@
 // "Other" lines start with their text field: on the left, the same space as above and below it,
 // so its border does not double the line's border (its text then lines up with the titles)
 :host(.line--repeatable) {
-  padding-left: var(--space-200);
+  padding-left: var(--space-400);
 }
 
 :host(.line--planned) {
-  background: var(--color-background-status-planned);
+  --line-bg: var(--color-info-bg);
 }
 
 :host(.line--done) {
-  background: var(--color-background-status-done);
+  --line-bg: var(--color-success-bg);
+}
+
+// Colour changed by a click (TaskLine.revealFromPress): a circle of the new colour grows from
+// where the line was pressed (--reveal-x / -y) until it covers the line (--reveal-r); the
+// background keeps the old colour until then, and takes the new one when the circle is complete.
+// Two classes with the same animation: switching from one to the other restarts it.
+:host(.line--reveal-a),
+:host(.line--reveal-b) {
+  transition: background-color 0s var(--transition-reveal);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--line-bg);
+    pointer-events: none;
+  }
+}
+
+:host(.line--reveal-a)::before {
+  animation: line-reveal-a var(--transition-reveal) both;
+}
+
+:host(.line--reveal-b)::before {
+  animation: line-reveal-b var(--transition-reveal) both;
+}
+
+@keyframes line-reveal-a {
+  from {
+    clip-path: circle(0 at var(--reveal-x) var(--reveal-y));
+  }
+
+  to {
+    clip-path: circle(var(--reveal-r) at var(--reveal-x) var(--reveal-y));
+  }
+}
+
+@keyframes line-reveal-b {
+  from {
+    clip-path: circle(0 at var(--reveal-x) var(--reveal-y));
+  }
+
+  to {
+    clip-path: circle(var(--reveal-r) at var(--reveal-x) var(--reveal-y));
+  }
 }
 
 .line__first {
@@ -31,7 +97,7 @@
   align-items: center;
   gap: var(--space-400);
 
-  @container work-area (max-width: 560px) {
+  @include bp.area-below(bp.$width-sm) {
     flex-direction: column;
     align-items: stretch;
     gap: var(--space-200);
@@ -65,7 +131,7 @@
 // Text field: starts at its minimum width, gets wider with its content up to the row, then
 // wraps on several rows (height: AutoGrow). "full": takes the rest of the row ("Other" lines)
 .line__text {
-  --text-min-width: calc(var(--control-width-small) + var(--icon-size-large));
+  --text-min-width: calc(var(--control-width-small) + var(--field-button-size));
   display: flex;
   max-width: 100%;
 
@@ -78,7 +144,7 @@
   }
 
   &--medium {
-    --text-min-width: calc(var(--control-width-medium) + var(--icon-size-large));
+    --text-min-width: calc(var(--control-width-medium) + var(--field-button-size));
   }
 
   &--full {
@@ -97,7 +163,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-200);
-  min-height: var(--control-height);
+  min-height: var(--control-height-inline);
 }
 
 .line__quantity {
@@ -131,8 +197,8 @@
   display: contents;
 }
 
-// A click on the line toggles Planned, a double click Done (fields and buttons keep their own
-// cursor)
-:host(.line--clickable) {
-  cursor: pointer;
+// Its boxes (Planned, Done, the options of its fields): hovered, a round grey ground behind the
+// box, like the buttons of the line (note, delete); not when the line is locked
+.choice {
+  @include choice.round-hover;
 }

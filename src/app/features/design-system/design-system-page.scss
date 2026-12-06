@@ -1,0 +1,568 @@
+@use 'breakpoints' as bp;
+@use 'fillet';
+
+// Sizes of this page only (the samples), not part of the app's visual language
+$sample-size: 32px; // radius / effect boxes, color dots
+$status-sample-size: 48px;
+$chip-size: 12px;
+$code-font: ui-monospace, 'Cascadia Mono', Consolas, monospace; // variable names only
+$icon-item-width: 96px; // icon with its name under it
+// Wider than the other pages: the tiles need the room
+$page-max-width: 1400px;
+
+// The page fills the main area: content on the left, token panel on the right (phones: the
+// panel's rail above the content)
+:host {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+
+  @include bp.mobile {
+    flex-direction: column;
+  }
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  overflow-y: scroll; // always shown, like the work area of the other pages
+  background: var(--color-background);
+  // The tiles adapt to the space left by the panel, not to the window
+  container: ds / inline-size;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-400);
+  max-width: $page-max-width;
+  margin-inline: auto;
+  padding: var(--space-400);
+  padding-bottom: var(--page-bottom-space);
+}
+
+.page__head {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-400);
+}
+
+.page__intro {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-200);
+}
+
+// ---- Bento grid -----------------------------------------------------------------
+
+.bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-400);
+}
+
+.tile {
+  grid-column: span 12;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-200);
+  min-width: 0;
+  padding: var(--space-400);
+  background: var(--color-surface);
+  border: var(--stroke-border) solid var(--color-on-background);
+  border-radius: var(--radius-200);
+}
+
+@include bp.area-from(bp.$width-sm, ds) {
+  .tile {
+    grid-column: span 6;
+  }
+
+  .tile--7,
+  .tile--8,
+  .tile--12 {
+    grid-column: span 12;
+  }
+}
+
+@include bp.area-from(bp.$width-lg, ds) {
+  @each $span in 3, 4, 5, 6, 7, 8, 12 {
+    .tile--#{$span} {
+      grid-column: span $span;
+    }
+  }
+}
+
+.tile__title {
+  margin-bottom: var(--space-100);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-subheading);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-heading);
+}
+
+.tile__rule {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: var(--stroke-border) solid var(--color-neutral);
+}
+
+// One spec per row: name, value, sample on the right
+.spec {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-200);
+  min-height: var(--control-height);
+}
+
+// Name of a CSS variable: code font, so it is never taken for a label
+.var-name {
+  font-family: $code-font;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-strong);
+}
+
+.spec__name {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-050);
+  overflow-wrap: anywhere;
+}
+
+// When the token is used (under its name)
+.usage {
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  color: var(--color-on-background-soft);
+}
+
+.spec__sample {
+  display: flex;
+  justify-content: flex-end;
+  width: $sample-size;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-200);
+}
+
+// ---- Colors ---------------------------------------------------------------------
+
+// Background (with the surface on it) on three fifths, statuses on the last two fifths
+.colors {
+  display: grid;
+  gap: var(--space-400);
+
+  @include bp.area-from(bp.$width-lg, ds) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+// A background colour with the inks written on it; the surface is a card on the background
+.scheme {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-200);
+  padding: var(--space-400);
+  background: var(--color-background);
+  border: var(--stroke-border) solid var(--color-on-background);
+  border-radius: var(--radius-200);
+
+  // Inks on the left, the surface card next to them
+  &--background {
+    display: grid;
+    gap: var(--space-400);
+    align-items: start;
+
+    @include bp.area-from(bp.$width-sm, ds) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  &--surface {
+    background: var(--color-surface);
+  }
+}
+
+.scheme__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-200);
+}
+
+.scheme__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-200);
+
+  .usage {
+    flex-basis: 100%;
+  }
+}
+
+// Neutral: a grey block on the surface, like a hovered or selected item
+.scheme__neutral {
+  padding: var(--space-200);
+  background: var(--color-neutral);
+  border-radius: var(--radius-200);
+}
+
+.inks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-200);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-200);
+}
+
+.ink__sample {
+  flex: none;
+  width: $status-sample-size;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-subheading);
+  text-align: center;
+}
+
+.ink__text {
+  display: flex;
+  flex-direction: column;
+}
+
+// One status per row: sample, then name, values and use
+.statuses {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-400);
+}
+
+.status {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-200);
+}
+
+.status__text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-050);
+}
+
+// Name, then one line per value: the colour squares are aligned under each other
+.status__values {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-050);
+}
+
+.status__sample {
+  display: grid;
+  place-content: center;
+  width: $status-sample-size;
+  flex: none;
+  height: $status-sample-size;
+  border: var(--stroke-border) solid;
+  border-radius: var(--radius-200);
+  font-family: var(--font-heading);
+}
+
+.status__value {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-100);
+
+  // The variable name stays whole (never cut at a hyphen); the formula wraps after it
+  .var-name {
+    white-space: nowrap;
+  }
+}
+
+.status__chip {
+  flex: none;
+  width: $chip-size;
+  height: $chip-size;
+  border: var(--stroke-border) solid var(--color-on-background);
+  border-radius: var(--radius-100);
+}
+
+// ---- Samples (spacing, radius, effects) -----------------------------------------
+
+.space-sample {
+  background: var(--color-on-background);
+}
+
+.box-sample {
+  width: $sample-size;
+  height: $sample-size;
+  background: var(--color-surface);
+  border: var(--stroke-border) solid var(--color-on-background);
+
+  &--filled {
+    background: var(--color-on-background);
+  }
+}
+
+.line-sample {
+  width: $sample-size;
+  background: var(--color-on-background);
+}
+
+// ---- Components ------------------------------------------------------------------
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--vehicle-field-min-width), 1fr));
+  gap: var(--space-400);
+}
+
+// Title of a group of icons
+.icons__group {
+  margin-top: var(--space-200);
+  color: var(--color-on-background-soft);
+}
+
+.icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax($icon-item-width, 1fr));
+  gap: var(--space-200);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icons__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-100);
+  padding: var(--space-200) var(--space-100);
+  text-align: center;
+}
+
+.icons__name {
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-heading);
+  color: var(--color-on-background-soft);
+}
+
+// Buttons in each state: one row per kind, one column per state. A column is never narrower
+// than its buttons, so they never overlap (scrolls only if the tile is narrower than the table)
+.states {
+  display: grid;
+  grid-template-columns: max-content repeat(3, minmax(max-content, 1fr));
+  align-items: center;
+  gap: var(--space-200);
+  overflow-x: auto;
+}
+
+.states__row {
+  display: contents;
+}
+
+// A sample with its state written above it
+.state-sample {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-100);
+  min-width: 0;
+}
+
+// Vehicle rows (shown, hidden, hover) and the button adding one: two per row
+.vehicle-samples {
+  display: grid;
+  gap: var(--space-200);
+
+  @include bp.area-from(bp.$width-sm, ds) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .button--outlined {
+    align-self: flex-start;
+  }
+}
+
+// Cards of the side panels: two per row, as wide as in a panel at most
+.side-cards {
+  display: grid;
+  gap: var(--space-200);
+
+  @include bp.area-from(bp.$width-sm, ds) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// A component under its name and use (instead of on the right)
+.spec--stacked {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+// Transcript: the messages on the background colour, as in the panel
+.transcript-sample {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-200);
+  padding: var(--space-200);
+  background: var(--color-background);
+  border-radius: var(--radius-200);
+}
+
+// Icon sizes: an example of each use above its name, value and use
+.icon-sizes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--vehicle-field-min-width), 1fr));
+  gap: var(--space-400);
+}
+
+.icon-size {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-200);
+}
+
+.icon-size__sample {
+  display: flex;
+  align-items: center;
+  min-height: calc(var(--control-height) + var(--space-100));
+}
+
+// Lines of a worksheet: to do, planned, done (as TaskLine: a pill as high as a control, faint
+// border)
+.line {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height);
+  padding: 0 var(--space-400);
+  background: var(--color-surface);
+  border: var(--stroke-border) solid var(--color-on-background-faint);
+  border-radius: var(--radius-200);
+
+  &--planned {
+    background: var(--color-info-bg);
+  }
+
+  &--done {
+    background: var(--color-success-bg);
+  }
+}
+
+// The client field of a worksheet: its red dot before the name (WorksheetDetails)
+.client-value {
+  display: flex;
+  align-items: center;
+  gap: var(--space-100);
+
+  app-combobox {
+    position: static;
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+// The menu with its current page (MainNav): the pills on one dark ground, the current page a
+// white tab, its foot flaring into the page on both sides
+.menu-sample {
+  display: inline-flex;
+  overflow: hidden;
+  border-radius: 0 var(--radius-200) var(--radius-200) 0;
+  background: var(--color-on-background-soft);
+
+  > .pill {
+    background: transparent;
+  }
+}
+
+.menu-sample__current {
+  border-radius: 0 var(--radius-200) 0 0;
+
+  &,
+  &:hover {
+    background: var(--color-surface);
+    color: var(--color-on-background);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: calc(100% - 1px);
+    width: calc(var(--radius-200) + 1px);
+    height: var(--radius-200);
+    @include fillet.hollow-corner('100% 0', var(--color-surface), var(--radius-200));
+  }
+}
+
+// Dialog shown in the tile, centred on the colour of the backdrop (as over the page)
+.dialog-sample {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-400);
+  background: var(--overlay-backdrop);
+  border-radius: var(--radius-200);
+}
+
+// Dialog shown in the tile instead of floating over the page
+.in-place {
+  position: static;
+  // Block, as the open <dialog>: its content takes the whole width (buttons on the right)
+  display: block;
+  width: auto;
+  max-width: 100%;
+}
+
+// ---- Token panel (TokenPanel) ------------------------------------------------
+
+// Tablets: behind the open panel; a click closes it (same as the backdrop of PanelsLayout)
+.backdrop {
+  display: none;
+
+  @include bp.tablet-down {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: calc(var(--z-overlay) - 1);
+    background: var(--overlay-backdrop);
+  }
+
+}
+
+// Fades in when a panel is opened (not when a page shows it already open)
+@media (prefers-reduced-motion: no-preference) {
+  :host(.backdrop-opening) .backdrop {
+    animation: backdrop-in var(--transition-panel);
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+// Phones: the rail is a toolbar above the page, as on the other pages
+app-token-panel {
+  @include bp.mobile {
+    order: -1;
+  }
+}

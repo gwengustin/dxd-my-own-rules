@@ -1,0 +1,58 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+// The value, and room on the right for the arrow
+.select__trigger {
+  display: flex;
+  align-items: center;
+  padding-right: calc(var(--space-200) + var(--field-button-size) + var(--space-200));
+  text-align: left;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+// Inside a field the arrow is placed on the pill, in its padding (see .field)
+:host-context(.field) .select__trigger {
+  padding-right: var(--field-button-size);
+}
+
+.select__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Same place and size as the arrow of <app-combobox> and the ✕ of <app-clearable> (global
+// .field-button--placed); only a picture: the click goes to the control
+.select__arrow {
+  pointer-events: none;
+}
+
+// The app's menu (global .dropdown-menu), as wide as the control and right under it (no gap)
+.select__list {
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: min(60dvh, var(--dropdown-max-height));
+  overflow-y: auto;
+  margin: 0;
+  list-style: none;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: menu-in var(--transition-fast);
+  }
+}
+
+.select__check {
+  margin-left: auto;
+}
+
+.dropdown-menu__item {
+  cursor: pointer;
+}

@@ -25,7 +25,6 @@ export class WorksheetSettingsStore {
   private readonly _settings = signal<WorksheetSettings | null>(null);
   private loading = false;
 
-  readonly settings = this._settings.asReadonly();
 
   /**
    * Sections with the lines of every template (an invoice shows the items of any worksheet,

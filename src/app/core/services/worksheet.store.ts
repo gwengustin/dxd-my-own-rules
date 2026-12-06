@@ -7,6 +7,7 @@ import { CarryOverRef, Damage, LineState, Worksheet, WorksheetStatus, emptyLineS
 import { sameName } from '../utils/names';
 import { WorksheetSettingsStore } from './worksheet-settings.store';
 import { UndoService } from './undo.service';
+import { todayIso } from '../utils/dates';
 
 /**
  * Holds the worksheets in memory. Edits are kept client-side for the prototype; replace the
@@ -59,14 +60,14 @@ export class WorksheetStore {
    * New worksheet of a kind of vehicle (its lines come from the settings, all empty); `from`:
    * already for a client / vehicle (e.g. from the client page)
    */
-  create(kind: VehicleKind = 'car', from: Partial<Pick<Worksheet, 'client' | 'vehicle'>> = {}): Worksheet {
+  create(kind: VehicleKind = 'car', from: Partial<Pick<Worksheet, 'clientId' | 'vehicle'>> = {}): Worksheet {
     const worksheet: Worksheet = {
       id: crypto.randomUUID(),
       status: 'open',
       kind,
-      client: from.client ?? '',
+      clientId: from.clientId ?? '',
       vehicle: from.vehicle ?? '',
-      date: new Date().toISOString().slice(0, 10),
+      date: todayIso(),
       kilometers: '',
       hours: '',
       comments: '',
@@ -85,7 +86,10 @@ export class WorksheetStore {
     this._worksheets.update((list) => list.filter((worksheet) => worksheet.id !== id));
   }
 
-  /** Deletes an open worksheet (one undo step); an invoiced one is kept with its invoice */
+  /**
+   * Deletes an open worksheet (one undo step); an invoiced one is kept with its invoice. A reopened
+   * one: its hidden invoice goes with it (InvoiceStore.removeHiddenOf, same step)
+   */
   remove(id: string): void {
     const target = this.getById(id);
     if (!target || isLocked(target)) return;
@@ -100,8 +104,8 @@ export class WorksheetStore {
   }
 
   /**
-   * An invoiced worksheet can be edited again (its open invoice is hidden, see
-   * InvoiceStore.hideOpenInvoiceOf). Like invoicing, it clears the undo history.
+   * An invoiced worksheet can be edited again (its invoice is hidden, see
+   * InvoiceStore.hideInvoiceOf). Like invoicing, it clears the undo history.
    */
   reopen(id: string): void {
     this.patch(id, (worksheet) => ({ ...worksheet, status: 'open' }), { evenInvoiced: true });
@@ -129,7 +133,7 @@ export class WorksheetStore {
    * the next intervention, newest first; none once the proposal was answered for `worksheet`
    */
   pendingCarryOver(worksheet: Worksheet): Worksheet[] {
-    if (isLocked(worksheet) || !worksheet.client.trim() || !worksheet.vehicle.trim()) return [];
+    if (isLocked(worksheet) || !worksheet.clientId || !worksheet.vehicle.trim()) return [];
     if (this.carryOverAnswered().has(worksheet.id)) return [];
     return (
       this._worksheets()
@@ -139,7 +143,7 @@ export class WorksheetStore {
             isLocked(other) &&
             !!other.carryOver?.length &&
             other.kind === worksheet.kind &&
-            sameName(other.client, worksheet.client) &&
+            other.clientId === worksheet.clientId &&
             sameName(other.vehicle, worksheet.vehicle) &&
             (!worksheet.date || !other.date || other.date <= worksheet.date),
         )
@@ -222,17 +226,15 @@ export class WorksheetStore {
   }
 
   /**
-   * A client or vehicle file was renamed: worksheets refer to them by name, so they follow
+   * A vehicle file of a client was renamed: worksheets refer to the vehicle by name, so they follow
    * (invoiced ones too, it is not an edit of the worksheet). Not an undo step of its own: it
    * follows the rename, so undoing the rename puts the worksheets back too.
-   * `client`: only the vehicles of this client are renamed.
    */
-  rename(field: 'client' | 'vehicle', from: string, to: string, client?: string): void {
+  renameVehicle(clientId: string, from: string, to: string): void {
     if (!from.trim() || sameName(from, to)) return;
-    const matches = (worksheet: Worksheet) =>
-      sameName(worksheet[field], from) && (client === undefined || sameName(worksheet.client, client));
+    const matches = (worksheet: Worksheet) => worksheet.clientId === clientId && sameName(worksheet.vehicle, from);
     this._worksheets.update((list) =>
-      list.map((worksheet) => (matches(worksheet) ? { ...worksheet, [field]: to } : worksheet)),
+      list.map((worksheet) => (matches(worksheet) ? { ...worksheet, vehicle: to } : worksheet)),
     );
   }
 
