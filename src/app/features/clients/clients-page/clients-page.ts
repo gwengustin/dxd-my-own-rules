@@ -116,8 +116,11 @@ export class ClientsPage {
           client: client.name,
           date: null,
           title: client.name,
+          // Shown only when there are no counts (nothing going on); always found by the search
           subtitle: `${client.address.postcode} ${client.address.city}`.trim(),
           icon: 'person' as const,
+          // The yellow dot of the worksheets: pays cash
+          flagKey: client.cashPayment ? 'worksheet.cashPayment' : undefined,
           badges: this.badgesOf(client),
         })),
     })),

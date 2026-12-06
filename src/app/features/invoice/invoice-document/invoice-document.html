@@ -74,8 +74,9 @@
                 </dd>
               </div>
               <div>
-                <dt>{{ 'invoice.date' | translate }}</dt>
-                <dd>{{ inv.date | date: 'dd.MM.yyyy' }}</dd>
+                <!-- The date of the work: that of its worksheet -->
+                <dt>{{ 'invoice.workDate' | translate }}</dt>
+                <dd>{{ ws?.date | date: 'dd.MM.yyyy' }}</dd>
               </div>
             </dl>
 

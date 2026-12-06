@@ -578,8 +578,8 @@
               >
                 <app-vehicle-logo vehicle="Bus" kind="car" />
                 <span class="side-card__body">
-                  <span class="side-card__title">Bus - Matthieu Berclaz</span>
-                  <span class="side-card__date">24.11.2026</span>
+                  <span class="side-card__head"><span class="side-card__title">Bus - Matthieu Berclaz</span></span>
+                  <span class="side-card__meta"><span class="side-card__date">24.11.2026</span></span>
                 </span>
               </div>
             </div>
@@ -588,10 +588,13 @@
             <span class="text-small text-secondary">{{ 'designSystem.states.count' | translate }}</span>
             <div class="side-card">
               <app-icon name="person" size="xlarge" />
+              <!-- Client: the yellow dot when it pays cash; its town only when there are no counts -->
               <span class="side-card__body">
-                <span class="side-card__title">Matthieu Berclaz</span>
-                <span class="side-card__subtitle">1142 Pampigny</span>
-                <span class="side-card__badges">
+                <span class="side-card__head">
+                  <span class="flag-dot" role="img" [attr.aria-label]="'worksheet.cashPayment' | translate"></span>
+                  <span class="side-card__title">Matthieu Berclaz</span>
+                </span>
+                <span class="side-card__meta">
                   <span class="count-badge"><app-icon name="tool" size="small" /> 1</span>
                   <span class="count-badge count-badge--overdue"><app-icon name="send" size="small" /> 1</span>
                 </span>
@@ -602,11 +605,11 @@
             <span class="text-small text-secondary">{{ 'designSystem.states.withChip' | translate }}</span>
             <div class="side-card">
               <app-vehicle-logo vehicle="Bus" kind="car" />
+              <!-- Invoice: vehicle - client, then its date and its status (number only in the search) -->
               <span class="side-card__body">
-                <span class="side-card__title">{{ 'invoice.number' | translate: { number: 2261024 } }}</span>
-                <span class="side-card__subtitle">Bus - Matthieu Berclaz</span>
-                <span class="side-card__date">24.10.2026</span>
-                <span class="side-card__badges">
+                <span class="side-card__head"><span class="side-card__title">Bus - Matthieu Berclaz</span></span>
+                <span class="side-card__meta">
+                  <span class="side-card__date">24.10.2026</span>
                   <span class="status-chip status-chip--overdue">{{ 'invoice.status.overdue' | translate }}</span>
                 </span>
               </span>

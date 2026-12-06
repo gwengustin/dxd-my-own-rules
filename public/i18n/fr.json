@@ -217,7 +217,6 @@
     "title": "Factures",
     "empty": "Aucune facture pour le moment.",
     "groups": {
-      "sent": "En attente de paiement",
       "paid": "Payées"
     }
   },
@@ -235,7 +234,7 @@
     "plate": "Plaque",
     "kilometers": "Kilomètres",
     "hourlyRate": "Tarif horaire",
-    "date": "Date",
+    "workDate": "Date des travaux",
     "columns": {
       "quantity": "Quantité",
       "price": "Prix",
@@ -451,7 +450,7 @@
       "linesUsage": "Lignes d’une fiche de travail et articles de la liste d’achats. Planifiée n’existe que sur les fiches ; Planifiée et Faite se cochent par leur case (survol : un rond gris derrière, comme les boutons de la ligne).",
       "vehicleTilesUsage": "Page client : une ligne par véhicule. Cochée : ses fiches et factures sont affichées ; le bouton rond à côté ouvre sa carte grise.",
       "listRowsUsage": "Page client, liste d’achats : des lignes collées sous un simple titre (l’onglet gris est réservé aux groupes qui s’ouvrent / se ferment), comme les lignes d’une fiche, sans leurs couleurs ; un clic ouvre la fiche ou la facture.",
-      "sideCardsUsage": "Un élément du panneau de gauche (fiche, facture, client). Sélectionnée : l’élément affiché, gris avec son titre en gras, relié à la page.",
+      "sideCardsUsage": "Un élément du panneau de gauche (fiche, facture, client), deux lignes au plus : ce que c’est (véhicule - client, le nom d’un client après sa pastille jaune s’il paie comptant), puis où il en est (date et statut, compteurs, ou sinon la localité d’un client). Chaque facture pas encore payée a son statut ; elles viennent d’abord, dans cet ordre : à facturer, en attente de paiement, en retard, les payées dans un groupe fermé au début. Sélectionnée : l’élément affiché, gris avec son titre en gras, relié à la page.",
       "checkboxUsage": "Plusieurs choix possibles : planifiée / faite, options d’une ligne, paiement comptant d’un client.",
       "radioUsage": "Un seul choix dans un groupe (taille d’un service, hiver / été…) ; cliquer sur le choix fait l’efface.",
       "segmented": "Contrôle segmenté",

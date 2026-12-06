@@ -981,8 +981,8 @@ button {
   gap: var(--space-200);
   width: 100%;
   min-height: var(--control-height);
-  // Two rows of text fill exactly two cells; more (badges): rounded up to whole cells
-  // (SnapToGrid: --snap-y)
+  // Its two rows (see .side-card__head / __meta) fill exactly two cells; rounded up to whole cells
+  // if the text is ever taller (SnapToGrid: --snap-y)
   --card-padding-block: calc(
     (var(--control-height) - 2 * var(--stroke-border) - 2em * var(--line-height-body)) / 2
   );
@@ -1030,25 +1030,47 @@ button {
   flex-direction: column;
 }
 
+// Two rows at most, each one line of text high, so every card fills exactly two cells. First: what
+// it is (vehicle - client, a name), after the yellow dot of a client who pays cash
+.side-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-100);
+  min-width: 0;
+}
+
 // On one row, cut with an ellipsis
-.side-card__title {
+.side-card__title,
+.side-card__subtitle {
   overflow: hidden;
-  color: var(--color-on-background);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.side-card__title {
+  color: var(--color-on-background);
+}
+
+// Second: where it stands: date then status chip, counts (icon + number, in the tones of the
+// status chips), or else the second line (town of a client); never wraps, the chips and counts
+// are not taller than the line
+.side-card__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-100);
+  min-width: 0;
+  height: calc(1em * var(--line-height-body));
+  overflow: hidden;
+
+  > .side-card__date + .status-chip {
+    margin-left: var(--space-100);
+  }
 }
 
 .side-card__subtitle,
 .side-card__date {
   color: var(--color-on-background-soft);
-}
-
-// Counts or status chip under the text: icon + number, in the tones of the status chips
-.side-card__badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-100);
-  margin-top: var(--space-100);
+  white-space: nowrap;
 }
 
 // Leave room for the clear (cross) button of <app-clearable>

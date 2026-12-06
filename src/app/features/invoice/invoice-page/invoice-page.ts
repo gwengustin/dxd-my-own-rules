@@ -20,11 +20,11 @@ import { WorksheetSettingsStore } from '../../../core/services/worksheet-setting
 
 import { ClientService } from '../../../core/services/client.service';
 
-import { Invoice } from '../../../core/models/invoice.model';
+import { Invoice, InvoiceShownStatus } from '../../../core/models/invoice.model';
 
 import { PanelsLayout } from '../../../layout/panels-layout/panels-layout';
 
-import { VehicleCardGroup, VehicleSidebar } from '../../../shared/vehicle-sidebar/vehicle-sidebar';
+import { VehicleCard, VehicleCardGroup, VehicleSidebar } from '../../../shared/vehicle-sidebar/vehicle-sidebar';
 
 import { InvoiceDocument, ItemChange } from '../invoice-document/invoice-document';
 
@@ -84,70 +84,39 @@ export class InvoicePage {
 
 
 
-  /** Invoices as cards of the left panel; vehicle and client come from their worksheet */
-
-  /** "Invoice No …" in the current language (updated when it changes), for the card titles */
-
+  /** "Invoice No …" in the current language (updated when it changes), for the search of the cards */
   private readonly numberLabel = toSignal(this.translate.stream('invoice.number', { number: NUMBER_SLOT }));
 
-
-
+  /** Invoices as cards of the left panel (vehicle and client come from their worksheet), in two
+   * rows: vehicle - client, then the date and the status chip. The ones still to deal with
+   * together, in the order of their life (to bill, awaiting payment, overdue), each with its chip; the
+   * paid ones (grey, no chip) in their own group, closed at first. The number is not shown but
+   * the search finds it */
   protected readonly cardGroups = computed<VehicleCardGroup[]>(() => {
-
     const byStatus = this.store.byStatus();
-
-    const cards = (invoices: Invoice[]) =>
-
-      invoices.map((invoice) => {
-
-        // Invoice number as title; vehicle - client, then the date under it
-
-        const worksheet = this.worksheets.getById(invoice.worksheetId);
-
-        const vehicle = worksheet?.vehicle ?? '';
-
-        const client = this.clients.nameOf(worksheet?.clientId);
-
-        return {
-
-          id: invoice.id,
-
-          vehicle,
-
-          client,
-
-          date: invoice.date,
-
-          title: String(this.numberLabel() ?? '').replace(NUMBER_SLOT, invoice.number),
-
-          subtitle: [vehicle, client].filter((part) => part.trim()).join(' - '),
-
-          // Paid: grey card; sent and past the payment term: "Overdue" chip
-
-          done: invoice.status === 'paid',
-
-          chip:
-
-            this.store.shownStatus(invoice) === 'overdue'
-
-              ? { status: 'overdue' as const, labelKey: 'invoice.status.overdue' }
-
-              : undefined,
-
-        };
-
-      });
-
+    const card = (invoice: Invoice): VehicleCard => {
+      const worksheet = this.worksheets.getById(invoice.worksheetId);
+      const shown = this.store.shownStatus(invoice);
+      return {
+        id: invoice.id,
+        vehicle: worksheet?.vehicle ?? '',
+        client: this.clients.nameOf(worksheet?.clientId),
+        // The date of the work (its worksheet), as on the invoice
+        date: worksheet?.date ?? null,
+        keywords: String(this.numberLabel() ?? '').replace(NUMBER_SLOT, invoice.number),
+        done: invoice.status === 'paid',
+        chip: shown === 'paid' ? undefined : { status: shown, labelKey: `invoice.status.${shown}` },
+      };
+    };
+    // Newest first within each status (see InvoiceStore.byStatus)
+    const order: InvoiceShownStatus[] = ['open', 'sent', 'overdue'];
+    const toDeal = [...byStatus.open, ...byStatus.sent]
+      .map(card)
+      .sort((x, y) => order.indexOf(x.chip!.status) - order.indexOf(y.chip!.status));
     return [
-
-      { id: 'open', titleKey: null, cards: cards(byStatus.open) },
-
-      { id: 'sent', titleKey: 'invoices.groups.sent', cards: cards(byStatus.sent) },
-
-      { id: 'paid', titleKey: 'invoices.groups.paid', cards: cards(byStatus.paid), collapsible: true },
-
+      { id: 'toDeal', titleKey: null, cards: toDeal },
+      { id: 'paid', titleKey: 'invoices.groups.paid', cards: byStatus.paid.map(card), collapsible: true },
     ];
-
   });
 
 

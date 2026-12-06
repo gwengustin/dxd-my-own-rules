@@ -23,25 +23,34 @@ import { PanelWidthService } from '../../core/services/panel-width.service';
 import { panelLeave } from '../panel-leave';
 import { InvoiceShownStatus } from '../../core/models/invoice.model';
 
-/** One card of the list: a vehicle and its client (a worksheet, an invoice…) */
+/**
+ * One card of the list: a vehicle and its client (a worksheet, an invoice…). Two rows at most:
+ * what it is (vehicle - client, or its title), then where it stands (date and status chip,
+ * counts, or else the second line).
+ */
 export interface VehicleCard {
   id: string;
   vehicle: string;
   client: string;
-  /** ISO date (yyyy-MM-dd) shown under the title, if any */
+  /** ISO date (yyyy-MM-dd) on the second row, if any */
   date: string | null;
   /** Without a brand logo: show the vehicle on the lift (work in progress) instead of a car */
   lifted?: boolean;
   /** Cards that are not a vehicle (e.g. a client): own title, second line and icon */
   title?: string;
+  /** Second row when there are no counts (e.g. the town of a client with nothing going on) */
   subtitle?: string;
   icon?: IconName;
-  /** Counts shown on the right of the card (e.g. open worksheets, open / sent invoices) */
+  /** Yellow dot before the title (a client who pays cash): its accessible text */
+  flagKey?: string;
+  /** Counts on the second row (e.g. open worksheets, open / sent invoices) */
   badges?: CardBadge[];
   /** Finished (invoiced worksheet, paid invoice): grey card */
   done?: boolean;
-  /** Status chip under the text, e.g. an invoice past its payment term: `status-chip--{status}` */
+  /** Status chip on the second row, after the date (e.g. an invoice to bill): `status-chip--{status}` */
   chip?: { status: InvoiceShownStatus; labelKey: string };
+  /** Also found by the search but not shown (e.g. the number of an invoice) */
+  keywords?: string;
 }
 
 export interface CardBadge {
@@ -167,6 +176,6 @@ export class VehicleSidebar {
   }
 }
 
-/** What the search looks in: vehicle, client, title and second line */
+/** What the search looks in: vehicle, client, title, second line (even when hidden) and keywords */
 const searchText = (card: VehicleCard): string =>
-  [card.vehicle, card.client, card.title, card.subtitle].filter(Boolean).join(' ').toLowerCase();
+  [card.vehicle, card.client, card.title, card.subtitle, card.keywords].filter(Boolean).join(' ').toLowerCase();

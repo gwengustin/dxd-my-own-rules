@@ -122,38 +122,44 @@
               } @else {
                 <app-vehicle-logo [vehicle]="card.vehicle" [lifted]="!!card.lifted" />
               }
+              <!-- Two rows: what it is, then where it stands (date + chip, counts, or else the
+                   second line) -->
               <span class="side-card__body">
-                <span class="side-card__title">
-                  @if (card.title) {
-                    {{ card.title }}
-                  } @else if (card.vehicle || card.client) {
-                    {{ card.vehicle }}@if (card.vehicle && card.client) { - }{{ card.client }}
-                  } @else {
-                    {{ untitledKey() | translate }}
+                <span class="side-card__head">
+                  @if (card.flagKey; as flagKey) {
+                    <span class="flag-dot" role="img" [attr.aria-label]="flagKey | translate" [attr.title]="flagKey | translate"></span>
                   }
-                </span>
-                @if (card.subtitle) {
-                  <span class="side-card__subtitle">{{ card.subtitle }}</span>
-                }
-                @if (card.date) {
-                  <span class="side-card__date">{{ card.date | date: 'dd.MM.yyyy' }}</span>
-                }
-                @if (card.chip; as chip) {
-                  <span class="side-card__badges">
-                    <span class="status-chip status-chip--{{ chip.status }}">{{ chip.labelKey | translate }}</span>
+                  <span class="side-card__title">
+                    @if (card.title) {
+                      {{ card.title }}
+                    } @else if (card.vehicle || card.client) {
+                      {{ card.vehicle }}@if (card.vehicle && card.client) { - }{{ card.client }}
+                    } @else {
+                      {{ untitledKey() | translate }}
+                    }
                   </span>
-                }
-                @if (card.badges?.length) {
-                  <span class="side-card__badges">
-                    @for (badge of card.badges; track badge.labelKey) {
-                      <span
-                        class="count-badge count-badge--{{ badge.tone }}"
-                        [attr.title]="badge.labelKey | translate: { count: badge.count }"
-                        [attr.aria-label]="badge.labelKey | translate: { count: badge.count }"
-                      >
-                        <app-icon [name]="badge.icon" size="small" />
-                        {{ badge.count }}
-                      </span>
+                </span>
+                @if (card.chip || card.date || card.badges?.length || card.subtitle) {
+                  <span class="side-card__meta">
+                    @if (card.date) {
+                      <span class="side-card__date">{{ card.date | date: 'dd.MM.yyyy' }}</span>
+                    }
+                    @if (card.chip; as chip) {
+                      <span class="status-chip status-chip--{{ chip.status }}">{{ chip.labelKey | translate }}</span>
+                    }
+                    @if (card.badges?.length) {
+                      @for (badge of card.badges; track badge.labelKey) {
+                        <span
+                          class="count-badge count-badge--{{ badge.tone }}"
+                          [attr.title]="badge.labelKey | translate: { count: badge.count }"
+                          [attr.aria-label]="badge.labelKey | translate: { count: badge.count }"
+                        >
+                          <app-icon [name]="badge.icon" size="small" />
+                          {{ badge.count }}
+                        </span>
+                      }
+                    } @else if (card.subtitle && !card.chip && !card.date) {
+                      <span class="side-card__subtitle">{{ card.subtitle }}</span>
                     }
                   </span>
                 }

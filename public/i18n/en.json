@@ -225,7 +225,6 @@
     "title": "Invoices",
     "empty": "No invoice yet.",
     "groups": {
-      "sent": "Awaiting payment",
       "paid": "Paid"
     }
   },
@@ -243,7 +242,7 @@
     "plate": "Plate",
     "kilometers": "Kilometers",
     "hourlyRate": "Hourly rate",
-    "date": "Date",
+    "workDate": "Work date",
     "columns": {
       "quantity": "Quantity",
       "price": "Price",
@@ -459,7 +458,7 @@
       "linesUsage": "Lines of a worksheet and items of the shopping list. Planned exists on worksheets only; Planned and Done are toggled by their box (hover: a grey circle behind it, like the buttons of the line).",
       "vehicleTilesUsage": "Client page: one row per vehicle. Checked: its worksheets and invoices are shown; the round button next to it opens its registration document.",
       "listRowsUsage": "Client page, shopping list: rows touching under a plain title (the grey tab is only for a group that opens / closes), like the lines of a worksheet, without their colours; a click opens the worksheet or invoice.",
-      "sideCardsUsage": "One item of the left panel (worksheet, invoice, client). Selected: the item shown, grey with its title in bold, joined to the page.",
+      "sideCardsUsage": "One item of the left panel (worksheet, invoice, client), two rows at most: what it is (vehicle - client, the name of a client after its yellow dot if it pays cash), then where it stands (date and status, counts, or else the town of a client). Every invoice not paid yet has its status; they come first, in this order: to bill, awaiting payment, overdue, the paid ones in a group closed at first. Selected: the item shown, grey with its title in bold, joined to the page.",
       "checkboxUsage": "Several choices can be ticked: planned / done, options of a line, cash payment of a client.",
       "radioUsage": "One choice in a group (size of a service, winter / summer…); clicking the chosen one clears it.",
       "segmented": "Segmented control",
