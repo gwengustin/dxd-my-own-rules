@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { SnapToGrid } from '../../shared/snap-to-grid/snap-to-grid';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -12,22 +12,17 @@ import { Icon } from '../../shared/icon/icon';
 import { VehicleDialog } from '../../shared/vehicle-dialog/vehicle-dialog';
 import { Combobox } from '../../shared/combobox/combobox';
 import { WorksheetStore } from '../../core/services/worksheet.store';
-import { scrollIntoArea } from '../../shared/scroll-into-area';
-
-interface ShoppingDay {
-  date: string;
-  items: ShoppingListItem[];
-}
+import { scrollIntoArea, scrollableParent } from '../../shared/scroll-into-area';
 
 /**
- * Shopping list: items in the order they were added (grouped by day), each optionally linked to
- * a client (link to its page) and / or one of its vehicles (opens its vehicle info), checked
- * once ordered. Opens on the first item not
- * ordered yet (the older ones are above it); new items are added at the bottom.
+ * Shopping list: items in the order they were added, each optionally linked to a client (link to
+ * its page) and / or one of its vehicles (opens its vehicle info), checked once ordered. The
+ * ordered ones above, then "To order" and the others; opens on that title (the ordered ones above
+ * it); new items are added at the bottom.
  */
 @Component({
   selector: 'app-shopping-list-page',
-  imports: [DatePipe, RouterLink, TranslatePipe, PanelsLayout, VehicleLogo, Icon, VehicleDialog, SnapToGrid, Combobox],
+  imports: [NgTemplateOutlet, RouterLink, TranslatePipe, PanelsLayout, VehicleLogo, Icon, VehicleDialog, SnapToGrid, Combobox],
   templateUrl: './shopping-list-page.html',
   styleUrl: './shopping-list-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,14 +33,9 @@ export class ShoppingListPage {
   protected readonly worksheets = inject(WorksheetStore);
   private readonly host = inject(ElementRef<HTMLElement>);
 
-  protected readonly days = computed<ShoppingDay[]>(() => {
-    const days = new Map<string, ShoppingListItem[]>();
-    for (const item of this.list.items()) {
-      const day = item.addedAt.slice(0, 10);
-      days.set(day, [...(days.get(day) ?? []), item]);
-    }
-    return [...days].map(([date, items]) => ({ date, items }));
-  });
+  /** Already ordered (above), then the ones to order; both in the order they were added */
+  protected readonly ordered = computed(() => this.list.items().filter((item) => item.ordered));
+  protected readonly toOrder = computed(() => this.list.items().filter((item) => !item.ordered));
 
   /** Vehicle info dialog (vehicle chip of an item); renaming the vehicle renames its worksheets */
   protected readonly openVehicle = signal<{ clientId: string; vehicleId: string } | null>(null);
@@ -72,16 +62,38 @@ export class ShoppingListPage {
   );
 
   constructor() {
-    // Once loaded: the first item not ordered yet at the top of the screen
+    // Once loaded: the "To order" title at the very top of the screen, whole; the ordered items
+    // above it are out of view (the gap between the groups), none cut by the edge
     let scrolled = false;
     effect(() => {
       if (scrolled || this.list.items().length === 0) return;
       scrolled = true;
-      requestAnimationFrame(() => {
-        const first = this.host.nativeElement.querySelector('.item:not(.item--ordered)');
-        if (first) scrollIntoArea(first);
-      });
+      requestAnimationFrame(() => this.keepToOrderOnTop());
     });
+  }
+
+  /**
+   * Scrolls "To order" to the top, again each time the page changes size while it settles (the
+   * rows rounded to the grid by SnapToGrid a frame later, the fonts arriving), until the user
+   * scrolls or 1.5 s have passed
+   */
+  private keepToOrderOnTop(): void {
+    const page = this.host.nativeElement.querySelector('.page-content');
+    const title = this.host.nativeElement.querySelector('.to-order');
+    const area = title && scrollableParent(title);
+    if (!page || !title || !area) return;
+    const pin = () => scrollIntoArea(title, { margin: 0 });
+    const observer = new ResizeObserver(pin);
+    const userEvents = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+    const stop = () => {
+      observer.disconnect();
+      clearTimeout(timeout);
+      userEvents.forEach((type) => area.removeEventListener(type, stop));
+    };
+    const timeout = setTimeout(stop, 1500);
+    userEvents.forEach((type) => area.addEventListener(type, stop, { passive: true }));
+    observer.observe(page);
+    pin();
   }
 
   protected clientOf(item: ShoppingListItem) {

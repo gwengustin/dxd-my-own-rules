@@ -6,7 +6,18 @@
   display: contents;
 }
 
-// The days one under the other: global .page-content (styles.scss)
+// The ordered items, "To order" and its items, then the form, one under the other: global
+// .page-content (styles.scss)
+
+// "To order" and the form, a cell apart like the groups; at least the height of the work area
+// (under the header) minus the space under the page, so the page can always scroll the title to
+// the top when it opens (see ShoppingListPage.keepToOrderOnTop)
+.to-order-area {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-800);
+  min-height: calc(100dvh - var(--header-height) - var(--page-bottom-space));
+}
 
 // One item (a row, global .list-row): ordered checkbox, quantity × label, links, delete. Checked
 // by its box only: the row itself has no hover (its box has one)

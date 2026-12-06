@@ -358,6 +358,7 @@
     "addLine": "Ajouter une ligne ici"
   },
   "shoppingList": {
+    "toOrder": "À commander",
     "ordered": "Commandé",
     "remove": "Retirer de la liste",
     "empty": "Rien à acheter.",
