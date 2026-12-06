@@ -101,12 +101,6 @@ npm run build      # production build in dist/
 Every push on `main` is published on GitHub Pages (`.github/workflows/deploy.yml`). Asset URLs
 must stay relative (no leading `/`): the site is served from a sub-path.
 
-### Scripted demo
-
-The voice notes are scripted (no speech recognition yet): in the *Vocal notes* panel, **Speak** or
-**Page Down** plays the next step of `public/mock-api/demo-script.json`, read aloud in English.
-Reload the page to start again.
-
 ## Taking over the code
 
 Angular 22, standalone components and signals.
