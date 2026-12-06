@@ -63,7 +63,13 @@
     <label class="field" appSnap data-area="date">
       <span class="field__label">{{ 'worksheet.date' | translate }}</span>
       <span class="date-field date-field--full">
-        <input class="input" type="date" [disabled]="locked()" [value]="ws.date ?? ''" (change)="update('date', $event)" />
+        <input
+          class="input"
+          type="date"
+          [disabled]="locked()"
+          [value]="ws.date ?? ''"
+          (change)="update('date', $event)"
+        />
         <app-icon name="calendar" size="small" />
       </span>
     </label>
@@ -71,68 +77,105 @@
     <label class="field" appSnap data-area="kilometers">
       <span class="field__label">{{ 'worksheet.kilometers' | translate }}</span>
       <app-clearable>
-        <input #clearTarget class="input" type="text" inputmode="numeric" [disabled]="locked()" [value]="ws.kilometers" (input)="update('kilometers', $event)" />
+        <input
+          #clearTarget
+          class="input"
+          type="text"
+          inputmode="numeric"
+          [disabled]="locked()"
+          [value]="ws.kilometers"
+          (input)="update('kilometers', $event)"
+        />
       </app-clearable>
     </label>
 
     <label class="field" appSnap data-area="hours">
       <span class="field__label">{{ 'worksheet.hours' | translate }}</span>
       <app-clearable>
-        <textarea #clearTarget class="textarea" appAutoGrow appBulletList [disabled]="locked()" [value]="ws.hours" (input)="update('hours', $event)"></textarea>
+        <textarea
+          #clearTarget
+          class="textarea"
+          appAutoGrow
+          appBulletList
+          [disabled]="locked()"
+          [value]="ws.hours"
+          (input)="update('hours', $event)"
+        ></textarea>
       </app-clearable>
     </label>
 
     <label class="field" appSnap data-area="comments">
       <span class="field__label">{{ 'worksheet.comments' | translate }}</span>
       <app-clearable>
-        <textarea #clearTarget class="textarea" appAutoGrow appBulletList [disabled]="locked()" [value]="ws.comments" (input)="update('comments', $event)"></textarea>
+        <textarea
+          #clearTarget
+          class="textarea"
+          appAutoGrow
+          appBulletList
+          [disabled]="locked()"
+          [value]="ws.comments"
+          (input)="update('comments', $event)"
+        ></textarea>
       </app-clearable>
     </label>
-
   </div>
 </div>
 
 <!-- Right column: the page's actions (projected), then the damage diagram -->
 <div class="aside">
-<ng-content select="[actions]" />
+  <ng-content select="[actions]" />
 
-<figure class="damage">
-  <div
-    class="damage__diagram"
-    [class.damage__diagram--placing]="activeDamage() && !locked()"
-    (click)="placeDamage($event)"
-  >
-    <img src="images/car-damage-diagram.png" [alt]="'damage.diagramAlt' | translate" draggable="false" />
-    @for (damage of ws.damages; track $index) {
-      <button
-        type="button"
-        class="damage__marker"
-        [style.left.%]="damage.x"
-        [style.top.%]="damage.y"
-        [disabled]="locked()"
-        [attr.aria-label]="('damage.remove' | translate) + ' ' + ('damage.' + damage.type | translate)"
-        (click)="$event.stopPropagation(); damageRemove.emit($index)"
-      >
-        <app-icon [name]="iconOf(damage.type)" size="small" />
-      </button>
-    }
-  </div>
+  <figure class="damage">
+    <div
+      class="damage__diagram"
+      [class.damage__diagram--placing]="activeDamage() && !locked()"
+      (click)="placeDamage($event)"
+    >
+      <img
+        [src]="
+          ws.kind === 'motorcycle'
+            ? 'images/moto-damage-diagram.png'
+            : 'images/car-damage-diagram.png'
+        "
+        [alt]="'damage.diagramAlt' | translate"
+        draggable="false"
+      />
+      @for (damage of ws.damages; track $index) {
+        <button
+          type="button"
+          class="damage__marker"
+          [style.left.%]="damage.x"
+          [style.top.%]="damage.y"
+          [disabled]="locked()"
+          [attr.aria-label]="
+            ('damage.remove' | translate) + ' ' + ('damage.' + damage.type | translate)
+          "
+          (click)="$event.stopPropagation(); damageRemove.emit($index)"
+        >
+          <app-icon [name]="iconOf(damage.type)" size="small" />
+        </button>
+      }
+    </div>
 
-  <figcaption class="segmented damage__legend" role="radiogroup" [attr.aria-label]="'damage.tools' | translate">
-    @for (item of legend; track item.type) {
-      <button
-        type="button"
-        class="segmented__option"
-        [class.segmented__option--active]="activeDamage() === item.type"
-        role="radio"
-        [attr.aria-checked]="activeDamage() === item.type"
-        [disabled]="locked()"
-        (click)="toggleDamage(item.type)"
-      >
-        <app-icon [name]="item.icon" size="small" />
-        {{ item.labelKey | translate }}
-      </button>
-    }
-  </figcaption>
-</figure>
+    <figcaption
+      class="segmented damage__legend"
+      role="radiogroup"
+      [attr.aria-label]="'damage.tools' | translate"
+    >
+      @for (item of legend; track item.type) {
+        <button
+          type="button"
+          class="segmented__option"
+          [class.segmented__option--active]="activeDamage() === item.type"
+          role="radio"
+          [attr.aria-checked]="activeDamage() === item.type"
+          [disabled]="locked()"
+          (click)="toggleDamage(item.type)"
+        >
+          <app-icon [name]="item.icon" size="small" />
+          {{ item.labelKey | translate }}
+        </button>
+      }
+    </figcaption>
+  </figure>
 </div>

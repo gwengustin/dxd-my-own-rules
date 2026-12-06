@@ -151,7 +151,7 @@
   --resize-handle-width: 8px;
   --damage-diagram-width: calc(
     10 * var(--cell-size)
-  ); // the car damage diagram, with the actions of the page above it
+  ); // the damage diagram (car or motorcycle), with the actions of the page above it
   --dialog-width: 600px;
   --dialog-width-wide: 1024px; // dialogs showing a document (registration)
   // Height of everything around the document in the Vehicle info dialog (title, vehicle fields, note, button,

@@ -87,7 +87,7 @@
     "scratch": "Scratch",
     "impact": "Impact",
     "remove": "Remove",
-    "diagramAlt": "Car diagram: select a damage type in the legend, then click on the car to mark it",
+    "diagramAlt": "Vehicle diagram: select a damage type in the legend, then click on the vehicle to mark it",
     "tools": "Damage type to mark on the car"
   },
   "line": {
