@@ -96,15 +96,12 @@
 }
 
 .change__after {
-  background: var(--color-background);
   color: var(--color-on-background);
   font-weight: var(--font-weight-strong);
-  border-radius: var(--radius-200);
 }
 
 // No value before / after: "empty", in italics, not struck through
 .change__value--empty {
-  background: none;
   color: var(--color-on-background-faint);
   font-style: italic;
   font-weight: var(--font-weight-regular);
@@ -113,7 +110,6 @@
 
 // Rolled back: the new value is struck through in turn (the card takes the previous status)
 .change--rolled-back .change__after {
-  background: none;
   color: var(--color-on-background-soft);
   font-weight: var(--font-weight-regular);
 
