@@ -35,7 +35,7 @@
       >
         <ng-container *ngTemplateOutlet="text; context: { $implicit: option }" />
         @if (option.value === value()) {
-          <app-icon class="select__check" name="check" size="small" />
+          <app-icon class="select__check" name="check" />
         }
       </li>
     }

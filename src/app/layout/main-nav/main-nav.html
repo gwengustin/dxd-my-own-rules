@@ -14,7 +14,8 @@
   </span>
 </nav>
 
-<!-- Mobile: the current page; opens the list of pages -->
+<!-- Mobile: the menu icon and the name of the current page (no room for its icon); opens the list
+     of pages -->
 <div class="mobile" appDropdown #pages="appDropdown">
   <button
     type="button"
@@ -24,10 +25,9 @@
     [attr.aria-label]="'nav.menu' | translate"
     (click)="pages.toggle()"
   >
-    <app-icon name="menu" size="small" />
+    <app-icon name="menu" />
     @if (current(); as page) {
-      <app-icon [name]="page.icon" size="small" />
-      {{ page.labelKey | translate }}
+      <span class="mobile__label">{{ page.labelKey | translate }}</span>
     }
   </button>
 
@@ -55,7 +55,7 @@
 </ng-template>
 
 <ng-template #label let-item>
-  <app-icon [name]="item.icon" size="small" />
+  <app-icon [name]="item.icon" />
   {{ item.labelKey | translate }}
   @if (item.badge?.(); as count) {
     <span class="problem-badge problem-badge--to-do badge" [attr.aria-label]="'nav.badgeCount' | translate: { count }">{{ count }}</span>

@@ -39,7 +39,7 @@
               [attr.title]="reopenHintKey(ws) | translate"
               (click)="reopen(ws)"
             >
-              <app-icon name="edit" size="small" />
+              <app-icon name="edit" />
               {{ 'worksheet.reopen' | translate }}
             </button>
             <button
@@ -72,7 +72,7 @@
               [attr.title]="blockedKey ? (blockedKey | translate) : null"
               (click)="createInvoice(ws)"
             >
-              <app-icon name="invoice" size="small" />
+              <app-icon name="invoice" />
               {{ 'worksheet.createInvoice' | translate }}
             </button>
           }

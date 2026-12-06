@@ -470,7 +470,7 @@
       "problemAnswer1": "La Kia de Fabrice",
       "problemAnswer2": "Le Bus de Matthieu",
       "iconSource": "Toutes les icônes viennent de Google Material Symbols (style Outlined), chargées depuis Google Fonts.",
-      "iconRule": "Une taille par usage. Petite : à côté d’un texte. Moyenne : seule dans un bouton icône (tous les boutons ronds gris : panneaux latéraux, en-tête, recherche…), tous les chevrons (flèche d’une liste, accordéon, onglet de titre) et le menu du compte. Grande : seule dans un bouton icône principal (noir). Très grande : l’image de l’élément."
+      "iconRule": "Une taille par usage. Moyenne : toute icône à côté d’un texte (boutons, menus, champs, puces, badges, liens), seule dans un bouton icône (tous les boutons ronds gris : panneaux latéraux, en-tête, recherche…) et tous les chevrons (flèche d’une liste, accordéon, onglet de titre). Grande : seule dans un bouton icône principal (noir). Très grande : l’image de l’élément."
     },
     "panel": {
       "title": "Tokens",
@@ -504,8 +504,8 @@
       "color-sent-line": "Bordure dans la couleur sent (32 % de sent) ; pas utilisée pour l’instant.",
       "font-heading": "Titres et menu principal (Archivo Black, une seule graisse).",
       "font-body": "Tous les autres textes.",
-      "font-size-heading": "Titres des pages et des panneaux, titres des sections d’une fiche de travail.",
-      "font-size-subheading": "Titres des boîtes de dialogue et des groupes (véhicules, factures…), jours du transcript et de la liste d’achats, menu principal, tuiles de cette page.",
+      "font-size-heading": "Titres des pages et des panneaux, titres des sections d’une fiche de travail. 24px (×1,25 du sous-titre), 23px sur téléphone (×1,2).",
+      "font-size-subheading": "Titres des boîtes de dialogue et des groupes (véhicules, factures, « À commander »…), jours du transcript, menu principal, tuiles de cette page. 20px (×1,25 du texte), 19px sur téléphone (×1,2).",
       "font-size-medium": "Texte courant, champs, boutons.",
       "font-size-small": "Aides, dates, puces et badges.",
       "font-weight-regular": "Texte courant et titres (Archivo Black n’a qu’une graisse).",
@@ -526,8 +526,7 @@
       "opacity-disabled": "Boutons et champs désactivés, cases des lignes faites, texte masqué de la facture.",
       "overlay-backdrop": "Derrière une boîte de dialogue, ou un panneau ouvert sur petit écran.",
       "color-error-hover": "Survol des boutons rouges (confirmation de suppression).",
-      "icon-size-small": "Icône à côté d’un texte : boutons texte, menus (sauf le menu du compte), champs, puces, badges, liens.",
-      "icon-size-medium": "Icône seule dans un bouton icône, tous les chevrons (flèche d’une liste, accordéon, onglet de titre), le menu du compte, ou seule au bout d’une ligne (flèche d’une ligne de lien).",
+      "icon-size-medium": "Toute icône à côté d’un texte (boutons, menus, champs, puces, badges, liens), seule dans un bouton icône, tous les chevrons (flèche d’une liste, accordéon, onglet de titre), ou seule au bout d’une ligne (flèche d’une ligne de lien).",
       "icon-size-large": "Icône seule dans un bouton icône principal (noir).",
       "icon-size-xlarge": "Image qui représente l’élément : logo du véhicule, carte client, photo à ajouter.",
       "field-button-size": "Bouton dans un champ (effacer, masquer, supprimer) et flèche d’une liste.",
@@ -537,10 +536,10 @@
       "panel-max-width": "Largeur maximale quand on redimensionne un panneau latéral en tirant son bord.",
       "z-raised": "Au-dessus des éléments suivants : en-tête d’un panneau latéral au-dessus de sa liste.",
       "color-hover": "Survol des éléments blancs (cartes, boutons icônes, éléments de menu) et champs en lecture seule.",
-      "control-height": "Deux cases de la grille : boutons, boutons icônes, champs, recherche, menu principal, cartes, lignes.",
+      "control-height": "Deux cases de la grille : boutons, boutons icônes, champs, recherche, menu principal, cartes, lignes (64px, 56px sur téléphone).",
       "control-height-inline": "Une case : un champ dans une rangée (texte d’une ligne, quantité, tableaux de la facture).",
       "rail-width": "Largeur d’un panneau latéral replié : un bouton.",
-      "grid-cell": "Taille voulue pour une case de la grille ; la case utilisée est ajustée pour que la fenêtre fasse un nombre entier de cases.",
+      "grid-cell": "Taille voulue pour une case de la grille : 32px, 28px sur téléphone (contrôles plus petits, toujours à la taille d’un doigt) ; la case utilisée est ajustée pour que la fenêtre fasse un nombre entier de cases.",
       "cell-size": "La case de la grille réellement utilisée : chaque taille et position est un nombre entier de cases."
     },
     "states": {

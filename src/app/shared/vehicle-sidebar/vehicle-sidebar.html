@@ -34,7 +34,7 @@
               (input)="query.set($any($event.target).value)"
             />
           </app-clearable>
-          <app-icon name="search" size="small" />
+          <app-icon name="search" />
         </div>
 
         <!-- Order of the cards (e.g. last date / name) -->
@@ -62,7 +62,7 @@
                     [attr.aria-checked]="sort() === option.id"
                     (click)="sort.set(option.id); sortMenu.close()"
                   >
-                    <app-icon name="check" size="small" [class.sort__check--hidden]="sort() !== option.id" />
+                    <app-icon name="check" [class.sort__check--hidden]="sort() !== option.id" />
                     {{ option.labelKey | translate }}
                   </button>
                 }
@@ -75,7 +75,7 @@
       <!-- New worksheet / client: on the whole row -->
       @if (newLabelKey(); as newLabel) {
         <button type="button" class="button button--outlined panel__new" (click)="create.emit()">
-          <app-icon name="plus-circle" size="small" />
+          <app-icon name="plus-circle" />
           {{ newLabel | translate }}
         </button>
       }
@@ -154,7 +154,7 @@
                           [attr.title]="badge.labelKey | translate: { count: badge.count }"
                           [attr.aria-label]="badge.labelKey | translate: { count: badge.count }"
                         >
-                          <app-icon [name]="badge.icon" size="small" />
+                          <app-icon [name]="badge.icon" />
                           {{ badge.count }}
                         </span>
                       }

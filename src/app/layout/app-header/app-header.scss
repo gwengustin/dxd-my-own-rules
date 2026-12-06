@@ -1,7 +1,8 @@
 @use 'breakpoints' as bp;
 
 // Pills as high as the header, against the top of the window. No background: what is under the
-// header shows in the round corners of its pills (the dark button of a side panel joins the menu)
+// header shows in the round corners of its pills (the dark button of a side panel joins the menu).
+// Phones: no room to lose, the groups touch (a long page name runs up to undo / redo)
 :host {
   position: relative;
   z-index: var(--z-menu);
@@ -10,6 +11,10 @@
   align-items: center;
   gap: var(--space-800);
   height: var(--header-height);
+
+  @include bp.mobile {
+    gap: 0;
+  }
 }
 
 // The pages and back / forward, touching. The free space of the header comes after them (undo /
@@ -30,18 +35,13 @@
   // Its buttons are grey circles (.icon-button--secondary) on the same grey
   background: var(--color-neutral);
 
-  // Phones: the browser has its own back / forward, keep the room for the rest
-  &--history {
+  // Phones: the browser has its own back / forward, and the grid is checked on a wide screen; keep
+  // the room for the rest
+  &--history,
+  &--view {
     @include bp.mobile {
       display: none;
     }
-  }
-}
-
-// Phones: undo / redo touch the account button (no room to lose)
-.account {
-  @include bp.mobile {
-    margin-left: calc(-1 * var(--space-800));
   }
 }
 

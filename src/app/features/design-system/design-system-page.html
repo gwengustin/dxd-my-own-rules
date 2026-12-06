@@ -255,7 +255,7 @@
                       <app-icon [name]="variant.icon" [size]="variant.iconSize ?? 'medium'" />
                     } @else {
                       @if (variant.lead) {
-                        <app-icon [name]="variant.lead" size="small" />
+                        <app-icon [name]="variant.lead" />
                       }
                       {{ 'designSystem.samples.' + variant.key | translate }}
                     }
@@ -289,7 +289,7 @@
             <span class="field__label">{{ 'designSystem.samples.date' | translate }}</span>
             <span class="date-field date-field--full">
               <input class="input" type="date" />
-              <app-icon name="calendar" size="small" />
+              <app-icon name="calendar" />
             </span>
           </label>
           <label class="field">
@@ -311,7 +311,7 @@
           <label class="field">
             <span class="field__label">{{ 'designSystem.samples.search' | translate }}</span>
             <span class="search">
-              <app-icon name="search" size="small" />
+              <app-icon name="search" />
               <input
                 class="input"
                 type="search"
@@ -412,7 +412,7 @@
               [attr.aria-checked]="segmentedValue() === 'car'"
               (click)="segmentedValue.set('car')"
             >
-              <app-icon name="car" size="small" />
+              <app-icon name="car" />
               {{ 'registration.kinds.car' | translate }}
             </button>
             <button
@@ -423,7 +423,7 @@
               [attr.aria-checked]="segmentedValue() === 'motorcycle'"
               (click)="segmentedValue.set('motorcycle')"
             >
-              <app-icon name="motorcycle" size="small" />
+              <app-icon name="motorcycle" />
               {{ 'registration.kinds.motorcycle' | translate }}
             </button>
             <button type="button" class="segmented__option is-hover">
@@ -455,15 +455,15 @@
             <span class="usage">{{ 'designSystem.samples.countBadgesUsage' | translate }}</span>
           </span>
           <span class="row">
-            <span class="count-badge"><app-icon name="tool" size="small" /> 3</span>
+            <span class="count-badge"><app-icon name="tool" /> 3</span>
             <span class="count-badge count-badge--open"
-              ><app-icon name="invoice" size="small" /> 2</span
+              ><app-icon name="invoice" /> 2</span
             >
             <span class="count-badge count-badge--sent"
-              ><app-icon name="send" size="small" /> 1</span
+              ><app-icon name="send" /> 1</span
             >
             <span class="count-badge count-badge--overdue"
-              ><app-icon name="send" size="small" /> 1</span
+              ><app-icon name="send" /> 1</span
             >
           </span>
         </div>
@@ -477,7 +477,7 @@
             <span class="problem-badge problem-badge--to-do">7</span>
             <button type="button" class="filter-chip">
               {{ 'designSystem.samples.filter' | translate }}
-              <app-icon name="close" size="small" />
+              <app-icon name="close" />
             </button>
           </span>
         </div>
@@ -505,17 +505,17 @@
                    menu, its foot joined to the page -->
               <span class="menu-sample">
                 <span class="pill menu-sample__current">
-                  <app-icon name="tool" size="small" />
+                  <app-icon name="tool" />
                   {{ 'nav.worksheet' | translate }}
                 </span>
                 <span class="pill">
-                  <app-icon name="invoice" size="small" />
+                  <app-icon name="invoice" />
                   {{ 'nav.invoice' | translate }}
                 </span>
               </span>
             } @else {
               <span class="pill" [class.is-hover]="state === 'hover'">
-                <app-icon name="tool" size="small" />
+                <app-icon name="tool" />
                 {{ 'nav.worksheet' | translate }}
               </span>
             }
@@ -526,7 +526,7 @@
             'designSystem.states.count' | translate
           }}</span>
           <span class="pill">
-            <app-icon name="cart" size="small" />
+            <app-icon name="cart" />
             {{ 'nav.shoppingList' | translate }}
             <span class="problem-badge problem-badge--to-do">3</span>
           </span>
@@ -595,8 +595,8 @@
                   <span class="side-card__title">Matthieu Berclaz</span>
                 </span>
                 <span class="side-card__meta">
-                  <span class="count-badge"><app-icon name="tool" size="small" /> 1</span>
-                  <span class="count-badge count-badge--overdue"><app-icon name="send" size="small" /> 1</span>
+                  <span class="count-badge"><app-icon name="tool" /> 1</span>
+                  <span class="count-badge count-badge--overdue"><app-icon name="send" /> 1</span>
                 </span>
               </span>
             </div>
@@ -642,7 +642,7 @@
           <div class="message message--assistant message--problem">
             <div class="message__body">
               <p class="message__no-action text-small text-strong">
-                <app-icon name="close" size="small" />
+                <app-icon name="close" />
                 {{ 'transcript.noAction' | translate }}
               </p>
               <p>{{ 'designSystem.samples.problemMessage' | translate }}</p>
@@ -650,7 +650,7 @@
                 <button type="button" class="button">{{ 'designSystem.samples.problemAnswer1' | translate }}</button>
                 <button type="button" class="button">{{ 'designSystem.samples.problemAnswer2' | translate }}</button>
                 <button type="button" class="button-subtle">
-                  <app-icon name="mark-read" size="small" />
+                  <app-icon name="mark-read" />
                   {{ 'transcript.validate' | translate }}
                 </button>
               </div>
@@ -676,7 +676,7 @@
                   <span class="vehicle-row__toggle">
                     <span class="vehicle-row__check" aria-hidden="true">
                       @if (state !== 'hidden') {
-                        <app-icon name="check" size="small" />
+                        <app-icon name="check" />
                       }
                     </span>
                     <app-vehicle-logo vehicle="Triumph Street Triple RS" kind="motorcycle" />
@@ -710,7 +710,7 @@
               'designSystem.states.add' | translate
             }}</span>
             <button type="button" class="button button--outlined">
-              <app-icon name="plus-circle" size="small" />
+              <app-icon name="plus-circle" />
               {{ 'clients.addVehicle' | translate }}
             </button>
           </div>
@@ -785,13 +785,11 @@
             <div class="icon-size">
               <span class="icon-size__sample">
                 @switch (size) {
-                  @case ('small') {
+                  @case ('medium') {
                     <button type="button" class="button-subtle">
-                      <app-icon name="plus-circle" size="small" />
+                      <app-icon name="plus-circle" />
                       {{ 'designSystem.samples.subtle' | translate }}
                     </button>
-                  }
-                  @case ('medium') {
                     <button type="button" class="icon-button" [attr.aria-label]="'designSystem.samples.icon' | translate">
                       <app-icon name="note" />
                     </button>

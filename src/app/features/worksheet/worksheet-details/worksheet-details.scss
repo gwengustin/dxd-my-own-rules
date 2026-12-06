@@ -131,8 +131,8 @@
   position: absolute;
   display: grid;
   place-content: center;
-  width: var(--icon-size-small);
-  height: var(--icon-size-small);
+  width: var(--icon-size-medium);
+  height: var(--icon-size-medium);
   transform: translate(-50%, -50%);
   color: var(--color-error);
 }

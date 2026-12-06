@@ -45,17 +45,17 @@
         </div>
         <div class="actions no-print">
           <button type="button" class="button" (click)="saveAsPdf(inv, clients.nameOf(ws?.clientId))">
-            <app-icon name="pdf" size="small" />
+            <app-icon name="pdf" />
             {{ 'invoice.savePdf' | translate }}
           </button>
           @if (inv.status === 'open') {
             <button type="button" class="button button--primary" (click)="store.send(inv.id)">
-              <app-icon name="send" size="small" />
+              <app-icon name="send" />
               {{ 'invoice.send' | translate }}
             </button>
           } @else if (inv.status === 'sent') {
             <button type="button" class="button button--primary" (click)="store.markPaid(inv.id)">
-              <app-icon name="check" size="small" />
+              <app-icon name="check" />
               {{ 'invoice.markPaid' | translate }}
             </button>
           }

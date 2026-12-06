@@ -16,7 +16,7 @@
   (click)="show.emit($any($event.currentTarget))"
 >
   <span class="change__head">
-    <app-icon [name]="targetIcon()" size="small" />
+    <app-icon [name]="targetIcon()" />
     <span class="change__target text-small">{{ target.key | translate: target.params }}</span>
   </span>
   <span class="change__field text-strong">{{ change().labelKey | translate }}</span>
@@ -33,7 +33,7 @@
         "
       />
     </span>
-    <app-icon name="chevron-right" size="small" aria-hidden="true" />
+    <app-icon name="chevron-right" aria-hidden="true" />
     <span class="change__after" [attr.aria-label]="'transcript.after' | translate">
       <ng-container
         *ngTemplateOutlet="
@@ -70,7 +70,7 @@
   @if (status) {
     <span class="status status--{{ status }}">
       @if (final) {
-        <app-icon name="check" size="small" />
+        <app-icon name="check" />
       }
       <span class="change__text">{{ 'line.' + status | translate }}</span>
     </span>

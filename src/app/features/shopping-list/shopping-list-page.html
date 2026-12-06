@@ -81,7 +81,7 @@
           class="button button--primary add__submit"
           [disabled]="!newLabel().trim()"
         >
-          <app-icon name="plus-circle" size="small" />
+          <app-icon name="plus-circle" />
           {{ 'shoppingList.add' | translate }}
         </button>
       </form>
@@ -146,7 +146,7 @@
         @if (clientOf(item); as client) {
           <span class="item__links">
             <a class="link-chip" [routerLink]="['/clients', client.id]">
-              <app-icon name="person" size="small" />
+              <app-icon name="person" />
               {{ client.name }}
             </a>
             @if (vehicleOf(item); as vehicle) {

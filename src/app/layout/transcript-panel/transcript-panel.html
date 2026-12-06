@@ -36,7 +36,7 @@
               (input)="query.set($any($event.target).value)"
             />
           </app-clearable>
-          <app-icon name="search" size="small" />
+          <app-icon name="search" />
         </div>
 
         <!-- Only the messages of one day (date picker) -->
@@ -45,9 +45,9 @@
 
       @if (dateFilter(); as date) {
         <button type="button" class="filter-chip" [attr.aria-label]="'transcript.clearDate' | translate" (click)="dateFilter.set(null)">
-          <app-icon name="calendar" size="small" />
+          <app-icon name="calendar" />
           {{ date | date: 'dd.MM.yyyy' }}
-          <app-icon name="close" size="small" />
+          <app-icon name="close" />
         </button>
       }
     </div>
@@ -81,7 +81,7 @@
                 <div class="message__body">
                   @if (problem) {
                     <p class="message__no-action text-small text-strong">
-                      <app-icon name="close" size="small" />
+                      <app-icon name="close" />
                       {{ 'transcript.noAction' | translate }}
                     </p>
                   }
@@ -96,7 +96,7 @@
                         </button>
                       }
                       <button type="button" class="button-subtle" (click)="transcript.validate(message.id)">
-                        <app-icon name="mark-read" size="small" />
+                        <app-icon name="mark-read" />
                         {{ 'transcript.validate' | translate }}
                       </button>
                     </div>

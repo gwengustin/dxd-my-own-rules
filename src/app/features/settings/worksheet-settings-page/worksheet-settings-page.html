@@ -15,7 +15,7 @@
             [attr.aria-checked]="kind() === k"
             (click)="kind.set(k)"
           >
-            <app-icon [name]="k === 'car' ? 'car' : 'motorcycle'" size="small" />
+            <app-icon [name]="k === 'car' ? 'car' : 'motorcycle'" />
             {{ 'registration.kinds.' + k | translate }}
           </button>
         }
@@ -97,7 +97,7 @@
                 <!-- No line yet: under the tab (not joined to it, nothing to join) -->
                 @if (!section.lines.length) {
                   <button type="button" class="button-subtle add-line" (click)="addLine(section.id, 0)">
-                    <app-icon name="plus-circle" size="small" />
+                    <app-icon name="plus-circle" />
                     {{ 'settings.addLine' | translate }}
                   </button>
                 }
@@ -131,6 +131,6 @@
     [attr.title]="'settings.addLine' | translate"
     (click)="addLine(sectionId, index)"
   >
-    <app-icon name="plus-circle" size="small" />
+    <app-icon name="plus-circle" />
   </button>
 </ng-template>

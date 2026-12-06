@@ -50,7 +50,7 @@
           <div class="client-actions">
             @if (c.archived) {
               <button type="button" class="button" appSnap="inline" (click)="setArchived(c, false)">
-                <app-icon name="unarchive" size="small" />
+                <app-icon name="unarchive" />
                 {{ 'clients.restore' | translate }}
               </button>
             } @else if (hasWorksheets()) {
@@ -63,7 +63,7 @@
                 [attr.title]="(archiveBlocked() ? 'clients.archiveBlocked' : 'clients.archiveHint') | translate"
                 (click)="setArchived(c, true)"
               >
-                <app-icon name="archive" size="small" />
+                <app-icon name="archive" />
                 {{ 'clients.archive' | translate }}
               </button>
             } @else {
@@ -74,7 +74,7 @@
                 aria-haspopup="dialog"
                 (click)="confirmDelete.set(true)"
               >
-                <app-icon name="delete" size="small" />
+                <app-icon name="delete" />
                 {{ 'clients.delete' | translate }}
               </button>
             }
@@ -171,7 +171,7 @@
                       />
                       <span class="vehicle-row__check" aria-hidden="true">
                         @if (checked) {
-                          <app-icon name="check" size="small" />
+                          <app-icon name="check" />
                         }
                       </span>
                       <app-vehicle-logo [vehicle]="vehicle.name" [kind]="vehicle.kind" />
@@ -209,7 +209,7 @@
                             [disabled]="!vehicle.name.trim() || vehicle.archived"
                             (click)="menu.close(); createWorksheet(c, vehicle)"
                           >
-                            <app-icon name="tool" size="small" />
+                            <app-icon name="tool" />
                             {{ 'clients.createWorksheet' | translate }}
                           </button>
                           <button
@@ -220,7 +220,7 @@
                           >
                             <app-icon
                               [name]="vehicle.archived ? 'unarchive' : 'archive'"
-                              size="small"
+                             
                             />
                             {{
                               (vehicle.archived ? 'clients.restoreVehicle' : 'clients.archiveVehicle')
@@ -246,7 +246,7 @@
             </div>
             <!-- Under the vehicles, as wide as them -->
             <button type="button" class="button button--outlined vehicles-add" (click)="addVehicle(c)">
-              <app-icon name="plus-circle" size="small" />
+              <app-icon name="plus-circle" />
               {{ 'clients.addVehicle' | translate }}
             </button>
           </section>

@@ -9,6 +9,8 @@
 // hard-codes them.
 // ---------------------------------------------------------------------------
 
+@use 'breakpoints' as bp;
+
 :root {
   // ---- Colors: neutrals ---------------------------------------------------
   --color-background: #ffffff; // every background area (page, panels, groups), chips, done cards and rows
@@ -65,6 +67,8 @@
   // Titles and main menu. Archivo Black only exists in one weight (regular)
   --font-heading: 'Archivo Black', 'DM Sans', system-ui, sans-serif;
 
+  // Titles a major third apart (×1.25) from the text; on phones a minor third (×1.2, see the end).
+  // The text stays 16px everywhere (smaller, phones zoom into a field when it is touched)
   --font-size-small: 14px;
   --font-size-medium: 16px;
   --font-size-subheading: 20px;
@@ -103,8 +107,7 @@
 
   // ---- Sizes --------------------------------------------------------------
   // One size per use (see the Icons section of the design system page)
-  --icon-size-small: 16px; // next to a text: text buttons, menus (not the account one), fields, chips, badges, links
-  --icon-size-medium: 20px; // alone in a round icon button (grey ones: side panels, header…), every chevron (list arrow, accordion, title tab), account menu, at the end of a row
+  --icon-size-medium: 20px; // every icon next to a text (buttons, menus, fields, chips, badges, links) or alone in a round icon button (grey ones: side panels, header…), every chevron
   --icon-size-large: 24px; // alone in a main (black) icon button
   --icon-size-xlarge: 32px; // stands for the item: vehicle logo, client card, photo to add
 
@@ -190,4 +193,14 @@
   --z-sticky: 10;
   --z-overlay: 100;
   --z-menu: 200;
+
+  // ---- Phones -------------------------------------------------------------
+  // A smaller grid: every size that counts in cells follows (controls 56px high instead of 64px,
+  // still above the size of a finger; two rows of text still fit in two cells), and so does the
+  // grid drawn in the background. Titles a minor third apart from the text (×1.2)
+  @include bp.mobile {
+    --grid-cell: 28px;
+    --font-size-subheading: 19px;
+    --font-size-heading: 23px;
+  }
 }

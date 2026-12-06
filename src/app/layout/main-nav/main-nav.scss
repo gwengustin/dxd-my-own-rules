@@ -141,10 +141,11 @@
 }
 
 // The pill of a page is global (styles.scss: .pill). Phones: the pages of the dropdown menu use
-// the title font too (Archivo Black has a single weight, so the current page is not bold)
+// the title font too (Archivo Black has a single weight, so the current page is not bold), at the
+// size of the text like the button that opens it
 .dropdown-menu__item {
   font-family: var(--font-heading);
-  font-size: var(--font-size-subheading);
+  font-size: var(--font-size-medium);
   font-weight: var(--font-weight-regular);
 }
 
@@ -156,10 +157,28 @@
 
 .mobile {
   display: none;
+  flex: 0 1 auto;
+  min-width: 0;
 
   @include bp.mobile {
-    display: block;
+    display: flex;
   }
+}
+
+// Smaller than a pill of the desktop menu (the size of the text, less padding), and it gives way to
+// undo / redo: the name of the page ends in … when there is still not enough room
+.mobile__button {
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: var(--space-100); // the icon and its text
+  padding: 0 var(--space-400);
+  font-size: var(--font-size-medium);
+}
+
+.mobile__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 // In the mobile menu, the badge stays on the right of the row

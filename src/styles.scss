@@ -338,7 +338,7 @@ button {
     position: absolute;
     right: calc(
       var(--field-button-right, var(--space-200)) +
-        (var(--field-button-size) - var(--icon-size-small)) / 2
+        (var(--field-button-size) - var(--icon-size-medium)) / 2
     );
     top: 50%;
     transform: translateY(-50%);
@@ -1165,7 +1165,7 @@ html .is-highlighted {
   display: inline-flex;
   align-items: center;
   gap: var(--space-050);
-  padding: var(--space-050) var(--space-200) var(--space-050) var(--space-100);
+  padding: 0 var(--space-200) 0 var(--space-100); // as high as a line of text: the icon and the border
   border: var(--stroke-border) solid var(--color-on-background-faint);
   border-radius: var(--radius-200);
   background: none;
@@ -1287,7 +1287,7 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
   background-color: transparent;
   background-position: center;
   background-repeat: no-repeat;
-  background-size: var(--icon-size-small);
+  background-size: var(--scrollbar-size);
 
   &:hover {
     background-color: var(--color-neutral);
@@ -1392,7 +1392,7 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
     width: 100%;
     height: var(--control-height);
     border-radius: var(--radius-200);
-    padding-left: calc(var(--space-400) + var(--icon-size-small) + var(--space-200));
+    padding-left: calc(var(--space-400) + var(--icon-size-medium) + var(--space-200));
   }
 
   // Native clear button replaced by <app-clearable>
@@ -1633,7 +1633,7 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
 }
 
 .link-chip__logo {
-  --icon-size-xlarge: var(--icon-size-small);
+  --icon-size-xlarge: var(--icon-size-medium);
 }
 
 // ---------------------------------------------------------------------------

@@ -63,7 +63,7 @@ const FLIPPED: ReadonlySet<IconName> = new Set<IconName>(['left-panel-open', 'ri
 
 /** Every icon of the app (design system page) */
 export const ICON_NAMES = Object.keys(MATERIAL_SYMBOLS) as IconName[];
-export type IconSize = 'small' | 'medium' | 'large' | 'xlarge';
+export type IconSize = 'medium' | 'large' | 'xlarge';
 
 /** Google Material Symbols icon; takes the current text color and the size tokens. */
 @Component({

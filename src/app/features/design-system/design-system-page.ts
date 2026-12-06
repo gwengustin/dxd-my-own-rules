@@ -169,13 +169,13 @@ export class DesignSystemPage {
     // One cell, inside a line (note / delete, menu of a vehicle, rollback)
     { key: 'iconInline', cls: 'icon-button icon-button--inline', icon: 'delete', iconSize: 'medium' },
     // Inside a field (clear, arrow of a list, hide / delete)
-    { key: 'fieldButton', cls: 'field-button', icon: 'close', iconSize: 'small' },
+    { key: 'fieldButton', cls: 'field-button', icon: 'close', iconSize: 'medium' },
   ];
   protected readonly menuStates = ['normal', 'hover', 'selected'] as const;
   protected readonly vehicleStates = ['shown', 'hidden', 'hover'] as const;
   protected readonly rowStates = ['normal', 'hover'] as const;
   protected readonly sideCardStates = ['normal', 'hover', 'selected'] as const;
-  protected readonly iconSizes = ['small', 'medium', 'large', 'xlarge'] as const;
+  protected readonly iconSizes = ['medium', 'large', 'xlarge'] as const;
 
   /** Samples of the controls: they work, but change nothing in the app */
   protected readonly segmentedValue = signal<'car' | 'motorcycle'>('car');

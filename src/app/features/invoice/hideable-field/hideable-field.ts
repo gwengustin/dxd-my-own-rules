@@ -30,7 +30,7 @@ import { Icon } from '../../../shared/icon/icon';
           [attr.title]="hideKey | translate"
           (click)="hiddenChange.emit(!hidden())"
         >
-          <app-icon [name]="hidden() ? 'show' : 'hide'" size="small" />
+          <app-icon [name]="hidden() ? 'show' : 'hide'" />
         </button>
         <button
           type="button"
@@ -39,7 +39,7 @@ import { Icon } from '../../../shared/icon/icon';
           [attr.title]="'invoice.fieldDelete' | translate"
           (click)="remove.emit()"
         >
-          <app-icon name="close" size="small" />
+          <app-icon name="close" />
         </button>
       </span>
     }

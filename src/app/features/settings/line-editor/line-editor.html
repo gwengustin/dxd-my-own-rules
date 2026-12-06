@@ -65,7 +65,7 @@
           [attr.aria-expanded]="addMenu.open()"
           (click)="addMenu.toggle()"
         >
-          <app-icon name="plus-circle" size="small" />
+          <app-icon name="plus-circle" />
           {{ 'settings.addField' | translate }}
         </button>
         @if (addMenu.open()) {
@@ -110,7 +110,7 @@
     </div>
   }
   <button type="button" class="button-subtle add-option" (click)="addOption(slot, i, field)">
-    <app-icon name="plus-circle" size="small" />
+    <app-icon name="plus-circle" />
     {{ 'settings.addOption' | translate }}
   </button>
 </ng-template>
