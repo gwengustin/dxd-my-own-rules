@@ -366,7 +366,7 @@ export class FluidLinkService {
     const ends = link.ends.map((end, i) =>
       end.box ? '' : roundedRect(i === 0 ? shape.l : shape.r, end.overlap ?? 0),
     );
-    // It passes under what is between them (cut out), over the pictures; under the border of what
+    // It passes under what is between them (cut out), the pictures too; under the border of what
     // is beside the end of an elbow; and under the line of the pills touching an end
     const under = [
       ...link.under,
@@ -740,11 +740,10 @@ function radiusPx(value: string, rect: DOMRect): number {
 /**
  * The box that shows of what is at a point: the hit element or its nearest parent with a
  * background or a border (not one holding `end`); else the hit itself if it is text or an icon (a
- * box without anything inside it), never an empty area. None for a picture (the damage diagram):
- * the link goes over it
+ * box without anything inside it), never an empty area. A picture (the damage diagram) shows by
+ * its frame: the link passes under it too
  */
 function shownBox(hit: HTMLElement, end: HTMLElement): HTMLElement | null {
-  if (hit instanceof HTMLImageElement || hit.querySelector(':scope > img')) return null;
   for (let element: HTMLElement | null = hit; element && !element.contains(end); element = element.parentElement) {
     if (shows(element)) return element;
   }

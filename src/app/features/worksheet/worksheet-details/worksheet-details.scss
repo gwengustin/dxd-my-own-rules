@@ -106,7 +106,7 @@
   }
 }
 
-// A fluid link crossing the diagram goes over it (FluidLinkService: not something to pass under)
+// A fluid link crossing the diagram passes under it (FluidLinkService: its frame is cut out)
 .damage__diagram {
   position: relative;
   background: var(--color-surface);
