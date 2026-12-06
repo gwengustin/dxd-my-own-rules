@@ -15,17 +15,20 @@ import {
 const WORD_S = 0.6;
 /** Speed of the waves, in cells per second */
 const SPEED = 5;
-/** Reach of the waves, in cells from the edge of the button */
-const REACH = 5;
+/** The area of the waves, a half ellipse on the bottom of the window around the button: so far on
+ * each side of the button and so high above it, in cells */
+const SIDE = 4;
+const ABOVE = 2.5;
 /** Fading in and out, in seconds */
 const FADE_S = 0.35;
 
 /**
- * Listening, drawn on the grid of the layout: liquid comes out of the button to speak, in waves
- * going out all around it with the voice. The dots of the grid (on the corners of the cells, the
+ * Listening, drawn on the grid of the layout: liquid rises from the bottom of the window, under the
+ * button to speak, in waves going out with the voice. The dots of the grid (on the corners of the cells, the
  * grid being fixed to the window like the one of the layout) swell as a wave goes by, joined to
  * their neighbours by necks and to the button itself, drawn behind the real one (one liquid shape:
- * metaballs, an SVG "goo" filter); on the edge of the area they end in points. Behind the foot of
+ * metaballs, an SVG "goo" filter), always a little, more with the voice. The area is a half ellipse
+ * on the bottom of the window around the button. Behind the foot of
  * the panel; nothing is drawn when the user prefers less motion.
  */
 @Component({
@@ -55,6 +58,8 @@ const FADE_S = 0.35;
     }
 
     canvas {
+      position: absolute;
+      inset: 0;
       display: block;
       width: 100%;
       height: 100%;
@@ -103,23 +108,13 @@ export class ListeningGrid {
   }
 
   private draw(time: number): void {
-    const canvas = this.canvas().nativeElement;
-    const context = canvas.getContext('2d');
-    if (!context) return;
     const rect = this.host.getBoundingClientRect();
-    const ratio = devicePixelRatio || 1;
-    const width = Math.round(rect.width * ratio);
-    const height = Math.round(rect.height * ratio);
-    if (canvas.width !== width || canvas.height !== height) {
-      canvas.width = width;
-      canvas.height = height;
-    }
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    context.clearRect(0, 0, rect.width, rect.height);
+    const context = prepare(this.canvas().nativeElement, rect);
+    if (!context) return;
 
     const style = getComputedStyle(this.host);
     const cell = parseFloat(style.getPropertyValue('--cell-size')) || 32;
-    const t = (time - this.started) / 1000;
+    const t = Math.max(0, (time - this.started) / 1000);
     // In and out: the waves rise when listening starts and die down after it
     const fadeIn = Math.min(1, t / FADE_S);
     const fadeOut = this.stopped ? Math.max(0, 1 - (time - this.stopped) / 1000 / FADE_S) : 1;
@@ -144,31 +139,50 @@ export class ListeningGrid {
           radius: button.height / 2,
         }
       : { left: rect.width / 2, right: rect.width / 2, y: rect.height, radius: 0 };
+    // Glued to the bottom of the window (transcript-panel.scss); not after listening, the button
+    // being no longer red (the liquid left dies down on its own)
+    if (!this.stopped) {
+      context.beginPath();
+      context.roundRect(
+        pill.left,
+        pill.y - pill.radius,
+        pill.right - pill.left,
+        rect.height - pill.y + pill.radius,
+        [pill.radius, pill.radius, 0, 0],
+      );
+      context.fill();
+    }
+    // How far a point is in the area: 0 at the bottom in the middle of the button, 1 on its edge
+    const middle = (pill.left + pill.right) / 2;
+    const across = (pill.right - pill.left) / 2 + SIDE * cell;
+    const high = rect.height - pill.y + pill.radius + ABOVE * cell;
+    const inArea = (x: number, y: number) => Math.hypot((x - middle) / across, (rect.height - y) / high);
+    // The waves rise from the bottom of the window, under the button: they take this time, in
+    // seconds, to go from there to the edge of the area
+    const crossing = high / cell / SPEED;
+    // Where they come from: a pool on the bottom of the window, wider with the voice, up to the
+    // first dots
+    const pool = (0.3 + 0.2 * voice(t)) * fadeIn * fadeOut;
     context.beginPath();
-    context.roundRect(pill.left, pill.y - pill.radius, pill.right - pill.left, 2 * pill.radius, pill.radius);
+    context.ellipse(middle, rect.height, across * pool, high * pool * 0.6, 0, Math.PI, 0);
     context.fill();
-    // How far a point is from the edge of the button, in cells (0 on it or inside)
-    const fromButton = (x: number, y: number) => {
-      const nearest = Math.min(Math.max(x, pill.left + pill.radius), pill.right - pill.radius);
-      return Math.max(0, Math.hypot(x - nearest, y - pill.y) - pill.radius) / cell;
-    };
 
     // The dots on the corners of the cells of the window (the grid of the layout)
     const firstX = Math.ceil(rect.left / cell) * cell - rect.left;
     const firstY = Math.ceil(rect.top / cell) * cell - rect.top;
     const columns = Math.floor((rect.width - firstX) / cell) + 1;
-    const rows = Math.floor((rect.height - firstY) / cell) + 1;
+    // One row more, under the bottom of the window: their tops join the liquid to it
+    const rows = Math.floor((rect.height - firstY) / cell) + 2;
     const radii: number[][] = [];
-    // The corners out of reach: the dots next to them point to them
-    const beyond: boolean[][] = [];
     for (let row = 0; row < rows; row++) {
       radii.push([]);
-      beyond.push([]);
       for (let column = 0; column < columns; column++) {
-        const distance = fromButton(firstX + column * cell, firstY + row * cell);
-        beyond[row].push(distance > REACH);
-        // What the voice was when the wave left the button, smaller further away
-        const level = distance > REACH ? 0 : voice(t - distance / SPEED) * Math.sqrt(1 - distance / REACH);
+        const x = firstX + column * cell;
+        const y = firstY + row * cell;
+        const area = inArea(x, y);
+        // What the voice was when the wave left the bottom, smaller towards the edge of the area
+        const wave = 0.35 + 0.65 * voice(t - area * crossing);
+        const level = area >= 1 ? 0 : wave * (1 - area ** 3);
         const radius = cell * 0.5 * level * fadeIn * fadeOut;
         radii[row].push(radius < 1 ? 0 : radius);
       }
@@ -196,27 +210,30 @@ export class ListeningGrid {
           context.lineTo(x + right * cell, y + below * cell);
           context.stroke();
         }
-        // On the edge of the area: a point towards the corner out of reach, as long as the voice is
-        // loud (a spike, its base as wide as the dot)
-        for (const [right, below] of [
-          [1, 0],
-          [-1, 0],
-          [0, 1],
-          [0, -1],
-        ]) {
-          if (!beyond[row + below]?.[column + right]) continue;
-          const length = radius + cell * 0.9 * (radius / (cell * 0.5));
-          context.beginPath();
-          context.moveTo(x - below * radius, y + right * radius);
-          context.lineTo(x + right * length, y + below * length);
-          context.lineTo(x + below * radius, y - right * radius);
-          context.closePath();
-          context.fill();
-        }
       }
+    }
+    // After listening, nothing behind the button (no longer red, it lets the liquid show through)
+    if (this.stopped) {
+      context.clearRect(pill.left, pill.y - pill.radius, pill.right - pill.left, rect.height - pill.y + pill.radius);
     }
     this.frame = requestAnimationFrame((next) => this.draw(next));
   }
+}
+
+/** The canvas sized to the host (sharp on every screen) and cleared */
+function prepare(canvas: HTMLCanvasElement, rect: DOMRect): CanvasRenderingContext2D | null {
+  const context = canvas.getContext('2d');
+  if (!context) return null;
+  const ratio = devicePixelRatio || 1;
+  const width = Math.round(rect.width * ratio);
+  const height = Math.round(rect.height * ratio);
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  context.clearRect(0, 0, rect.width, rect.height);
+  return context;
 }
 
 /** The loudness of the voice at time t (seconds): a bump per beat, some louder than others */
