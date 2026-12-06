@@ -233,8 +233,9 @@
   }
 
   // Collapsed, the grey button can hold the name of the panel (vocal notes): it grows down into a
-  // pill, its icon where it was, then the name turned 90° (read from top to bottom); its height
-  // rounded up to whole cells (appSnap). Phones: the name horizontal, after the icon
+  // pill, its icon where it was, then the name turned 90° (read from top to bottom), then its count
+  // if it has one (like the shopping list in the menu); its height rounded up to whole cells
+  // (appSnap). Phones: the name horizontal, after the icon
   .rail__pill {
     height: auto;
     // Round ends of one cell, on the circles of the grid (a circle would make it an ellipse)
@@ -267,13 +268,5 @@
     @include bp.mobile {
       writing-mode: horizontal-tb;
     }
-  }
-
-  // A count on the round button of the collapsed panel (problems of the vocal notes…): in its top
-  // right corner
-  .rail__badge {
-    position: absolute;
-    top: 0;
-    right: 0;
   }
 }
