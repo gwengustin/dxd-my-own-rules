@@ -35,7 +35,9 @@ export interface LinkEnd {
 export interface LinkOptions {
   /**
    * The link follows its ends when they move (a panel scrolled…) instead of breaking; it only
-   * breaks when disconnected or when an end leaves the page
+   * breaks when disconnected or when an end leaves the page. Until they can be joined (a card half
+   * scrolled out of its panel, not facing the other end yet…), it waits for them instead of giving
+   * up: joined as soon as they can be, once in place
    */
   follow?: boolean;
   /**
@@ -104,7 +106,10 @@ const DURATION_OUT = 380;
 const DURATION_AWAY = 200;
 /** Frames the ends must stay in place before they are joined (page still loading, scrolling…) */
 const STABLE_FRAMES = 5;
-/** Ends that never settle are not joined (a first visit can move for a while: fonts, icons) */
+/**
+ * Ends that never settle are not joined (a first visit can move for a while: fonts, icons); a link
+ * that follows its ends waits for them as long as it is not disconnected
+ */
 const PENDING_TIMEOUT = 10000;
 /** Points along the neck */
 const SAMPLES = 48;
@@ -138,7 +143,8 @@ export class FluidLinkService {
    * Joins `left` (by its right side) and `right` (by its left side) once they stay in place, if
    * they face each other: visible, at the same height for at least one cell, with nothing between
    * them. Replaces the link of the same key (one breaks while the other grows). Unless it
-   * `follow`s them, the link breaks as soon as one of them moves.
+   * `follow`s them, the link breaks as soon as one of them moves, and is dropped if they cannot be
+   * joined once in place; one that follows them waits until they can be.
    */
   connect(
     key: string,
@@ -197,9 +203,15 @@ export class FluidLinkService {
 
     if (link.phase === 'pending') {
       link.stableFrames = moved ? 0 : link.stableFrames + 1;
-      if (now - link.start > PENDING_TIMEOUT) return this.remove(link);
+      if (!link.follow && now - link.start > PENDING_TIMEOUT) return this.remove(link);
       if (link.stableFrames < STABLE_FRAMES) return;
-      if (!this.canJoin(link)) return this.remove(link);
+      if (!this.canJoin(link)) {
+        if (!link.follow) return this.remove(link);
+        // Waits for its ends: checked again a few frames later (scrolled into view, an end that
+        // grew without moving, a panel resized…)
+        link.stableFrames = 0;
+        return;
+      }
       link.phase = 'in';
       link.start = now;
     } else if (link.phase !== 'out' && moved && !link.follow) {

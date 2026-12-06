@@ -1,4 +1,4 @@
-import { DestroyRef, ElementRef, effect, inject, untracked } from '@angular/core';
+import { DestroyRef, ElementRef, afterNextRender, effect, inject, untracked } from '@angular/core';
 import { FluidLinkService, LinkEnd } from '../../core/services/fluid-link.service';
 import { isDesktop } from '../../core/utils/breakpoints';
 
@@ -28,28 +28,38 @@ export interface CardLink {
 /**
  * The card shown in the side panel (VehicleSidebar) joined to what it opens (the band of the
  * worksheet, the client details, the invoice) by a fluid link (FluidLinkService), which follows
- * them when the panel or the page scrolls. Joined when the card shown, the panel or the target
- * change. Desktop only: below, the open panel covers the work area. To be called in an injection
- * context (a field or the constructor of the page)
+ * them when the panel or the page scrolls, and waits for them while they cannot be joined (the
+ * card half scrolled out: joined once scrolled into view). Joined when the card shown, the panel
+ * or the target change, and when the card itself is rendered again (back in the list once the
+ * search is cleared, moved to another group…). Desktop only: below, the open panel covers the work
+ * area. To be called in an injection context (a field or the constructor of the page)
  */
 export function cardLink({ shown, open, target, elbow = false }: CardLinkOptions): CardLink {
   const links = inject(FluidLinkService);
   const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  const selectedCard = () => host.querySelector<HTMLElement>('.side-card--selected');
+  /** The card the link was last asked for (none: no card shown, panel closed…) */
+  let joined: HTMLElement | null = null;
+  let frame = 0;
 
   const join = (): void => {
+    cancelAnimationFrame(frame);
     // Panel closed: the link goes with it at once, in the same update (nothing left in the middle)
     if (!open() || !isDesktop()) {
+      joined = null;
       links.disconnect(KEY, { now: true });
       return;
     }
     // Once rendered (the card shown, the target)
-    requestAnimationFrame(() => {
-      const card = host.querySelector<HTMLElement>('.side-card--selected');
+    frame = requestAnimationFrame(() => {
+      const card = selectedCard();
       const end = target();
       if (!card || !end || !open()) {
+        joined = null;
         links.disconnect(KEY);
         return;
       }
+      joined = card;
       // Over the border of the card (grey like the link): no light seam along its round corners
       links.connect(KEY, { element: card, overlap: 1 }, end, { follow: true, elbow });
     });
@@ -59,7 +69,21 @@ export function cardLink({ shown, open, target, elbow = false }: CardLinkOptions
     void [shown(), open(), target()];
     untracked(join);
   });
-  inject(DestroyRef).onDestroy(() => links.disconnect(KEY, { now: true }));
+
+  // The card shown rendered again without anything else changing (the list filtered then not, the
+  // card moved to another group): the link went with the old one, the new one is joined
+  const observer = new MutationObserver(() => {
+    if (selectedCard() !== joined && open() && isDesktop()) join();
+  });
+  afterNextRender(() =>
+    observer.observe(host, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] }),
+  );
+
+  inject(DestroyRef).onDestroy(() => {
+    observer.disconnect();
+    cancelAnimationFrame(frame);
+    links.disconnect(KEY, { now: true });
+  });
 
   return { join, letGo: () => links.disconnect(KEY, { toward: 'left' }) };
 }
