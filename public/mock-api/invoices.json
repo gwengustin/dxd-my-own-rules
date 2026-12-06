@@ -263,8 +263,9 @@
         "sectionId": "labour",
         "items": [
           {
-            "id": "labourOther",
-            "text": "Changement des pneus",
+            "id": "tyreFitting",
+            "lineId": "tyreFitting",
+            "text": "2 pneus neufs",
             "quantity": 1,
             "unit": "hour",
             "price": 110,
@@ -455,19 +456,19 @@
         "sectionId": "labour",
         "items": [
           {
-            "id": "brakes",
-            "lineId": "brakes",
-            "text": "disques et plaquettes avant",
-            "quantity": 2,
+            "id": "wheelChange",
+            "lineId": "wheelChange",
+            "text": "d'hiver",
+            "quantity": 0.5,
             "unit": "hour",
             "price": 100,
             "discount": 0
           },
           {
-            "id": "wheelChange",
-            "lineId": "wheelChange",
-            "text": "d'hiver",
-            "quantity": 0.5,
+            "id": "brakes",
+            "lineId": "brakes",
+            "text": "disques et plaquettes avant",
+            "quantity": 2,
             "unit": "hour",
             "price": 100,
             "discount": 0
@@ -540,7 +541,25 @@
       },
       {
         "sectionId": "parts",
-        "items": []
+        "items": [
+          {
+            "id": "oilFilter",
+            "lineId": "oilFilter",
+            "quantity": 1,
+            "unit": "piece",
+            "price": 18.5,
+            "discount": 0
+          },
+          {
+            "id": "chainKit",
+            "lineId": "chainKit",
+            "text": "15/43",
+            "quantity": 1,
+            "unit": "piece",
+            "price": 189,
+            "discount": 0
+          }
+        ]
       },
       {
         "sectionId": "fluids",
@@ -574,7 +593,7 @@
   {
     "id": "inv-2261201",
     "number": "2261201",
-    "worksheetId": "ws-1007",
+    "worksheetId": "ws-0997",
     "status": "sent",
     "date": "2026-12-01",
     "sentOn": "2026-12-01",

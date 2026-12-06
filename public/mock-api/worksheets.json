@@ -165,6 +165,34 @@
     }
   },
   {
+    "id": "ws-0997",
+    "status": "invoiced",
+    "kind": "motorcycle",
+    "clientId": "client-2",
+    "vehicle": "Ducati Monster 937",
+    "date": "2026-11-28",
+    "kilometers": "",
+    "hours": "",
+    "comments": "",
+    "damages": [],
+    "lines": {
+      "labourOther": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "text": "Contrôle du train avant"
+        }
+      },
+      "smallSupplies": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      }
+    }
+  },
+  {
     "id": "ws-1005",
     "status": "invoiced",
     "kind": "car",
@@ -192,7 +220,14 @@
         "note": "",
         "values": {
           "grade": "DOT 4"
-        }
+        },
+        "quantity": "0.1"
+      },
+      "smallSupplies": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
       }
     }
   },
@@ -207,7 +242,37 @@
     "hours": "• 8h → 8h30 roues hiver\n• 9h → 10h géométrie + essai",
     "comments": "",
     "damages": [],
-    "lines": {}
+    "lines": {
+      "wheelChange": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "season": "winter"
+        }
+      },
+      "alignment": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      },
+      "washerFluid": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "season": "winter"
+        },
+        "quantity": "2"
+      },
+      "smallSupplies": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      }
+    }
   },
   {
     "id": "ws-1003",
@@ -234,6 +299,12 @@
         "done": false,
         "note": "",
         "values": {}
+      },
+      "smallSupplies": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
       }
     },
     "carryOver": [
@@ -251,7 +322,103 @@
     "hours": "",
     "comments": "• Niveau d'huile à contrôler tous les 5'000 km !\n• Service tous les 15'000 km ou 1 année.",
     "damages": [],
-    "lines": {}
+    "lines": {
+      "service": {
+        "planned": true,
+        "done": true,
+        "note": "sans les bougies",
+        "values": {
+          "km": "105'000",
+          "size": "small"
+        }
+      },
+      "wheelChange": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "season": "summer"
+        }
+      },
+      "inspectionPreparation": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      },
+      "brakes": {
+        "planned": true,
+        "done": true,
+        "note": "Disques avant au minimum",
+        "values": {
+          "axle": [
+            "front"
+          ]
+        }
+      },
+      "alignment": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      },
+      "labourOther": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "text": "Remplacement des ampoules des feux avant"
+        }
+      },
+      "labourOther~2": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "text": "Diagnostic du voyant moteur et effacement des défauts"
+        }
+      },
+      "engineOil": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "grade": "5W/30 spécial VX LL"
+        },
+        "quantity": "3.5"
+      },
+      "engineCoolant": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {},
+        "quantity": "0.5"
+      },
+      "washerFluid": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "season": "summer"
+        },
+        "quantity": "2"
+      },
+      "brakeFluid": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "grade": "DOT 4"
+        },
+        "quantity": "1"
+      },
+      "smallSupplies": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      }
+    }
   },
   {
     "id": "ws-1001",
@@ -264,7 +431,49 @@
     "hours": "",
     "comments": "• Pneus avant à remplacer avant le printemps",
     "damages": [],
-    "lines": {}
+    "lines": {
+      "service": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "km": "60'000",
+          "size": "big"
+        }
+      },
+      "wheelChange": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "season": "winter"
+        }
+      },
+      "engineOil": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "grade": "5W/30"
+        },
+        "quantity": "7.5"
+      },
+      "washerFluid": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "season": "winter"
+        },
+        "quantity": "3"
+      },
+      "smallSupplies": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      }
+    }
   },
   {
     "id": "ws-1000",
@@ -277,7 +486,47 @@
     "hours": "",
     "comments": "• Prochain service à 60'000 km",
     "damages": [],
-    "lines": {}
+    "lines": {
+      "service": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "km": "45'000",
+          "size": "small"
+        }
+      },
+      "technicalInspection": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      },
+      "engineOil": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "grade": "0W/20"
+        },
+        "quantity": "4.2"
+      },
+      "brakeFluid": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "grade": "DOT 4"
+        },
+        "quantity": "1"
+      },
+      "smallSupplies": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      }
+    }
   },
   {
     "id": "ws-0999",
@@ -290,7 +539,41 @@
     "hours": "",
     "comments": "• Disques arrière à surveiller",
     "damages": [],
-    "lines": {}
+    "lines": {
+      "brakes": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "axle": [
+            "front"
+          ]
+        }
+      },
+      "wheelChange": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "season": "winter"
+        }
+      },
+      "brakeFluid": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "grade": "DOT 4"
+        },
+        "quantity": "1"
+      },
+      "smallSupplies": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      }
+    }
   },
   {
     "id": "ws-0998",
