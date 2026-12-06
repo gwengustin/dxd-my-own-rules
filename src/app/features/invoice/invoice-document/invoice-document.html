@@ -32,6 +32,15 @@
               </span>
             </div>
 
+            <!-- Its worksheet was reopened after it was sent: the client has an earlier version (not
+                 printed) -->
+            @if (inv.earlierSentOn && inv.status === 'open') {
+              <p class="notice notice--warning no-print" role="status">
+                <app-icon name="warning" />
+                <span>{{ 'invoice.earlierSent' | translate: { date: (inv.earlierSentOn | date: 'dd.MM.yyyy') } }}</span>
+              </p>
+            }
+
             <dl class="invoice__facts">
               <div>
                 <dt>{{ 'invoice.vehicle' | translate }}</dt>

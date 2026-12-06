@@ -25,26 +25,31 @@
         (damageRemove)="store.removeDamage(ws.id, $event)"
         (vehicleRenamed)="store.renameVehicle(ws.clientId, $event.from, $event.to)"
       >
-        <!-- Above the damage diagram, on the right of the fields: secondary action, then the primary
-             action. Open: delete, create the invoice. Invoiced: reopen, open the invoice -->
+        <!-- Above the damage diagram, on the right of the fields: the secondary action, then the main
+             one (black, on the right). Open: delete, create the invoice. Closed (invoiced): reopen,
+             go to the invoice (round) -->
         <div class="worksheet-actions" actions>
           @if (ws.status === 'invoiced') {
-            <!-- Only while its invoice is still open (not sent yet) -->
-            @let reopenable = canReopen(ws);
+            <!-- Unless its invoice is paid (the title says what happens to the invoice) -->
             <button
               type="button"
               class="button"
               appSnap="inline"
-              [disabled]="!reopenable"
-              [attr.title]="reopenable ? ('worksheet.reopenHint' | translate) : ('worksheet.reopenSent' | translate)"
+              [disabled]="!canReopen(ws)"
+              [attr.title]="reopenHintKey(ws) | translate"
               (click)="reopen(ws)"
             >
               <app-icon name="edit" size="small" />
               {{ 'worksheet.reopen' | translate }}
             </button>
-            <button type="button" class="button button--primary" appSnap="inline" (click)="openInvoice(ws)">
-              <app-icon name="invoice" size="small" />
-              {{ 'worksheet.openInvoice' | translate }}
+            <button
+              type="button"
+              class="icon-button icon-button--primary"
+              [attr.aria-label]="'worksheet.openInvoice' | translate"
+              [attr.title]="'worksheet.openInvoice' | translate"
+              (click)="openInvoice(ws)"
+            >
+              <app-icon name="invoice" size="large" />
             </button>
           } @else {
             <button
@@ -121,12 +126,25 @@
       }
     </div>
 
-    <!-- Delete the worksheet: confirmation (can be undone) -->
+    <!-- Delete the worksheet: confirmation (can be undone). Reopened: a warning, its hidden invoice
+         is deleted with it (sent before: the client has it) -->
     @if (deleting(); as ws) {
+      @let invoice = hiddenInvoiceOf(ws);
       <app-confirm-dialog
         titleKey="worksheet.deleteTitle"
         messageKey="worksheet.deleteMessage"
-        [params]="{ name: worksheetName(ws) }"
+        [warningKey]="
+          invoice
+            ? invoice.earlierSentOn
+              ? 'worksheet.deleteSentInvoiceWarning'
+              : 'worksheet.deleteInvoiceWarning'
+            : null
+        "
+        [params]="{
+          name: worksheetName(ws),
+          number: invoice?.number ?? '',
+          date: (invoice?.earlierSentOn | date: 'dd.MM.yyyy') ?? '',
+        }"
         confirmKey="worksheet.delete"
         [danger]="true"
         (confirmed)="remove(ws)"

@@ -53,9 +53,12 @@
     "delete": "Delete the worksheet",
     "deleteTitle": "Delete the worksheet?",
     "deleteMessage": "The worksheet \"{{name}}\" will be deleted. You can still undo it (Ctrl+Z).",
-    "reopen": "Reopen the worksheet",
+    "deleteInvoiceWarning": "Its invoice No {{number}}, hidden since the worksheet was reopened, will be deleted with it.",
+    "deleteSentInvoiceWarning": "Its invoice No {{number}} will be deleted with it, although it was sent to the client on {{date}}.",
+    "reopen": "Reopen",
     "reopenHint": "Edit the worksheet again: its invoice is hidden (kept) until it is invoiced again",
-    "reopenSent": "The invoice has been sent: the worksheet can no longer be reopened",
+    "reopenSentHint": "Edit the worksheet again: its invoice, already sent, is hidden until it is invoiced again, then to send again",
+    "reopenPaid": "The invoice is paid: the worksheet can no longer be reopened",
     "invoiceNeedsClient": "Choose the client first: an invoice needs one",
     "invoiceNeedsDone": "Mark at least one item “Done”"
   },
@@ -229,6 +232,7 @@
   "invoice": {
     "number": "Invoice No {{number}}",
     "noHours": "No hours noted",
+    "earlierSent": "Sent to the client on {{date}}, but not in this version: its worksheet has been reopened since. Send it again so the client has this one.",
     "status": {
       "open": "To bill",
       "sent": "Awaiting payment",
@@ -605,7 +609,8 @@
       "transcript": "Vocal notes",
       "upload": "Add a photo",
       "grid": "Grid shown",
-      "grid-off": "Grid hidden"
+      "grid-off": "Grid hidden",
+      "warning": "Warning"
     },
     "iconGroups": {
       "navigation": "Navigation",

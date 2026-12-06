@@ -1464,6 +1464,31 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
 }
 
 // ---------------------------------------------------------------------------
+// Notice: <p class="notice [notice--warning]">[<app-icon name="warning" />]<span>…</span></p>
+// ---------------------------------------------------------------------------
+
+// A line about the item shown, at least one control high: grey (an archived client). Warning:
+// something to know before acting, or to act on (the version of an invoice not sent yet): yellow
+// like what the garage has to do, its icon first
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-200);
+  min-height: var(--control-height);
+  padding: var(--space-200) var(--space-400);
+  border-radius: var(--radius-200);
+  background: var(--color-neutral);
+}
+
+.notice--warning {
+  background: var(--color-info-bg);
+
+  app-icon {
+    color: var(--color-info);
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Invoice status chip: <span class="status-chip status-chip--open|sent|overdue|paid">
 // ---------------------------------------------------------------------------
 

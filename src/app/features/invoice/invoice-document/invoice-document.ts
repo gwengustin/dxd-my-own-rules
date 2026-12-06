@@ -14,6 +14,7 @@ import { TemplateSection } from '../../../core/models/worksheet-template.model';
 import { Worksheet } from '../../../core/models/worksheet.model';
 import { EditableItemFields } from '../../../core/services/invoice.store';
 import { Select } from '../../../shared/select/select';
+import { Icon } from '../../../shared/icon/icon';
 
 export interface ItemChange {
   sectionId: string;
@@ -32,7 +33,7 @@ const QUANTITY_STEP = { hour: 0.25, litre: 0.1, piece: 1, flatRate: 1 } as const
  */
 @Component({
   selector: 'app-invoice-document',
-  imports: [DatePipe, TranslatePipe, MoneyPipe, AutoGrow, BulletList, DecimalInput, HideableField, InvoiceFooter, Select],
+  imports: [DatePipe, TranslatePipe, MoneyPipe, AutoGrow, BulletList, DecimalInput, HideableField, InvoiceFooter, Select, Icon],
   templateUrl: './invoice-document.html',
   styleUrl: './invoice-document.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

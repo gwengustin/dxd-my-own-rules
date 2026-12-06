@@ -53,9 +53,12 @@
     "delete": "Supprimer la fiche",
     "deleteTitle": "Supprimer la fiche de travail ?",
     "deleteMessage": "La fiche « {{name}} » sera supprimée. Vous pourrez encore l’annuler (Ctrl+Z).",
-    "reopen": "Rouvrir la fiche",
+    "deleteInvoiceWarning": "Sa facture N° {{number}}, masquée depuis la réouverture de la fiche, sera supprimée avec elle.",
+    "deleteSentInvoiceWarning": "Sa facture N° {{number}} sera supprimée avec elle, alors qu’elle a été envoyée au client le {{date}}.",
+    "reopen": "Rouvrir",
     "reopenHint": "Modifier à nouveau la fiche : sa facture est masquée (conservée) jusqu’à la prochaine facturation",
-    "reopenSent": "La facture a été envoyée : la fiche ne peut plus être rouverte",
+    "reopenSentHint": "Modifier à nouveau la fiche : sa facture, déjà envoyée, est masquée jusqu’à la prochaine facturation, puis à renvoyer",
+    "reopenPaid": "La facture est payée : la fiche ne peut plus être rouverte",
     "invoiceNeedsClient": "Choisissez d’abord le client : une facture en a besoin",
     "invoiceNeedsDone": "Cochez « Fait » sur au moins un élément"
   },
@@ -221,6 +224,7 @@
   "invoice": {
     "number": "Facture N° {{number}}",
     "noHours": "Aucune heure notée",
+    "earlierSent": "Envoyée au client le {{date}}, mais pas dans cette version : sa fiche a été rouverte depuis. Renvoyez-la pour que le client ait celle-ci.",
     "status": {
       "open": "À facturer",
       "sent": "En attente de paiement",
@@ -597,7 +601,8 @@
       "transcript": "Notes vocales",
       "upload": "Ajouter une photo",
       "grid": "Grille affichée",
-      "grid-off": "Grille masquée"
+      "grid-off": "Grille masquée",
+      "warning": "Avertissement"
     },
     "iconGroups": {
       "navigation": "Navigation",

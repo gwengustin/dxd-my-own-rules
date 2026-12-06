@@ -86,7 +86,10 @@ export class WorksheetStore {
     this._worksheets.update((list) => list.filter((worksheet) => worksheet.id !== id));
   }
 
-  /** Deletes an open worksheet (one undo step); an invoiced one is kept with its invoice */
+  /**
+   * Deletes an open worksheet (one undo step); an invoiced one is kept with its invoice. A reopened
+   * one: its hidden invoice goes with it (InvoiceStore.removeHiddenOf, same step)
+   */
   remove(id: string): void {
     const target = this.getById(id);
     if (!target || isLocked(target)) return;
@@ -101,8 +104,8 @@ export class WorksheetStore {
   }
 
   /**
-   * An invoiced worksheet can be edited again (its open invoice is hidden, see
-   * InvoiceStore.hideOpenInvoiceOf). Like invoicing, it clears the undo history.
+   * An invoiced worksheet can be edited again (its invoice is hidden, see
+   * InvoiceStore.hideInvoiceOf). Like invoicing, it clears the undo history.
    */
   reopen(id: string): void {
     this.patch(id, (worksheet) => ({ ...worksheet, status: 'open' }), { evenInvoiced: true });

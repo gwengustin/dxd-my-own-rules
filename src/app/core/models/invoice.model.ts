@@ -52,10 +52,16 @@ export interface Invoice {
   /** The observations and tips (worksheet comments) are kept but not printed on the invoice */
   hideObservation?: boolean;
   /**
-   * Its worksheet was reopened: the invoice is kept (with its data) but not shown; it comes back
-   * when the worksheet is invoiced again
+   * Its worksheet was reopened: the invoice is kept (with its data, open again) but not shown; it
+   * comes back when the worksheet is invoiced again
    */
   hidden?: boolean;
+  /**
+   * Date an earlier version was sent (ISO yyyy-MM-dd): its worksheet was reopened after it was
+   * sent, so the invoice is open again and the version shown has not been sent (warning on the
+   * invoice); cleared when it is sent again
+   */
+  earlierSentOn?: string;
 }
 
 /** Status shown in the app: a sent invoice still unpaid after its due date is overdue */

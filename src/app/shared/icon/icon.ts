@@ -53,6 +53,7 @@ const MATERIAL_SYMBOLS = {
   transcript: 'speech_to_text_2',
   upload: 'add_photo_alternate',
   motorcycle: 'two_wheeler',
+  warning: 'warning',
 } as const;
 
 export type IconName = keyof typeof MATERIAL_SYMBOLS;

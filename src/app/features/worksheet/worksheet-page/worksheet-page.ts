@@ -11,11 +11,13 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { WorksheetStore } from '../../../core/services/worksheet.store';
 import { WorksheetSettingsStore } from '../../../core/services/worksheet-settings.store';
 import { InvoiceStore } from '../../../core/services/invoice.store';
+import { Invoice } from '../../../core/models/invoice.model';
 import { CarryOverRef, LineState, Worksheet } from '../../../core/models/worksheet.model';
 import { TemplateSection } from '../../../core/models/worksheet-template.model';
 import { Icon } from '../../../shared/icon/icon';
@@ -35,6 +37,7 @@ import { todayIso } from '../../../core/utils/dates';
 @Component({
   selector: 'app-worksheet-page',
   imports: [
+    DatePipe,
     TranslatePipe,
     Icon,
     PanelsLayout,
@@ -151,10 +154,16 @@ export class WorksheetPage {
     return [worksheet.vehicle, this.clients.nameOf(worksheet.clientId)].filter((part) => part.trim()).join(' – ');
   }
 
-  /** Deleted (can be undone): the first open worksheet is shown instead */
+  /** Invoice hidden since the worksheet was reopened: deleted with it (warning in the confirmation) */
+  protected hiddenInvoiceOf(worksheet: Worksheet): Invoice | undefined {
+    return this.invoices.hiddenOf(worksheet.id);
+  }
+
+  /** Deleted with its hidden invoice if any (one undo step): the first open worksheet is shown instead */
   protected remove(worksheet: Worksheet): void {
     this.deleting.set(null);
     this.store.remove(worksheet.id);
+    this.invoices.removeHiddenOf(worksheet.id);
     const next = this.store.byStatus().open[0] ?? this.store.worksheets()[0];
     this.router.navigate(next ? ['/worksheets', next.id] : ['/worksheets'], { replaceUrl: true });
   }
@@ -265,15 +274,25 @@ export class WorksheetPage {
     this.router.navigate(['/invoices', invoice.id]);
   }
 
-  /** An invoiced worksheet can be reopened while its invoice is still open (not sent) */
+  /**
+   * An invoiced worksheet can be reopened unless its invoice is paid; a sent one is open again (to
+   * send again: a warning on the invoice says the version shown is not the one sent)
+   */
   protected canReopen(worksheet: Worksheet): boolean {
-    return this.invoices.latestFor(worksheet.id)?.status === 'open';
+    const status = this.invoices.latestFor(worksheet.id)?.status;
+    return !!status && status !== 'paid';
+  }
+
+  /** What reopening does to the invoice, or why it cannot be done */
+  protected reopenHintKey(worksheet: Worksheet): string {
+    const status = this.invoices.latestFor(worksheet.id)?.status;
+    return status === 'paid' ? 'worksheet.reopenPaid' : status === 'sent' ? 'worksheet.reopenSentHint' : 'worksheet.reopenHint';
   }
 
   /** Editable again; its invoice is hidden (kept, shown again when invoicing again) */
   protected reopen(worksheet: Worksheet): void {
     if (!this.canReopen(worksheet)) return;
-    this.invoices.hideOpenInvoiceOf(worksheet.id);
+    this.invoices.hideInvoiceOf(worksheet.id);
     this.store.reopen(worksheet.id);
   }
 
