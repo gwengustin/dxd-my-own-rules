@@ -1,5 +1,6 @@
 @use 'breakpoints' as bp;
 @use 'choice';
+@use 'shared-border';
 
 :host {
   // Colour of the line (to do, planned, done), also used by the spreading colour below
@@ -23,7 +24,9 @@
   // border + field padding), so the texts of both kinds of lines are aligned
   padding-left: calc(var(--space-400) + var(--stroke-border) + var(--space-400));
   background: var(--line-bg);
-  border: var(--stroke-border) solid var(--color-on-background-faint);
+  // Lines touching each other share one line (see shared-border)
+  border: var(--stroke-border) solid;
+  @include shared-border.line;
   border-radius: var(--radius-200);
   transition: background-color var(--transition-fast);
 }

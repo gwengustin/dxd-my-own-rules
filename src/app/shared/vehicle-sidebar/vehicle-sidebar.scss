@@ -25,7 +25,11 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-800);
-  padding-bottom: var(--space-800);
+  // One line wider on each side than the panel (and back with the padding: the cards stay in
+  // place): the line of the cards, one line longer at the top and on the left (see shared-border),
+  // is not cut by the scrolling edge
+  margin: calc(-1 * var(--stroke-border));
+  padding: var(--stroke-border) var(--stroke-border) calc(var(--space-800) + var(--stroke-border));
   scrollbar-width: none;
 
   &::-webkit-scrollbar {

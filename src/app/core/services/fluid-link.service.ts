@@ -81,6 +81,12 @@ interface Link {
    */
   beside: HTMLElement[];
   besideAt: string;
+  /**
+   * The pills touching an end above or under it (cards of the side panel), whose line goes along
+   * its edge (see `touching`), and where the ends were when they were looked for
+   */
+  touching: HTMLElement[];
+  touchingAt: string;
   path?: SVGPathElement;
   cut?: SVGPathElement;
   mask?: SVGMaskElement;
@@ -181,6 +187,8 @@ export class FluidLinkService {
       under: [],
       beside: [],
       besideAt: '',
+      touching: [],
+      touchingAt: '',
     });
     this.run();
   }
@@ -358,11 +366,15 @@ export class FluidLinkService {
     const ends = link.ends.map((end, i) =>
       end.box ? '' : roundedRect(i === 0 ? shape.l : shape.r, end.overlap ?? 0),
     );
-    // It passes under what is between them (cut out), over the pictures; and under the border of
-    // what is beside the end of an elbow
-    const under = [...link.under, ...(shape.low ? this.beside(link, shape.r) : [])]
+    // It passes under what is between them (cut out), over the pictures; under the border of what
+    // is beside the end of an elbow; and under the line of the pills touching an end
+    const under = [
+      ...link.under,
+      ...(shape.low ? this.beside(link, shape.r) : []),
+      ...this.touching(link, shape),
+    ]
       .filter((element) => element.isConnected)
-      .map((element) => roundedRect(boxOf({ element }), 0));
+      .map((element) => roundedRect(drawnBox(element), 0));
     link.cut!.setAttribute('d', [...ends, ...under].join(' '));
   }
 
@@ -384,6 +396,29 @@ export class FluidLinkService {
     }
     link.beside = [...found];
     return link.beside;
+  }
+
+  /**
+   * The pills touching an end just above or under it (the cards next to the card shown): their
+   * line along its edge is drawn by them (shared-border), the link stays under it. Looked for again
+   * when an end moves
+   */
+  private touching(link: Link, shape: Shape): HTMLElement[] {
+    const at = [shape.l, shape.r].map((box) => [box.left, box.top, box.right, box.bottom].map(Math.round)).join();
+    if (link.touchingAt === at) return link.touching;
+    link.touchingAt = at;
+    const found = new Set<HTMLElement>();
+    [shape.l, shape.r].forEach((box, i) => {
+      const end = link.ends[i].element;
+      const x = (box.left + box.right) / 2;
+      for (const y of [box.top - 0.5, box.bottom + 0.5]) {
+        const hit = document.elementFromPoint(x, y);
+        const pill = hit instanceof HTMLElement ? sharedLinePill(hit, end) : null;
+        if (pill) found.add(pill);
+      }
+    });
+    link.touching = [...found];
+    return link.touching;
   }
 
   private create(link: Link): void {
@@ -657,6 +692,35 @@ function boxOf(end: LinkEnd): LinkBox {
       radius('border-bottom-left-radius'),
     ],
   };
+}
+
+/**
+ * The box an element draws: a pill sharing its line with its neighbours (shared-border) draws it
+ * one line out at the top and on the left, its round corners there one line wider
+ */
+function drawnBox(element: HTMLElement): LinkBox {
+  const box = boxOf({ element });
+  const out = sharedLineOut(element);
+  if (!out) return box;
+  const [tl, tr, br, bl] = box.radii;
+  return { ...box, left: box.left - out, top: box.top - out, radii: [tl + out, tr, br, bl] };
+}
+
+/** How far out of its border box a pill draws its shared line (shared-border); 0 for others */
+function sharedLineOut(element: HTMLElement): number {
+  const style = getComputedStyle(element);
+  if (!style.getPropertyValue('--shared-border-width').trim()) return 0;
+  const line = getComputedStyle(element, '::after');
+  if (line.content === 'none' || line.position !== 'absolute' || line.borderTopStyle !== 'solid') return 0;
+  return Math.max(0, -parseFloat(line.top) - parseFloat(style.borderTopWidth));
+}
+
+/** What is at a point, or its nearest parent, that draws a shared line (not one holding `end`) */
+function sharedLinePill(hit: HTMLElement, end: HTMLElement): HTMLElement | null {
+  for (let element: HTMLElement | null = hit; element && !element.contains(end); element = element.parentElement) {
+    if (sharedLineOut(element)) return element;
+  }
+  return null;
 }
 
 /** Watched: where the element is, and its size (only its position for a shape given by `box`) */

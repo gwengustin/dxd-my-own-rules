@@ -1,4 +1,5 @@
 @use 'breakpoints' as bp;
+@use 'shared-border';
 
 :host {
   display: flex;
@@ -31,9 +32,11 @@
   }
 }
 
+// The plan lines touch each other: one line between them (see shared-border)
 .card {
   background: var(--color-surface);
-  border: var(--stroke-border) solid var(--color-on-background-faint);
+  border: var(--stroke-border) solid;
+  @include shared-border.line;
   border-radius: var(--radius-200);
 }
 

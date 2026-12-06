@@ -1,0 +1,45 @@
+// Pills that touch each other (lines of the worksheet, rows, cards of the side panels, fields)
+// share one line between them. The border keeps its place in the layout, transparent (the sizes
+// and the grid do not change); the line is drawn by ::after over the border box, one line longer
+// at the top and on the left. The top (left) line of a pill then falls on the bottom (right) line
+// of the one before: both are drawn on the same pixels, the later one over the earlier, so no
+// background covers a line and their round corners meet on it, whole.
+//   --shared-border: colour of the line
+//   --shared-border-width: its width (two lines: see strong)
+//   --shared-border-radius: the round corners of the pill (default: --radius-200)
+@mixin line($color: var(--color-on-background-faint)) {
+  --shared-border: #{$color};
+  --shared-border-width: var(--stroke-border);
+  position: relative;
+  border-color: transparent;
+
+  &::after {
+    content: '';
+    position: absolute;
+    // From the padding box: back to the border box, plus one line at the top / on the left
+    inset: calc(-2 * var(--stroke-border)) calc(-1 * var(--stroke-border))
+      calc(-1 * var(--stroke-border)) calc(-2 * var(--stroke-border));
+    border: var(--shared-border-width) solid var(--shared-border);
+    // Round corners on the same centres as the pill's: one line wider where the line goes out (top
+    // left all round, top right up, bottom left to the left), so its background reaches the line
+    // all along the corners
+    border-radius:
+      calc(var(--shared-border-radius, var(--radius-200)) + var(--stroke-border))
+      var(--shared-border-radius, var(--radius-200))
+      var(--shared-border-radius, var(--radius-200))
+      calc(var(--shared-border-radius, var(--radius-200)) + var(--stroke-border)) /
+      calc(var(--shared-border-radius, var(--radius-200)) + var(--stroke-border))
+      calc(var(--shared-border-radius, var(--radius-200)) + var(--stroke-border))
+      var(--shared-border-radius, var(--radius-200))
+      var(--shared-border-radius, var(--radius-200));
+    pointer-events: none;
+  }
+}
+
+// Strong edge (focus, selection, highlight): two lines thick, in that colour, over its neighbours
+// so that their lines do not cover it
+@mixin strong($color: var(--color-on-background)) {
+  --shared-border: #{$color};
+  --shared-border-width: var(--stroke-strong);
+  z-index: 1;
+}
