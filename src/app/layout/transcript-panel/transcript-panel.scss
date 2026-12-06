@@ -74,6 +74,11 @@
 // Listening: the button red (the waves around it: ListeningGrid)
 .speak--listening {
   background: var(--color-error);
+
+  // Still the same red on hover (not the black of the primary buttons)
+  &:hover:not(:disabled) {
+    background: var(--color-error);
+  }
 }
 
 // The answer on its way: three dots rising one after the other
