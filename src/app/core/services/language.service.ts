@@ -22,6 +22,11 @@ export class LanguageService {
     this.use(this.storedLanguage() ?? DEFAULT_LANGUAGE);
   }
 
+  /** The language of the app, also before it is set (from the stored choice): the data is read in it */
+  active(): Language {
+    return this.asSupported(this.current() ?? null) ?? this.storedLanguage() ?? DEFAULT_LANGUAGE;
+  }
+
   use(language: Language): void {
     this.translate.use(language);
     this.document.documentElement.lang = language;

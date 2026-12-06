@@ -120,7 +120,13 @@
     "rollback": "Undo this change",
     "reapply": "Redo this change",
     "rollbackChanged": "Edited since: this change can no longer be undone",
-    "rollbackLocked": "Worksheet invoiced or invoice sent: this change can no longer be undone"
+    "rollbackLocked": "Worksheet invoiced or invoice sent: this change can no longer be undone",
+    "client": "Client {{name}}",
+    "newClient": "New client",
+    "newWorksheet": "New worksheet",
+    "speak": "Speak",
+    "listening": "Listening…",
+    "thinking": "Answer on its way"
   },
   "template": {
     "labour": {

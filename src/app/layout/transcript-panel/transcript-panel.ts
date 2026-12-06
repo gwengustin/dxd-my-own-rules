@@ -27,6 +27,8 @@ import { PanelWidthService } from '../../core/services/panel-width.service';
 import { PanelResize } from '../../shared/panel-resize/panel-resize';
 import { panelLeave } from '../../shared/panel-leave';
 import { todayIso } from '../../core/utils/dates';
+import { DemoScriptService } from '../../core/services/demo-script.service';
+import { ListeningGrid } from '../listening-grid/listening-grid';
 
 interface TranscriptDay {
   date: string;
@@ -41,7 +43,7 @@ interface TranscriptDay {
  */
 @Component({
   selector: 'app-transcript-panel',
-  imports: [DatePipe, TranslatePipe, Icon, Clearable, TranscriptChangeCard, DateFilter, PanelResize, SnapToGrid],
+  imports: [DatePipe, TranslatePipe, Icon, Clearable, TranscriptChangeCard, DateFilter, PanelResize, SnapToGrid, ListeningGrid],
   templateUrl: './transcript-panel.html',
   styleUrl: './transcript-panel.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -71,6 +73,7 @@ export class TranscriptPanel {
     this.leave.start();
   }
   protected readonly transcript = inject(TranscriptService);
+  protected readonly demo = inject(DemoScriptService);
   protected readonly widths = inject(PanelWidthService);
 
   protected readonly query = signal('');
@@ -122,6 +125,14 @@ export class TranscriptPanel {
       requestAnimationFrame(() => {
         scroller.scrollTop = this.transcript.scrollTop ?? scroller.scrollHeight;
       });
+    });
+
+    // A message said now, its words, its answer: the end of the conversation stays in view (at once:
+    // a smooth scroll would break the link of the change shown right after)
+    afterRenderEffect(() => {
+      if (this.transcript.live().length === 0) return;
+      const scroller = this.scroller()?.nativeElement;
+      if (scroller) scroller.scrollTop = scroller.scrollHeight;
     });
   }
 }

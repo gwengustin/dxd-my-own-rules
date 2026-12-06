@@ -1,0 +1,369 @@
+[
+  {
+    "id": "start",
+    "worksheetId": "ws-1006",
+    "said": {
+      "en": "I'm starting on Fabrice's Kia, it has 119,850 kilometres.",
+      "fr": "Je commence la Kia de Fabrice, elle a 119'850 kilomètres."
+    },
+    "reply": {
+      "text": {
+        "en": "Start time and kilometres added to Fabrice's Kia worksheet.",
+        "fr": "Heure de début et kilomètres ajoutés à la fiche de la Kia de Fabrice."
+      },
+      "changes": [
+        {
+          "target": { "type": "worksheet", "id": "ws-1006" },
+          "area": "hours",
+          "labelKey": "worksheet.hours",
+          "before": "{{hours}}",
+          "after": "{{hoursLine}}• {{now}} →",
+          "patch": { "after": { "hours": "{{hoursLine}}• {{now}} →" } }
+        },
+        {
+          "target": { "type": "worksheet", "id": "ws-1006" },
+          "area": "kilometers",
+          "labelKey": "worksheet.kilometers",
+          "before": "",
+          "after": "119'850",
+          "patch": { "after": { "kilometers": "119'850" } }
+        }
+      ]
+    }
+  },
+  {
+    "id": "oil",
+    "worksheetId": "ws-1006",
+    "said": {
+      "en": "Which oil goes in the Kia, and how much?",
+      "fr": "Quelle huile je mets dans la Kia, et combien ?"
+    },
+    "reply": {
+      "text": {
+        "en": "5W/30, 4.2 litres: that is what went in at its last service, on 20 November 2025, with the oil filter 1566.",
+        "fr": "5W/30, 4,2 litres : c'est ce qui a été mis à son dernier service, le 20.11.2025, avec le filtre à huile 1566."
+      },
+      "show": { "target": { "type": "worksheet", "id": "ws-1002" }, "area": "line:engineOil" }
+    }
+  },
+  {
+    "id": "oilDone",
+    "worksheetId": "ws-1006",
+    "said": {
+      "en": "Oil change done with 4.2 litres, oil filter and drain plug washer replaced.",
+      "fr": "Vidange faite avec 4,2 litres, filtre à huile et joint de bouchon changés."
+    },
+    "reply": {
+      "text": {
+        "en": "Engine oil, oil filter and drain plug washer marked as done on Fabrice's Kia worksheet.",
+        "fr": "Huile moteur, filtre à huile et joint de bouchon cochés « Fait » sur la fiche de la Kia de Fabrice."
+      },
+      "changes": [
+        {
+          "target": { "type": "worksheet", "id": "ws-1006" },
+          "area": "line:engineOil",
+          "labelKey": "template.fluids.engineOil",
+          "before": "",
+          "after": "4.2",
+          "statusBefore": "planned",
+          "statusAfter": "done",
+          "patch": { "after": { "done": true, "quantity": "4.2" } }
+        },
+        {
+          "target": { "type": "worksheet", "id": "ws-1006" },
+          "area": "line:oilFilter",
+          "labelKey": "template.parts.oilFilter",
+          "before": "1566",
+          "after": "1566",
+          "statusBefore": "planned",
+          "statusAfter": "done",
+          "patch": { "after": { "done": true } }
+        },
+        {
+          "target": { "type": "worksheet", "id": "ws-1006" },
+          "area": "line:drainPlugWasher",
+          "labelKey": "template.parts.drainPlugWasher",
+          "before": "",
+          "after": "",
+          "statusBefore": "planned",
+          "statusAfter": "done",
+          "patch": { "after": { "done": true } }
+        }
+      ]
+    }
+  },
+  {
+    "id": "call",
+    "worksheetId": "ws-1006",
+    "said": {
+      "en": "I'm taking a call: the front wheels are on, the rear ones are still to do, and the tyre pressure needs checking.",
+      "fr": "Je décroche : roues avant montées, il reste l'arrière, et il faudra contrôler la pression."
+    },
+    "reply": {
+      "text": {
+        "en": "Hours stopped, and noted on the wheel change of Fabrice's Kia: front wheels on, rear ones still to do, tyre pressure to check.",
+        "fr": "Heures arrêtées, et noté sur la pose des roues de la Kia de Fabrice : avant montées, arrière à faire, pression à contrôler."
+      },
+      "changes": [
+        {
+          "target": { "type": "worksheet", "id": "ws-1006" },
+          "area": "hours",
+          "labelKey": "worksheet.hours",
+          "before": "{{hours}}",
+          "after": "{{hours}} {{nowUp}}",
+          "patch": { "after": { "hours": "{{hours}} {{nowUp}}" } }
+        },
+        {
+          "target": { "type": "worksheet", "id": "ws-1006" },
+          "area": "line:wheelChange",
+          "labelKey": "template.labour.wheelChange",
+          "before": "",
+          "after": { "en": "Front on, rear still to do · tyre pressure to check", "fr": "AV montées, reste AR · pression à contrôler" },
+          "statusBefore": "planned",
+          "statusAfter": "planned",
+          "patch": { "after": { "note": { "en": "Front on, rear still to do · tyre pressure to check", "fr": "AV montées, reste AR · pression à contrôler" } } }
+        }
+      ]
+    }
+  },
+  {
+    "id": "jacquet",
+    "said": {
+      "en": "New worksheet for Jacquet, a Golf 7, coming on Monday the 14th for winter tyres and a noise when braking at the front.",
+      "fr": "Nouvelle fiche pour Jacquet, une Golf 7, il vient lundi 14 pour les pneus d'hiver et un bruit au freinage à l'avant."
+    },
+    "reply": {
+      "text": {
+        "en": "Which Jacquet? Mrs Jacquet has a Toyota Yaris and Mr Jacquet an Audi A4: neither has a Golf 7.",
+        "fr": "Quel Jacquet ? Mme Jacquet a une Toyota Yaris et M. Jacquet une Audi A4 : aucun n'a de Golf 7."
+      },
+      "problem": true,
+      "options": [
+        {
+          "label": { "en": "Mrs Jacquet", "fr": "Mme Jacquet" },
+          "reply": {
+            "en": "New worksheet for Mrs Jacquet's Golf 7 on Monday 14 December: winter wheels, and the front brake noise to check.",
+            "fr": "Nouvelle fiche pour la Golf 7 de Mme Jacquet le lundi 14.12 : roues d'hiver, et le bruit au freinage AV à contrôler."
+          },
+          "changes": [
+            {
+              "target": { "type": "worksheet", "id": "ws-1010" },
+              "area": "date",
+              "labelKey": "transcript.newWorksheet",
+              "before": "",
+              "after": "14.12.2026",
+              "patch": {
+                "before": null,
+                "after": {
+                  "id": "ws-1010",
+                  "status": "open",
+                  "kind": "car",
+                  "clientId": "client-7",
+                  "vehicle": "VW Golf 7",
+                  "date": "2026-12-14",
+                  "kilometers": "",
+                  "hours": "",
+                  "comments": "",
+                  "damages": [],
+                  "lines": {
+                    "wheelChange": { "planned": true, "done": false, "note": "", "values": { "season": "winter" } },
+                    "labourOther": { "planned": true, "done": false, "note": "", "values": { "text": { "en": "Front brake noise → check", "fr": "Bruit au freinage AV → contrôler" } } }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "label": { "en": "Mr Jacquet", "fr": "M. Jacquet" },
+          "reply": {
+            "en": "New worksheet for Mr Jacquet's Golf 7 on Monday 14 December: winter wheels, and the front brake noise to check.",
+            "fr": "Nouvelle fiche pour la Golf 7 de M. Jacquet le lundi 14.12 : roues d'hiver, et le bruit au freinage AV à contrôler."
+          },
+          "changes": [
+            {
+              "target": { "type": "worksheet", "id": "ws-1011" },
+              "area": "date",
+              "labelKey": "transcript.newWorksheet",
+              "before": "",
+              "after": "14.12.2026",
+              "patch": {
+                "before": null,
+                "after": {
+                  "id": "ws-1011",
+                  "status": "open",
+                  "kind": "car",
+                  "clientId": "client-8",
+                  "vehicle": "VW Golf 7",
+                  "date": "2026-12-14",
+                  "kilometers": "",
+                  "hours": "",
+                  "comments": "",
+                  "damages": [],
+                  "lines": {
+                    "wheelChange": { "planned": true, "done": false, "note": "", "values": { "season": "winter" } },
+                    "labourOther": { "planned": true, "done": false, "note": "", "values": { "text": { "en": "Front brake noise → check", "fr": "Bruit au freinage AV → contrôler" } } }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "newClient",
+    "answers": "jacquet",
+    "said": {
+      "en": "Neither, it's a new client: Julien Jacquet, their son.",
+      "fr": "Aucun des deux, c'est un nouveau client : Julien Jacquet, leur fils."
+    },
+    "reply": {
+      "text": {
+        "en": "New client Julien Jacquet with his VW Golf 7, and his worksheet for Monday 14 December: winter wheels, and the front brake noise to check.",
+        "fr": "Nouveau client Julien Jacquet avec sa VW Golf 7, et sa fiche du lundi 14.12 : roues d'hiver, et le bruit au freinage AV à contrôler."
+      },
+      "changes": [
+        {
+          "target": { "type": "client", "id": "client-9" },
+          "area": "name",
+          "labelKey": "transcript.newClient",
+          "before": "",
+          "after": "Julien Jacquet · VW Golf 7",
+          "patch": {
+            "before": null,
+            "after": {
+              "id": "client-9",
+              "name": "Julien Jacquet",
+              "address": { "street": "", "postcode": "", "city": "" },
+              "rateId": "standard",
+              "vehicles": [
+                {
+                  "id": "vehicle-10",
+                  "name": "VW Golf 7",
+                  "plate": "",
+                  "kind": "car",
+                  "registrationImage": null,
+                  "registrationNote": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "target": { "type": "worksheet", "id": "ws-1009" },
+          "area": "date",
+          "labelKey": "transcript.newWorksheet",
+          "before": "",
+          "after": "14.12.2026",
+          "patch": {
+            "before": null,
+            "after": {
+              "id": "ws-1009",
+              "status": "open",
+              "kind": "car",
+              "clientId": "client-9",
+              "vehicle": "VW Golf 7",
+              "date": "2026-12-14",
+              "kilometers": "",
+              "hours": "",
+              "comments": "",
+              "damages": [],
+              "lines": {
+                "wheelChange": { "planned": true, "done": false, "note": "", "values": { "season": "winter" } },
+                "labourOther": { "planned": true, "done": false, "note": "", "values": { "text": { "en": "Front brake noise → check", "fr": "Bruit au freinage AV → contrôler" } } }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "where",
+    "worksheetId": "ws-1006",
+    "said": {
+      "en": "Back on the Kia. Where was I?",
+      "fr": "Je reprends la Kia. Où j'en étais ?"
+    },
+    "reply": {
+      "text": {
+        "en": "Hours started again. On Fabrice's Kia, the oil change is done; the front wheels are on, the rear ones are still to do, and the tyre pressure needs checking. Still planned: air and cabin filters, brake fluid, washer fluid and the rear brakes.",
+        "fr": "Heures relancées. Sur la Kia de Fabrice, la vidange est faite ; les roues avant sont montées, il reste l'arrière, et la pression est à contrôler. Encore prévu : filtres à air et habitacle, liquide de frein, lave-glace et freins AR."
+      },
+      "changes": [
+        {
+          "target": { "type": "worksheet", "id": "ws-1006" },
+          "area": "hours",
+          "labelKey": "worksheet.hours",
+          "before": "{{hours}}",
+          "after": "{{hoursLine}}• {{now}} →",
+          "patch": { "after": { "hours": "{{hoursLine}}• {{now}} →" } }
+        }
+      ],
+      "show": { "target": { "type": "worksheet", "id": "ws-1006" }, "area": "line:wheelChange" }
+    }
+  },
+  {
+    "id": "wheelsDone",
+    "worksheetId": "ws-1006",
+    "said": {
+      "en": "Wheels done, tyre pressure checked.",
+      "fr": "Roues finies, pression contrôlée."
+    },
+    "reply": {
+      "text": {
+        "en": "Wheel change marked as done on Fabrice's Kia worksheet, and its note updated.",
+        "fr": "Pose des roues cochée « Fait » sur la fiche de la Kia de Fabrice, et sa note mise à jour."
+      },
+      "changes": [
+        {
+          "target": { "type": "worksheet", "id": "ws-1006" },
+          "area": "line:wheelChange",
+          "labelKey": "template.labour.wheelChange",
+          "before": { "en": "Front on, rear still to do · tyre pressure to check", "fr": "AV montées, reste AR · pression à contrôler" },
+          "after": { "en": "Tyre pressure checked", "fr": "Pression contrôlée" },
+          "statusBefore": "planned",
+          "statusAfter": "done",
+          "patch": { "after": { "done": true, "note": { "en": "Tyre pressure checked", "fr": "Pression contrôlée" } } }
+        }
+      ]
+    }
+  },
+  {
+    "id": "cabinFilter",
+    "worksheetId": "ws-1006",
+    "said": {
+      "en": "I'm missing the cabin filter for the Kia, add it to the shopping list.",
+      "fr": "Il me manque le filtre habitacle de la Kia, mets-le aux achats."
+    },
+    "reply": {
+      "text": {
+        "en": "Cabin air filter for Fabrice's Kia added to the shopping list.",
+        "fr": "Filtre habitacle pour la Kia de Fabrice ajouté à la liste d'achats."
+      },
+      "changes": [
+        {
+          "target": { "type": "shopping-list", "id": "sl-15" },
+          "area": "item:sl-15",
+          "labelKey": "shoppingList.item",
+          "before": "",
+          "after": { "en": "1 × Cabin air filter · Kia Ceed 1.5 T-GDi – Fabrice Favre", "fr": "1 × Filtre habitacle · Kia Ceed 1.5 T-GDi – Fabrice Favre" },
+          "patch": {
+            "before": null,
+            "after": {
+              "id": "sl-15",
+              "label": { "en": "Cabin air filter", "fr": "Filtre habitacle" },
+              "quantity": 1,
+              "addedAt": "{{nowIso}}",
+              "clientId": "client-1",
+              "vehicleId": "vehicle-1",
+              "ordered": false
+            }
+          }
+        }
+      ]
+    }
+  }
+]

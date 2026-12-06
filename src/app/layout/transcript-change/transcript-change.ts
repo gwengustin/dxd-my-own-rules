@@ -57,15 +57,18 @@ export class TranscriptChangeCard {
     else this.rollback.rollback(this.change());
   }
 
-  protected targetIcon(): 'invoice' | 'tool' | 'cart' {
-    const type = this.change().target.type;
-    return type === 'invoice' ? 'invoice' : type === 'shopping-list' ? 'cart' : 'tool';
+  protected targetIcon(): 'invoice' | 'tool' | 'cart' | 'person' {
+    const icons = { invoice: 'invoice', 'shopping-list': 'cart', client: 'person', worksheet: 'tool' } as const;
+    return icons[this.change().target.type];
   }
 
-  /** What a change is about: "Kia Ceed – Fabrice Favre" or the invoice number */
+  /** What a change is about: "Kia Ceed – Fabrice Favre", the invoice number or the client */
   protected targetLabel(): { key: string; params: Record<string, string> } {
     if (this.change().target.type === 'shopping-list') {
       return { key: 'transcript.shoppingList', params: {} };
+    }
+    if (this.change().target.type === 'client') {
+      return { key: 'transcript.client', params: { name: this.clients.nameOf(this.change().target.id) } };
     }
     if (this.change().target.type === 'invoice') {
       return { key: 'transcript.invoice', params: { number: this.invoices.getById(this.change().target.id)?.number ?? '' } };

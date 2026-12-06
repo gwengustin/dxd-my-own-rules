@@ -31,10 +31,8 @@ export class HighlightService {
     const request = ++this.request;
     // Another page has its own transcript panel: the card is found there again by its name
     const card = from?.closest('[data-change]')?.getAttribute('data-change');
-    const route =
-      target.type === 'shopping-list'
-        ? ['/shopping-list']
-        : [target.type === 'worksheet' ? '/worksheets' : '/invoices', target.id];
+    const pages = { worksheet: '/worksheets', invoice: '/invoices', client: '/clients' } as const;
+    const route = target.type === 'shopping-list' ? ['/shopping-list'] : [pages[target.type], target.id];
     await this.router.navigate(route);
     const element = await this.find(area);
     if (!element || request !== this.request) return;

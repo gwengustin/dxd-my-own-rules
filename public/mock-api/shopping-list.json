@@ -1,14 +1,16 @@
 [
-  { "id": "sl-1", "label": "Brake pads (front)", "quantity": 1, "addedAt": "2026-10-28T09:10:00", "clientId": "client-3", "vehicleId": "vehicle-3", "ordered": true },
-  { "id": "sl-2", "label": "Brake discs (front)", "quantity": 2, "addedAt": "2026-10-28T09:11:00", "clientId": "client-3", "vehicleId": "vehicle-3", "ordered": true },
-  { "id": "sl-3", "label": "Drain plug washer", "quantity": 5, "addedAt": "2026-10-30T14:02:00", "ordered": true },
-  { "id": "sl-4", "label": "Brake fluid DOT 4", "quantity": 1, "addedAt": "2026-11-02T08:45:00", "ordered": true },
-  { "id": "sl-5", "label": "Chain kit 520", "quantity": 1, "addedAt": "2026-11-03T16:20:00", "clientId": "client-2", "vehicleId": "vehicle-2", "ordered": true },
-  { "id": "sl-6", "label": "Oil filter", "quantity": 2, "addedAt": "2026-11-05T10:30:00", "clientId": "client-1", "vehicleId": "vehicle-1", "ordered": false },
-  { "id": "sl-7", "label": "Engine oil 5W30 (5 L)", "quantity": 1, "addedAt": "2026-11-05T10:31:00", "clientId": "client-1", "vehicleId": "vehicle-1", "ordered": false },
-  { "id": "sl-8", "label": "Winter tyres 205/55 R16", "quantity": 4, "addedAt": "2026-11-06T11:15:00", "clientId": "client-6", "vehicleId": "vehicle-6", "ordered": false },
-  { "id": "sl-9", "label": "Engine coolant −35°C", "quantity": 2, "addedAt": "2026-11-10T09:00:00", "ordered": false },
-  { "id": "sl-10", "label": "Windshield washer fluid (winter)", "quantity": 4, "addedAt": "2026-11-10T09:01:00", "ordered": false },
-  { "id": "sl-11", "label": "Brake cleaner spray", "quantity": 3, "addedAt": "2026-11-12T17:40:00", "ordered": false },
-  { "id": "sl-12", "label": "Air filter", "quantity": 1, "addedAt": "2026-11-16T08:30:03", "clientId": "client-1", "vehicleId": "vehicle-1", "ordered": false }
+  { "id": "sl-1", "label": { "en": "Brake pads (front)", "fr": "Plaquettes de frein (avant)" }, "quantity": 1, "addedAt": "2026-11-02T09:10:00", "clientId": "client-3", "vehicleId": "vehicle-3", "ordered": true },
+  { "id": "sl-2", "label": { "en": "Brake discs (front)", "fr": "Disques de frein (avant)" }, "quantity": 2, "addedAt": "2026-11-02T09:11:00", "clientId": "client-3", "vehicleId": "vehicle-3", "ordered": true },
+  { "id": "sl-3", "label": { "en": "Drain plug washer", "fr": "Joint de bouchon de vidange" }, "quantity": 5, "addedAt": "2026-11-03T14:02:00", "ordered": true },
+  { "id": "sl-4", "label": { "en": "Brake fluid DOT 4", "fr": "Liquide de frein DOT 4" }, "quantity": 1, "addedAt": "2026-11-03T14:05:00", "ordered": true },
+  { "id": "sl-8", "label": { "en": "Winter tyres 215/65 R16C", "fr": "Pneus hiver 215/65 R16C" }, "quantity": 2, "addedAt": "2026-11-30T11:15:00", "clientId": "client-6", "vehicleId": "vehicle-6", "ordered": true },
+  { "id": "sl-6", "label": { "en": "Oil filter", "fr": "Filtre à huile" }, "quantity": 1, "addedAt": "2026-12-07T10:30:00", "clientId": "client-1", "vehicleId": "vehicle-1", "ordered": true },
+  { "id": "sl-7", "label": { "en": "Engine oil 5W/30 (5 L)", "fr": "Huile moteur 5W/30 (5 L)" }, "quantity": 1, "addedAt": "2026-12-07T10:31:00", "clientId": "client-1", "vehicleId": "vehicle-1", "ordered": true },
+  { "id": "sl-9", "label": { "en": "Engine coolant −35°C", "fr": "Liquide de refroidissement −35°C" }, "quantity": 2, "addedAt": "2026-12-07T10:40:00", "ordered": false },
+  { "id": "sl-10", "label": { "en": "Windshield washer fluid (winter)", "fr": "Lave-glace (hiver)" }, "quantity": 4, "addedAt": "2026-12-07T10:41:00", "ordered": false },
+  { "id": "sl-11", "label": { "en": "Brake cleaner spray", "fr": "Nettoyant freins en spray" }, "quantity": 3, "addedAt": "2026-12-08T17:40:00", "ordered": false },
+  { "id": "sl-12", "label": { "en": "Air filter", "fr": "Filtre à air" }, "quantity": 1, "addedAt": "2026-12-09T09:25:03", "clientId": "client-1", "vehicleId": "vehicle-1", "ordered": false },
+  { "id": "sl-5", "label": { "en": "Chain kit 520 15/43", "fr": "Kit chaîne 520 15/43" }, "quantity": 1, "addedAt": "2026-12-10T16:40:03", "clientId": "client-2", "vehicleId": "vehicle-2", "ordered": false },
+  { "id": "sl-13", "label": { "en": "Battery", "fr": "Batterie" }, "quantity": 1, "addedAt": "2026-12-10T16:40:03", "clientId": "client-2", "vehicleId": "vehicle-2", "ordered": false },
+  { "id": "sl-14", "label": { "en": "Brake pads (front)", "fr": "Plaquettes de frein (avant)" }, "quantity": 1, "addedAt": "2026-12-10T16:40:03", "clientId": "client-2", "vehicleId": "vehicle-2", "ordered": false }
 ]

@@ -5,24 +5,30 @@
     "kind": "car",
     "clientId": "client-1",
     "vehicle": "Kia Ceed 1.5 T-GDi",
-    "date": "2026-11-06",
-    "kilometers": "119",
-    "hours": "• 20h → 21h\n• 11h → 12h\n• 13h15 →",
-    "comments": "• Niv. d'huile au mini avant la vidange !\n• 225/45 R17 été → saison\n• Frein AR → expertise",
+    "date": "2026-12-11",
+    "kilometers": "",
+    "hours": "",
+    "comments": {
+      "en": "• Oil level at minimum before the oil change!\n• 225/45 R17 summer tyres → storage\n• Rear brakes → inspection",
+      "fr": "• Niv. d'huile au mini avant la vidange !\n• 225/45 R17 été → saison\n• Frein AR → expertise"
+    },
     "damages": [],
     "lines": {
       "service": {
         "planned": true,
         "done": false,
-        "note": "sans les bougies",
+        "note": {
+          "en": "without the spark plugs",
+          "fr": "sans les bougies"
+        },
         "values": {
-          "km": "120000",
+          "km": "120'000",
           "size": "big"
         }
       },
       "wheelChange": {
         "planned": true,
-        "done": true,
+        "done": false,
         "note": "",
         "values": {
           "season": "winter"
@@ -33,7 +39,10 @@
         "done": false,
         "note": "",
         "values": {
-          "text": "Nettoyés + graissés frein AR"
+          "text": {
+            "en": "Clean + grease rear brakes",
+            "fr": "Nettoyage + graissage freins AR"
+          }
         }
       },
       "drainPlugWasher": {
@@ -44,7 +53,7 @@
       },
       "oilFilter": {
         "planned": true,
-        "done": true,
+        "done": false,
         "note": "1566",
         "values": {}
       },
@@ -62,12 +71,12 @@
       },
       "engineOil": {
         "planned": true,
-        "done": true,
+        "done": false,
         "note": "",
         "values": {
-          "grade": "5W30"
+          "grade": "5W/30"
         },
-        "quantity": "3.50"
+        "quantity": ""
       },
       "washerFluid": {
         "planned": true,
@@ -76,7 +85,7 @@
         "values": {
           "season": "winter"
         },
-        "quantity": "1.5"
+        "quantity": ""
       },
       "brakeFluid": {
         "planned": true,
@@ -94,7 +103,7 @@
     "kind": "car",
     "clientId": "client-6",
     "vehicle": "Bus",
-    "date": "2026-11-04",
+    "date": "2026-12-11",
     "kilometers": "",
     "hours": "",
     "comments": "",
@@ -103,9 +112,20 @@
       "wheelChange": {
         "planned": true,
         "done": false,
-        "note": "Pression checkée, mais doute sur roue avant droite",
+        "note": "",
         "values": {
           "season": "winter"
+        }
+      },
+      "tyreFitting": {
+        "planned": true,
+        "done": false,
+        "note": {
+          "en": "Front",
+          "fr": "AV"
+        },
+        "values": {
+          "quantity": "2"
         }
       }
     }
@@ -116,12 +136,34 @@
     "kind": "motorcycle",
     "clientId": "client-2",
     "vehicle": "Ducati Monster 937",
-    "date": null,
-    "kilometers": "",
+    "date": "2026-12-10",
+    "kilometers": "29'640",
     "hours": "",
-    "comments": "",
+    "comments": {
+      "en": "• Rust on the screws",
+      "fr": "• Rouille sur la visserie"
+    },
     "damages": [],
     "lines": {
+      "service": {
+        "planned": true,
+        "done": false,
+        "note": "",
+        "values": {
+          "km": "30'000",
+          "size": "big"
+        }
+      },
+      "brakes": {
+        "planned": true,
+        "done": false,
+        "note": "",
+        "values": {
+          "axle": [
+            "front"
+          ]
+        }
+      },
       "drainPlugWasher": {
         "planned": true,
         "done": false,
@@ -151,7 +193,10 @@
         "done": false,
         "note": "",
         "values": {
-          "text": "Douille roues AR 55/12"
+          "text": {
+            "en": "Rear wheel bushing 55/12",
+            "fr": "Douille roue AR 55/12"
+          }
         }
       },
       "partsOther~2": {
@@ -159,7 +204,18 @@
         "done": false,
         "note": "",
         "values": {
-          "text": "Crache barre / tampons ?"
+          "text": {
+            "en": "Crash bars / frame sliders?",
+            "fr": "Crash bar / tampons ?"
+          }
+        }
+      },
+      "engineOil": {
+        "planned": true,
+        "done": false,
+        "note": "",
+        "values": {
+          "grade": "15W/50"
         }
       }
     }
@@ -181,7 +237,10 @@
         "done": true,
         "note": "",
         "values": {
-          "text": "Contrôle du train avant"
+          "text": {
+            "en": "Front suspension check",
+            "fr": "Contrôle du train avant"
+          }
         }
       },
       "smallSupplies": {
@@ -199,15 +258,21 @@
     "clientId": "client-3",
     "vehicle": "Peugeot 308 SW",
     "date": "2026-11-05",
-    "kilometers": "120 450",
-    "hours": "• 14h → 15h freins AV\n• 16h15 → 16h45 purge",
+    "kilometers": "120'450",
+    "hours": {
+      "en": "• 14:00 → 15:00 front brakes\n• 16:15 → 16:45 bleeding",
+      "fr": "• 14h → 15h freins AV\n• 16h15 → 16h45 purge"
+    },
     "comments": "",
     "damages": [],
     "lines": {
       "brakes": {
         "planned": true,
         "done": true,
-        "note": "Disques au minimum, à contrôler à la prochaine expertise",
+        "note": {
+          "en": "Rear pads at 30%, to check at the next inspection",
+          "fr": "Plaquettes AR à 30 %, à contrôler à la prochaine expertise"
+        },
         "values": {
           "axle": [
             "front"
@@ -221,13 +286,35 @@
         "values": {
           "grade": "DOT 4"
         },
-        "quantity": "0.1"
+        "quantity": "0.5"
       },
       "smallSupplies": {
         "planned": true,
         "done": true,
         "note": "",
         "values": {}
+      },
+      "partsOther": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "text": {
+            "en": "Front brake discs",
+            "fr": "Disques de frein AV"
+          }
+        }
+      },
+      "partsOther~2": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "text": {
+            "en": "Front brake pads",
+            "fr": "Plaquettes de frein AV"
+          }
+        }
       }
     }
   },
@@ -239,7 +326,10 @@
     "vehicle": "VW Golf 8 Variant",
     "date": "2026-11-05",
     "kilometers": "54'900",
-    "hours": "• 8h → 8h30 roues hiver\n• 9h → 10h géométrie + essai",
+    "hours": {
+      "en": "• 8:00 → 8:30 winter wheels\n• 9:00 → 10:00 alignment + test drive",
+      "fr": "• 8h → 8h30 roues hiver\n• 9h → 10h géométrie + essai"
+    },
     "comments": "",
     "damages": [],
     "lines": {
@@ -282,8 +372,14 @@
     "vehicle": "Honda CB 500 X",
     "date": "2026-11-01",
     "kilometers": "12'030",
-    "hours": "• 10h → 10h30\n• 11h15 → 11h45 pneus",
-    "comments": "• Kit chaîne usé : à changer à la prochaine intervention",
+    "hours": {
+      "en": "• 10:00 → 10:30\n• 11:15 → 11:45 tyres",
+      "fr": "• 10h → 10h30\n• 11h15 → 11h45 pneus"
+    },
+    "comments": {
+      "en": "• Chain kit worn: to replace next time",
+      "fr": "• Kit chaîne usé : à changer à la prochaine intervention"
+    },
     "damages": [],
     "lines": {
       "tyreFitting": {
@@ -317,16 +413,22 @@
     "kind": "car",
     "clientId": "client-1",
     "vehicle": "Kia Ceed 1.5 T-GDi",
-    "date": "2026-10-25",
+    "date": "2025-11-20",
     "kilometers": "103'886",
     "hours": "",
-    "comments": "• Niveau d'huile à contrôler tous les 5'000 km !\n• Service tous les 15'000 km ou 1 année.",
+    "comments": {
+      "en": "• Check the oil level every 5'000 km!\n• Service every 15'000 km or every year.",
+      "fr": "• Niveau d'huile à contrôler tous les 5'000 km !\n• Service tous les 15'000 km ou 1 année."
+    },
     "damages": [],
     "lines": {
       "service": {
         "planned": true,
         "done": true,
-        "note": "sans les bougies",
+        "note": {
+          "en": "without the spark plugs",
+          "fr": "sans les bougies"
+        },
         "values": {
           "km": "105'000",
           "size": "small"
@@ -337,7 +439,7 @@
         "done": true,
         "note": "",
         "values": {
-          "season": "summer"
+          "season": "winter"
         }
       },
       "inspectionPreparation": {
@@ -349,7 +451,10 @@
       "brakes": {
         "planned": true,
         "done": true,
-        "note": "Disques avant au minimum",
+        "note": {
+          "en": "Front discs at minimum",
+          "fr": "Disques avant au minimum"
+        },
         "values": {
           "axle": [
             "front"
@@ -367,7 +472,10 @@
         "done": true,
         "note": "",
         "values": {
-          "text": "Remplacement des ampoules des feux avant"
+          "text": {
+            "en": "Headlight bulbs replaced",
+            "fr": "Remplacement des ampoules des feux avant"
+          }
         }
       },
       "labourOther~2": {
@@ -375,7 +483,27 @@
         "done": true,
         "note": "",
         "values": {
-          "text": "Diagnostic du voyant moteur et effacement des défauts"
+          "text": {
+            "en": "Engine warning light diagnosis, fault codes cleared",
+            "fr": "Diagnostic du voyant moteur et effacement des défauts"
+          }
+        }
+      },
+      "oilFilter": {
+        "planned": true,
+        "done": true,
+        "note": "1566",
+        "values": {}
+      },
+      "partsOther": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "text": {
+            "en": "Front brake pads",
+            "fr": "Plaquettes de frein AV"
+          }
         }
       },
       "engineOil": {
@@ -383,9 +511,9 @@
         "done": true,
         "note": "",
         "values": {
-          "grade": "5W/30 spécial VX LL"
+          "grade": "5W/30"
         },
-        "quantity": "3.5"
+        "quantity": "4.2"
       },
       "engineCoolant": {
         "planned": true,
@@ -399,18 +527,9 @@
         "done": true,
         "note": "",
         "values": {
-          "season": "summer"
+          "season": "winter"
         },
         "quantity": "2"
-      },
-      "brakeFluid": {
-        "planned": true,
-        "done": true,
-        "note": "",
-        "values": {
-          "grade": "DOT 4"
-        },
-        "quantity": "1"
       },
       "smallSupplies": {
         "planned": true,
@@ -429,7 +548,10 @@
     "date": "2026-10-24",
     "kilometers": "61'240",
     "hours": "",
-    "comments": "• Pneus avant à remplacer avant le printemps",
+    "comments": {
+      "en": "• Front winter tyres worn: to replace at the next fitting",
+      "fr": "• Pneus hiver avant usés : à remplacer au prochain montage"
+    },
     "damages": [],
     "lines": {
       "service": {
@@ -441,13 +563,23 @@
           "size": "big"
         }
       },
-      "wheelChange": {
+      "oilFilter": {
         "planned": true,
         "done": true,
         "note": "",
-        "values": {
-          "season": "winter"
-        }
+        "values": {}
+      },
+      "airFilter": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      },
+      "cabinAirFilter": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
       },
       "engineOil": {
         "planned": true,
@@ -484,7 +616,10 @@
     "date": "2026-10-20",
     "kilometers": "45'310",
     "hours": "",
-    "comments": "• Prochain service à 60'000 km",
+    "comments": {
+      "en": "• Next service at 60'000 km",
+      "fr": "• Prochain service à 60'000 km"
+    },
     "damages": [],
     "lines": {
       "service": {
@@ -497,6 +632,12 @@
         }
       },
       "technicalInspection": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {}
+      },
+      "oilFilter": {
         "planned": true,
         "done": true,
         "note": "",
@@ -537,7 +678,10 @@
     "date": "2026-10-20",
     "kilometers": "128'760",
     "hours": "",
-    "comments": "• Disques arrière à surveiller",
+    "comments": {
+      "en": "• Rear discs to watch",
+      "fr": "• Disques arrière à surveiller"
+    },
     "damages": [],
     "lines": {
       "brakes": {
@@ -556,6 +700,28 @@
         "note": "",
         "values": {
           "season": "winter"
+        }
+      },
+      "partsOther": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "text": {
+            "en": "Front brake discs",
+            "fr": "Disques de frein AV"
+          }
+        }
+      },
+      "partsOther~2": {
+        "planned": true,
+        "done": true,
+        "note": "",
+        "values": {
+          "text": {
+            "en": "Front brake pads",
+            "fr": "Plaquettes de frein AV"
+          }
         }
       },
       "brakeFluid": {
@@ -584,7 +750,10 @@
     "date": "2026-10-15",
     "kilometers": "18'450",
     "hours": "",
-    "comments": "• Niveau d'huile à contrôler tous les 5'000 km",
+    "comments": {
+      "en": "• Front pads at 50%",
+      "fr": "• Plaquettes avant à 50 %"
+    },
     "damages": [],
     "lines": {
       "service": {
@@ -594,14 +763,6 @@
         "values": {
           "km": "20'000",
           "size": "small"
-        }
-      },
-      "labourOther": {
-        "planned": true,
-        "done": true,
-        "note": "",
-        "values": {
-          "text": "Contrôle, nettoyage et réglage de la chaîne"
         }
       },
       "oilFilter": {
@@ -621,7 +782,10 @@
         "done": true,
         "note": "",
         "values": {
-          "grade": "10W/40 moto"
+          "grade": {
+            "en": "10W/40 motorcycle",
+            "fr": "10W/40 moto"
+          }
         },
         "quantity": "3.50"
       },

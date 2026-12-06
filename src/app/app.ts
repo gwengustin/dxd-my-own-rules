@@ -4,6 +4,7 @@ import { AppHeader } from './layout/app-header/app-header';
 import { FluidLinks } from './layout/fluid-links/fluid-links';
 import { DesignTokensService } from './core/services/design-tokens.service';
 import { GridService } from './core/services/grid.service';
+import { DemoScriptService } from './core/services/demo-script.service';
 
 @Component({
   selector: 'app-root',
@@ -24,4 +25,7 @@ export class App {
 
   /** The layout grid fitted to the window width, from the start */
   private readonly grid = inject(GridService);
+
+  /** Scripted demo of the vocal notes: Page Down (presentation remote) on every page */
+  private readonly demo = inject(DemoScriptService);
 }

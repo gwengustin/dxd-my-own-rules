@@ -79,13 +79,20 @@
               @let choice = transcript.choice(message);
               <div class="message message--assistant" [class.message--problem]="problem">
                 <div class="message__body">
+                  @if (message.pending) {
+                    <p class="thinking" [attr.aria-label]="'transcript.thinking' | translate">
+                      <span></span><span></span><span></span>
+                    </p>
+                  }
                   @if (problem) {
                     <p class="message__no-action text-small text-strong">
                       <app-icon name="close" />
                       {{ 'transcript.noAction' | translate }}
                     </p>
                   }
-                  <p>{{ transcript.text(message) }}</p>
+                  @if (!message.pending) {
+                    <p>{{ transcript.text(message) }}</p>
+                  }
                   <!-- Not understood: the two most likely answers (what they change is applied), or
                        just marked as read -->
                   @if (problem) {
@@ -124,6 +131,25 @@
       } @empty {
         <p class="empty text-secondary">{{ 'transcript.empty' | translate }}</p>
       }
+    </div>
+
+    <!-- Listening: waves on the grid, from the button to speak -->
+    <app-listening-grid [active]="demo.listening()" [origin]="speakButton" />
+
+    <!-- Speak: plays the next step of the scripted demo (DemoScriptService); again while listening:
+         what was said at once -->
+    <div class="panel__foot">
+      <button
+        #speakButton
+        type="button"
+        class="button button--primary speak"
+        [class.speak--listening]="demo.listening()"
+        [disabled]="!demo.listening() && (demo.playing() || !demo.hasNext())"
+        (click)="demo.next()"
+      >
+        <app-icon name="mic" />
+        {{ (demo.listening() ? 'transcript.listening' : 'transcript.speak') | translate }}
+      </button>
     </div>
   </aside>
 }

@@ -97,6 +97,16 @@ export class WorksheetStore {
     this._worksheets.update((list) => list.filter((worksheet) => worksheet.id !== id));
   }
 
+  /** A worksheet created by the assistant, or back after it was rolled back (one undo step) */
+  restore(worksheet: Worksheet): void {
+    this.history.record();
+    this._worksheets.update((list) =>
+      list.some((current) => current.id === worksheet.id)
+        ? list.map((current) => (current.id === worksheet.id ? worksheet : current))
+        : [worksheet, ...list],
+    );
+  }
+
   update(id: string, changes: Partial<Omit<Worksheet, 'id' | 'lines'>>): void {
     this.patch(id, (worksheet) => ({ ...worksheet, ...changes }));
     // Once invoiced, the worksheet is locked: undo must not bring it back to open

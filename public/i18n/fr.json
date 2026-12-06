@@ -120,7 +120,13 @@
     "rollback": "Annuler ce changement",
     "reapply": "Rétablir ce changement",
     "rollbackChanged": "Modifié depuis : ce changement ne peut plus être annulé",
-    "rollbackLocked": "Fiche facturée ou facture envoyée : ce changement ne peut plus être annulé"
+    "rollbackLocked": "Fiche facturée ou facture envoyée : ce changement ne peut plus être annulé",
+    "client": "Client {{name}}",
+    "newClient": "Nouveau client",
+    "newWorksheet": "Nouvelle fiche",
+    "speak": "Parler",
+    "listening": "J’écoute…",
+    "thinking": "Réponse en cours"
   },
   "template": {
     "labour": {

@@ -1,6 +1,6 @@
-/** Worksheet or invoice changed by the assistant */
+/** Worksheet, invoice, shopping list or client changed by the assistant */
 export interface TranscriptTarget {
-  type: 'worksheet' | 'invoice' | 'shopping-list';
+  type: 'worksheet' | 'invoice' | 'shopping-list' | 'client';
   id: string;
 }
 
@@ -28,8 +28,10 @@ export interface TranscriptChange {
  * Raw values of a change: `before` restores the previous state (rollback), `after` applies the
  * change again.
  * - worksheet: its changed fields (area "hours"…), or those of the line state (area "line:<key>");
+ *   a worksheet created: the whole worksheet, null = not there (the area is only what is shown);
  * - invoice: the changed fields of the item (area "item:<id>");
- * - shopping list: the whole item, null = not on the list.
+ * - shopping list: the whole item, null = not on the list;
+ * - client (created): the whole client, null = not there.
  */
 export interface TranscriptPatch {
   before: Record<string, unknown> | null;
@@ -72,4 +74,6 @@ export interface TranscriptMessage {
   options?: TranscriptOption[];
   /** User messages: the question of the assistant they answer (said right after it) */
   answers?: string;
+  /** Assistant replies: on their way (dots, before the answer) */
+  pending?: boolean;
 }
