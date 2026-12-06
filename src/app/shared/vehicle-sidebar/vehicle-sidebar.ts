@@ -63,7 +63,7 @@ export interface VehicleCardGroup {
   /** Translation key of the group heading; the first group (open items) has none in the design */
   titleKey: string | null;
   cards: VehicleCard[];
-  /** Done items (invoiced worksheets, paid invoices): the tab of the title opens the group, closed at first */
+  /** Done items (invoiced worksheets, paid invoices, archived clients): the tab of the title opens the group, closed at first */
   collapsible?: boolean;
 }
 

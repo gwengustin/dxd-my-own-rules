@@ -752,8 +752,8 @@ button {
 // Groups of rows and their rows (client page, shopping list; shown in the design system page)
 // ---------------------------------------------------------------------------
 
-// A titled group of rows, like a section of the worksheet ("Labour" and its lines): a grey title
-// tab on top of its rows, which touch each other on a grey ground filling the gaps between their
+// A titled group of rows: its title on top of its rows (a grey title tab joined to them when the
+// group opens / closes, like a section of the worksheet), which touch each other on a grey ground filling the gaps between their
 // round ends; the gaps on the edges stay open (the ground is one cell in from them)
 .row-group {
   display: flex;
@@ -768,20 +768,45 @@ button {
   gap: 0 var(--space-400);
 }
 
-// With rows under it, the tab is joined to them (fillet.tab-join)
+// A tab (group that opens / closes) with rows under it is joined to them (fillet.tab-join); a
+// plain title (.group-title) is not
 .row-group__title {
   position: relative;
   margin: 0;
   display: inline-flex;
 
-  .row-group:has(.row-group__rows:not([hidden]) > *) & {
+  .row-group:has(.row-group__rows:not([hidden]) > *) &:has(.title-tab) {
     @include fillet.tab-join;
+  }
+
+  // A plain title: on the whole width, to be centred over the rows
+  &:has(> .group-title) {
+    flex: 1;
   }
 }
 
+// Title of a group that does not open / close (a day of the shopping list, the vehicles, worksheets
+// and invoices of a client, a group of the side panel): only the subheading, no grey tab (kept for
+// the groups that open / close: .title-tab-toggle). One cell high, centred over its rows (like the
+// day of the transcript)
+.group-title {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--cell-size);
+  text-align: center;
+  padding-inline: var(--space-400);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-subheading);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-heading);
+  text-rendering: geometricPrecision;
+}
+
 // ---------------------------------------------------------------------------
-// Title tab: the title of a group of lines (section of the worksheet, group of the side panel,
-// group of rows). A grey pill in the title font, its width rounded up to whole grid cells
+// Title tab: the title of a group of lines that opens / closes (section of the worksheet, done
+// group of the side panel); a group that does not has a plain title (.group-title). A grey pill in the title font, its width rounded up to whole grid cells
 // (appSnap="inline"); a group that opens / closes has a round grey tab with an arrow touching
 // it, both in one button (.title-tab-toggle): chevron-down when open, chevron-up when closed. Joined to its
 // lines: fillet.tab-join

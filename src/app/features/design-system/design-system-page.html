@@ -720,15 +720,11 @@
           {{ 'designSystem.components.listRows' | translate }}
         </h2>
         <p class="usage">{{ 'designSystem.samples.listRowsUsage' | translate }}</p>
-        <!-- The title tab with its arrow (global .title-tab-toggle), joined to its rows: the same
-             as the sections of a worksheet and the groups of the side panel -->
+        <!-- A plain title (global .group-title): the group does not open / close, so no grey tab -->
         <div class="row-group">
           <div class="row-group__head">
             <h3 class="row-group__title">
-              <button type="button" class="title-tab-toggle" aria-expanded="true">
-                <span class="title-tab">{{ 'clients.invoices' | translate }}</span>
-                <span class="title-tab__chevron"><app-icon name="chevron-down" size="small" /></span>
-              </button>
+              <span class="group-title">{{ 'clients.invoices' | translate }}</span>
             </h3>
           </div>
           <div class="row-group__rows">

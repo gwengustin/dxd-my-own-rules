@@ -42,9 +42,10 @@
   flex-direction: column;
 }
 
-// Title of a group: a grey tab on top of its cards; a collapsible group (done items) has its arrow
-// in a round tab next to it. Under the gap between the two round ends, grey down to the cards,
-// and after the last one a hollow quarter circle of one cell joins the tab to the cards
+// Title of a group on top of its cards: plain (global .group-title); a collapsible group (done
+// items) has a grey tab with its arrow in a round tab next to it. Under the gap between the two
+// round ends, grey down to the cards, and after the last one a hollow quarter circle of one cell
+// joins the tab to the cards
 .group__heading {
   display: flex;
 }

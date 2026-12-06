@@ -150,9 +150,7 @@
           <section class="row-group client-vehicles" aria-labelledby="client-vehicles">
             <div class="row-group__head">
               <h3 class="row-group__title" id="client-vehicles">
-                <span class="title-tab" appSnap="inline">{{
-                  'clients.vehicles' | translate
-                }}</span>
+                <span class="group-title">{{ 'clients.vehicles' | translate }}</span>
               </h3>
             </div>
             <div class="row-group__rows">
@@ -254,26 +252,14 @@
           </section>
 
           <div class="client-documents">
-            <!-- Open worksheets, invoices: their tab opens / closes them -->
-            @let worksheetsOpen = !closedGroups().has('worksheets');
+            <!-- Open worksheets, invoices: always shown -->
             <section class="row-group" aria-labelledby="client-worksheets">
               <div class="row-group__head">
                 <h3 class="row-group__title" id="client-worksheets">
-                  <button
-                    type="button"
-                    class="title-tab-toggle"
-                    aria-controls="client-worksheets-rows"
-                    [attr.aria-expanded]="worksheetsOpen"
-                    (click)="toggleGroup('worksheets')"
-                  >
-                    <span class="title-tab" appSnap="inline">{{
-                      'clients.openWorksheets' | translate
-                    }}</span>
-                    <span class="title-tab__chevron"><app-icon [name]="worksheetsOpen ? 'chevron-down' : 'chevron-up'" size="small" /></span>
-                  </button>
+                  <span class="group-title">{{ 'clients.openWorksheets' | translate }}</span>
                 </h3>
               </div>
-              <div class="row-group__rows" id="client-worksheets-rows" [hidden]="!worksheetsOpen">
+              <div class="row-group__rows">
                 @for (worksheet of openWorksheets(); track worksheet.id) {
                   <a class="list-row" appSnap [routerLink]="['/worksheets', worksheet.id]">
                     <app-vehicle-logo [vehicle]="worksheet.vehicle" [lifted]="true" />
@@ -287,30 +273,18 @@
                   </a>
                 }
               </div>
-              @if (worksheetsOpen && !openWorksheets().length) {
+              @if (!openWorksheets().length) {
                 <p class="block__empty text-secondary">{{ 'clients.noWorksheet' | translate }}</p>
               }
             </section>
 
-            @let invoicesOpen = !closedGroups().has('invoices');
             <section class="row-group" aria-labelledby="client-invoices">
               <div class="row-group__head">
                 <h3 class="row-group__title" id="client-invoices">
-                  <button
-                    type="button"
-                    class="title-tab-toggle"
-                    aria-controls="client-invoices-rows"
-                    [attr.aria-expanded]="invoicesOpen"
-                    (click)="toggleGroup('invoices')"
-                  >
-                    <span class="title-tab" appSnap="inline">{{
-                      'clients.invoices' | translate
-                    }}</span>
-                    <span class="title-tab__chevron"><app-icon [name]="invoicesOpen ? 'chevron-down' : 'chevron-up'" size="small" /></span>
-                  </button>
+                  <span class="group-title">{{ 'clients.invoices' | translate }}</span>
                 </h3>
               </div>
-              <div class="row-group__rows" id="client-invoices-rows" [hidden]="!invoicesOpen">
+              <div class="row-group__rows">
                 @for (row of clientInvoices(); track row.invoice.id) {
                   <a class="list-row" appSnap [routerLink]="['/invoices', row.invoice.id]">
                     <app-vehicle-logo [vehicle]="row.vehicle" />
@@ -332,7 +306,7 @@
                   </a>
                 }
               </div>
-              @if (invoicesOpen && !clientInvoices().length) {
+              @if (!clientInvoices().length) {
                 <p class="block__empty text-secondary">{{ 'clients.noInvoice' | translate }}</p>
               }
             </section>

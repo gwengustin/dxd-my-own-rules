@@ -83,7 +83,7 @@
 
     <div class="panel__scroll">
       @for (group of visibleGroups(); track group.id) {
-        <!-- The cards touch each other, under the title tab -->
+        <!-- The cards touch each other, under the title: a tab only for a group that opens / closes -->
         <section class="group">
           @if (group.titleKey) {
             <h3 class="group__heading text-subheading">
@@ -102,7 +102,7 @@
                   <span class="visually-hidden">{{ group.cards.length }}</span>
                 </button>
               } @else {
-                <span class="title-tab" appSnap="inline">{{ group.titleKey | translate }}</span>
+                <span class="group-title">{{ group.titleKey | translate }}</span>
               }
             </h3>
           }

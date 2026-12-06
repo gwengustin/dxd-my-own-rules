@@ -99,7 +99,7 @@ export class ClientsPage {
 
   protected readonly client = computed(() => this.clients.getById(this.id()));
 
-  /** Active clients, then the archived ones in their own group */
+  /** Active clients, then the archived ones in their own group, closed at first like the done items */
   protected readonly cardGroups = computed<VehicleCardGroup[]>(() =>
     [
       { id: 'clients', titleKey: null, archived: false },
@@ -107,6 +107,7 @@ export class ClientsPage {
     ].map(({ id, titleKey, archived }) => ({
       id,
       titleKey,
+      collapsible: archived,
       cards: this.sortedClients()
         .filter((client) => !!client.archived === archived)
         .map((client) => ({
@@ -254,17 +255,6 @@ export class ClientsPage {
     const vehicles = this.client()?.vehicles ?? [];
     return [...vehicles.filter((vehicle) => !vehicle.archived), ...vehicles.filter((vehicle) => vehicle.archived)];
   });
-
-  /** Groups closed by their tab (open worksheets, invoices); kept from one client to the other */
-  protected readonly closedGroups = signal<ReadonlySet<string>>(new Set());
-
-  protected toggleGroup(id: string): void {
-    this.closedGroups.update((closed) => {
-      const next = new Set(closed);
-      if (!next.delete(id)) next.add(id);
-      return next;
-    });
-  }
 
   /** New worksheet for this vehicle (and this client), then opened */
   protected createWorksheet(client: Client, vehicle: Vehicle): void {

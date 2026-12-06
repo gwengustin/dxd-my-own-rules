@@ -17,7 +17,7 @@
 // The client: its details, vehicles, worksheets and invoices, a cell apart. With the side panel
 // open (--band), like the worksheet: on their left a grey band one cell wide, from the top of the
 // details to the bottom of the vehicles (in the padding of the page), its left corners round; the
-// grey grounds of the fields, of the vehicles and of their tab join it. Between the side panel and
+// grey grounds of the fields and of the vehicles join it. Between the side panel and
 // the band the grid shows: only the card shown joins the band, by a fluid link (ClientsPage.card)
 .client-sheet {
   display: flex;
@@ -191,17 +191,18 @@
   width: 100%;
 }
 
-// No worksheet / invoice: under the title tab
+// No worksheet / invoice: under the title
 .block__empty {
   padding: var(--space-200) var(--space-400);
 }
 
-// The vehicles with the band, like a section of the worksheet: the white space above the tab
-// rounds into the band (hollow quarter circle of one cell); grey along the round ends on the left
-// (the tab, every vehicle, "Add a vehicle") down to the end of the band, so they all join it
+// The vehicles with the band: the white space above them (the gap, then their title, one cell
+// high: global .group-title) rounds into the band at the first vehicle (hollow quarter circle of
+// one cell); grey along the round ends on the left (every vehicle, "Add a vehicle") from there
+// down to the end of the band, so they all join it
 .client-sheet--band .client-vehicles {
-  background: linear-gradient(var(--color-neutral), var(--color-neutral)) left top /
-    var(--cell-size) 100% no-repeat;
+  background: linear-gradient(var(--color-neutral), var(--color-neutral)) left bottom /
+    var(--cell-size) calc(100% - var(--cell-size)) no-repeat;
 
   .row-group__head {
     position: relative;
@@ -209,7 +210,7 @@
     &::before {
       content: '';
       position: absolute;
-      bottom: calc(100% - 1px);
+      bottom: -1px;
       left: -1px;
       width: calc(var(--cell-size) + 1px);
       height: calc(var(--cell-size) + 1px);

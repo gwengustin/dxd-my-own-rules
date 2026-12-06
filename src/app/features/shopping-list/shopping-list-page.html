@@ -3,11 +3,11 @@
     <h1 class="visually-hidden">{{ 'nav.shoppingList' | translate }}</h1>
 
     @for (day of days(); track day.date) {
-      <!-- A day: its date in the title tab, its items touching under it -->
+      <!-- A day: its date as title, its items touching under it -->
       <section class="row-group">
         <div class="row-group__head">
           <h2 class="row-group__title">
-            <span class="title-tab" appSnap="inline">{{ day.date | date: 'dd.MM.yyyy' }}</span>
+            <span class="group-title">{{ day.date | date: 'dd.MM.yyyy' }}</span>
           </h2>
         </div>
         <div class="row-group__rows">
