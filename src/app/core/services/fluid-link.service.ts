@@ -117,6 +117,12 @@ const SAMPLES = 48;
 /**
  * Fluid links between two elements side by side, e.g. the card of a side panel and the content
  * it opens: they join like two drops (metaball look). The end of each one stretches out towards
+/**
+ * How high (cells) the ends must face each other to be joined: half a cell, so a card facing the
+ * top of a page that starts lower (the invoice under the hours) is joined by a thinner neck, never
+ * by a thread. With an elbow, the elbow is taken under one cell (see `low`)
+ */
+const MIN_FACING = 0.5;
  * the other, the two meet and merge into a neck as high as where both are, which rounds into
  * their edges where they go on above or under it (hollow quarter circle of one cell at most,
  * along their round corners too). Breaking, the neck pinches in the middle and each part goes
@@ -141,7 +147,7 @@ export class FluidLinkService {
 
   /**
    * Joins `left` (by its right side) and `right` (by its left side) once they stay in place, if
-   * they face each other: visible, at the same height for at least one cell, with nothing between
+   * they face each other: visible, at the same height for at least half a cell, with nothing between
    * them. Replaces the link of the same key (one breaks while the other grows). Unless it
    * `follow`s them, the link breaks as soon as one of them moves, and is dropped if they cannot be
    * joined once in place; one that follows them waits until they can be.
@@ -233,12 +239,13 @@ export class FluidLinkService {
   }
 
   /**
-   * Both ends visible, facing each other at the same height (one cell at least). What is between
+   * Both ends visible, facing each other at the same height (MIN_FACING), or joined by an elbow.
+   * What is between
    * them is noted: the link passes under it
    */
   private canJoin(link: Link): boolean {
     const shape = this.shape(link);
-    const facing = shape.bottom - shape.top >= cellSize();
+    const facing = shape.bottom - shape.top >= MIN_FACING * cellSize();
     if ((!facing && !shape.low) || shape.r.left < shape.l.right - 0.5) return false;
     // The elements are whole (not cut by their panel)
     const ranges = [shape.leftRange, shape.rightRange];
