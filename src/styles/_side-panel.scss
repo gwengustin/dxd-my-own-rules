@@ -11,49 +11,54 @@
 
 @mixin side-panel($side: left) {
   $border-side: right;
-  // Direction the panel comes from when it opens (-1: from the left)
-  $from: -1;
   @if $side == right {
     $border-side: left;
-    $from: 1;
   }
 
-  // Opened by the user (class .is-opening on the host, not when a page shows it already open): it comes
-  // in from its side. Desktop: a short slide with a fade; tablet and phone, where it covers the
-  // page: from outside the window
+  // Opening and closing: the panel comes out of its round button and goes back into it, the
+  // button staying where it is (its icon changes at once). Cut to a shape going from the button
+  // (one control high and wide, round like it, in the corner of the panel on its side) to the whole
+  // panel; from half a control above the panel, so the join of the button to the header shows
+  // (see .panel__button::before)
+  $button-shape: inset(
+    calc(var(--control-height) / -2) calc(100% - var(--control-height))
+      calc(100% - var(--control-height)) 0 round 0 var(--radius-200) var(--radius-200)
+      var(--radius-200)
+  );
+  @if $side == right {
+    $button-shape: inset(
+      calc(var(--control-height) / -2) 0 calc(100% - var(--control-height))
+        calc(100% - var(--control-height)) round var(--radius-200) 0 var(--radius-200)
+        var(--radius-200)
+    );
+  }
+  $whole-shape: inset(calc(var(--control-height) / -2) 0 0 0 round 0 0 0 0);
+
+  // Opened by the user (class .is-opening on the host, not when a page shows it already open)
   @media (prefers-reduced-motion: no-preference) {
     :host(.is-opening) .panel {
       animation: panel-in-#{$side} var(--transition-panel);
-
-      @include bp.tablet-down {
-        animation-name: panel-slide-in-#{$side};
-      }
     }
   }
 
   @keyframes panel-in-#{$side} {
     from {
-      opacity: 0;
-      transform: translateX(calc(#{$from} * var(--space-400)));
+      clip-path: $button-shape;
     }
-  }
-
-  @keyframes panel-slide-in-#{$side} {
-    from {
-      transform: translateX(#{$from * 100%});
+    to {
+      clip-path: $whole-shape;
     }
   }
 
   // Closed by the user (class .is-closing on the host, see PanelLeave): the rail takes its place at
-  // once, the page follows (PanelsLayout); the panel slides out to its side over them, what is
+  // once, the page follows (PanelsLayout); the panel goes back into its button over them, what is
   // joined to it going with it
   @media (prefers-reduced-motion: no-preference) {
     :host(.is-closing) .panel {
       animation: panel-out-#{$side} var(--transition-panel-out) forwards;
       pointer-events: none;
 
-      // Over the work area, under the fluid links (they go with it: the card and its link stay
-      // one grey shape)
+      // Over the work area, under the fluid links (they go with it)
       @media (min-width: bp.$width-lg) {
         position: absolute;
         top: 0;
@@ -64,9 +69,18 @@
     }
   }
 
+  // The rail under the button it goes into: not shown hovered (the pointer is on it, as the panel
+  // was closed with that button), or the button would not match it
+  :host(.is-closing) .rail .panel__button {
+    background: var(--color-neutral);
+  }
+
   @keyframes panel-out-#{$side} {
+    from {
+      clip-path: $whole-shape;
+    }
     to {
-      transform: translateX(#{$from * 100%});
+      clip-path: $button-shape;
     }
   }
 

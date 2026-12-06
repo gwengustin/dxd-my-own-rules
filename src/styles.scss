@@ -338,7 +338,7 @@ button {
     position: absolute;
     right: calc(
       var(--field-button-right, var(--space-200)) +
-        (var(--field-button-size) - var(--icon-size-medium)) / 2
+        (var(--field-button-size) - var(--icon-size-small)) / 2
     );
     top: 50%;
     transform: translateY(-50%);
@@ -1403,7 +1403,7 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
     width: 100%;
     height: var(--control-height);
     border-radius: var(--radius-200);
-    padding-left: calc(var(--space-400) + var(--icon-size-medium) + var(--space-200));
+    padding-left: calc(var(--space-400) + var(--icon-size-small) + var(--space-200));
   }
 
   // Native clear button replaced by <app-clearable>

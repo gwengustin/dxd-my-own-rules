@@ -32,9 +32,9 @@ export function panelLeave(close: () => void) {
     },
     /** Slid out, or opened again meanwhile */
     end,
-    /** End of an animation in the panel: its own slide out ends the closing */
+    /** End of an animation in the panel: its own closing ends it (its name prefixed by Angular) */
     animationEnd(event: AnimationEvent): void {
-      if (event.target === event.currentTarget && event.animationName.startsWith('panel-out')) end();
+      if (event.target === event.currentTarget && event.animationName.includes('panel-out')) end();
     },
   };
 }

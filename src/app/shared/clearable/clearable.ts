@@ -31,7 +31,7 @@ import { Icon } from '../icon/icon';
         [attr.title]="'common.clear' | translate"
         (click)="clear()"
       >
-        <app-icon name="close" />
+        <app-icon name="close" size="small" />
       </button>
     }
   `,

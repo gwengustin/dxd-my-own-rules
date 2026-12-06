@@ -18,7 +18,7 @@
            title shown: the search says what the panel holds (the panel is named for screen readers) -->
       <div class="search-row">
         <button type="button" class="panel__title" [attr.aria-expanded]="true" (click)="close()">
-          <span class="icon-button icon-button--secondary panel__button"><app-icon name="left-panel-close" /></span>
+          <span class="icon-button icon-button--secondary panel__button"><app-icon [name]="leave.leaving() ? 'left-panel-open' : 'left-panel-close'" /></span>
           <span class="visually-hidden">{{ 'common.collapse' | translate }}</span>
         </button>
 
@@ -34,7 +34,7 @@
               (input)="query.set($any($event.target).value)"
             />
           </app-clearable>
-          <app-icon name="search" />
+          <app-icon name="search" size="small" />
         </div>
 
         <!-- Order of the cards (e.g. last date / name) -->

@@ -27,6 +27,15 @@
   flex-direction: column;
   gap: var(--space-800);
   direction: rtl;
+  // The scrollbar always shown, its track too (a light pill), even when nothing scrolls: the cards
+  // do not move when the list gets long enough to scroll, and no empty strip beside them
+  overflow-y: scroll;
+
+  &::-webkit-scrollbar-track {
+    background: var(--color-hover) padding-box;
+    border: var(--space-050) solid transparent;
+    border-radius: var(--radius-200);
+  }
   // One line wider on each side than the panel (and back with the padding: the cards stay in
   // place): the line of the cards, one line longer at the top and on the left (see shared-border),
   // is not cut by the scrolling edge

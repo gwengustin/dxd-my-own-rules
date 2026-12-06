@@ -26,6 +26,9 @@
   align-items: center;
   border-radius: 0 var(--radius-200) var(--radius-200);
   background: var(--color-on-background-soft);
+  // The white tab of the current page stays inside (its foot on the ends, its white edge under the
+  // header: not over the top line of a search under it)
+  overflow: clip;
 
   :host(.compact) & {
     position: absolute;
@@ -101,8 +104,12 @@
     @include fillet.hollow-corner('100% 0', var(--color-surface), var(--radius-200));
   }
 
+  // First page: square in the corner of the window, and round at the bottom on the side of the
+  // window like the end of the menu, so the grey button of the side panel under it shows its join
+  // in that corner (the foot on that side is cut off)
   &--first {
     border-top-left-radius: 0;
+    border-bottom-left-radius: var(--radius-200);
   }
 
   &--none {
@@ -115,6 +122,7 @@
       --current-right var(--transition-tab-lead),
       --current-left var(--transition-tab-follow),
       border-top-left-radius var(--transition-panel),
+      border-bottom-left-radius var(--transition-panel),
       opacity var(--transition-fast);
   }
 
@@ -123,6 +131,7 @@
       --current-left var(--transition-tab-lead),
       --current-right var(--transition-tab-follow),
       border-top-left-radius var(--transition-panel),
+      border-bottom-left-radius var(--transition-panel),
       opacity var(--transition-fast);
   }
 

@@ -169,7 +169,7 @@ export class DesignSystemPage {
     // One cell, inside a line (note / delete, menu of a vehicle, rollback)
     { key: 'iconInline', cls: 'icon-button icon-button--inline', icon: 'delete', iconSize: 'medium' },
     // Inside a field (clear, arrow of a list, hide / delete)
-    { key: 'fieldButton', cls: 'field-button', icon: 'close', iconSize: 'medium' },
+    { key: 'fieldButton', cls: 'field-button', icon: 'close', iconSize: 'small' },
   ];
   protected readonly menuStates = ['normal', 'hover', 'selected'] as const;
   protected readonly vehicleStates = ['shown', 'hidden', 'hover'] as const;

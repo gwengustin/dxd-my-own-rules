@@ -478,7 +478,7 @@
       "problemAnswer1": "Fabrice's Kia",
       "problemAnswer2": "Matthieu's Bus",
       "iconSource": "All the icons come from Google Material Symbols (Outlined style), loaded from Google Fonts.",
-      "iconRule": "One size per use. Small: inside a chip or a badge. Medium: every other icon next to a text (buttons, menus, fields, links), alone in an icon button (every grey round button: side panels, header, search…) and every chevron (arrow of a list, accordion, title tab). Large: alone in a main (black) icon button. Extra large: the picture of the item."
+      "iconRule": "One size per use. Small: inside a field (search, date, clear, arrow of a list, hide), a chip or a badge. Medium: in a button (text button, every grey round button: side panels, header…), menus, links, and the chevrons of accordions and title tabs. Large: alone in a main (black) icon button. Extra large: the picture of the item."
     },
     "panel": {
       "title": "Tokens",
@@ -534,8 +534,8 @@
       "opacity-disabled": "Disabled buttons and fields, checkboxes of done lines, hidden invoice text.",
       "overlay-backdrop": "Behind a dialog, or an open panel on small screens.",
       "color-error-hover": "Hover of the red buttons (delete confirmation).",
-      "icon-size-small": "Icon inside a chip or a badge (small text): count badges, link chips.",
-      "icon-size-medium": "Every other icon next to a text (buttons, menus, fields, links), alone in an icon button, every chevron (arrow of a list, accordion, title tab), or alone at the end of a row (arrow of a link row).",
+      "icon-size-small": "Icon inside a field (search, date, clear, arrow of a list, hide), a chip or a badge.",
+      "icon-size-medium": "Icon in a button (text or round), a menu or a link, the chevrons of accordions and title tabs, or alone at the end of a row (arrow of a link row).",
       "icon-size-large": "Icon alone in a main (black) icon button.",
       "icon-size-xlarge": "Picture standing for the item: vehicle logo, client card, photo to add.",
       "field-button-size": "Button inside a field (clear, hide, delete) and arrow of a list.",

@@ -15,7 +15,7 @@
     ></div>
     <div class="panel__head">
       <button type="button" class="panel__title" [attr.aria-expanded]="true" (click)="close()">
-        <span class="icon-button icon-button--secondary panel__button"><app-icon name="right-panel-close" /></span>
+        <span class="icon-button icon-button--secondary panel__button"><app-icon [name]="leave.leaving() ? 'transcript' : 'right-panel-close'" /></span>
         <h2 class="text-heading">{{ 'transcript.title' | translate }}</h2>
         @if (problemCount(); as count) {
           <span class="problem-badge" [attr.aria-label]="'transcript.problems' | translate: { count }">{{ count }}</span>
@@ -36,7 +36,7 @@
               (input)="query.set($any($event.target).value)"
             />
           </app-clearable>
-          <app-icon name="search" />
+          <app-icon name="search" size="small" />
         </div>
 
         <!-- Only the messages of one day (date picker) -->
@@ -45,7 +45,7 @@
 
       @if (dateFilter(); as date) {
         <button type="button" class="filter-chip" [attr.aria-label]="'transcript.clearDate' | translate" (click)="dateFilter.set(null)">
-          <app-icon name="calendar" />
+          <app-icon name="calendar" size="small" />
           {{ date | date: 'dd.MM.yyyy' }}
           <app-icon name="close" />
         </button>
