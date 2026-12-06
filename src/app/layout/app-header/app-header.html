@@ -90,12 +90,12 @@
         routerLink="/settings/worksheet"
         (click)="account.close()"
       >
-        <app-icon name="settings" size="small" />
+        <app-icon name="settings" />
         {{ 'settings.title' | translate }}
       </a>
 
       <div class="dropdown-menu__item account__language">
-        <app-icon name="language" size="small" />
+        <app-icon name="language" />
         <span id="account-language">{{ 'account.language' | translate }}</span>
         <div class="segmented language" role="group" aria-labelledby="account-language">
           @for (lang of language.languages; track lang) {

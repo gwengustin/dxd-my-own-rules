@@ -46,7 +46,7 @@
           <summary class="group__title">
             <span class="text-subheading">{{ 'designSystem.groups.' + group.id | translate }}</span>
             <span class="text-small text-secondary">{{ group.tokens.length }}</span>
-            <app-icon name="chevron-down" size="small" class="group__chevron" />
+            <app-icon name="chevron-down" class="group__chevron" />
           </summary>
           @for (token of group.tokens; track token.name) {
             <!-- A derived token (made from others) is shown but not edited -->

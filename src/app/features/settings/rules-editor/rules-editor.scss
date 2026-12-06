@@ -76,7 +76,10 @@
   gap: var(--space-200);
 }
 
+// A field like the others (label, then the value in a list): the arrow centred on the whole pill,
+// which is taller than one field because of the radios
 .rule__trigger {
+  --field-button-top: 50%;
   flex: 1;
 }
 
@@ -88,18 +91,17 @@
   gap: var(--space-200) var(--space-200);
 }
 
-// Trigger menu: as wide as its button, scrolls when long (stays in the page)
+// The value row of the field (global .field .input); room on the right for the arrow, which is
+// placed on the pill like the arrow of <app-select>, so is the menu (.trigger static, not .dropdown's
+// relative)
 .trigger {
-  position: relative;
+  position: static;
 }
 
 .trigger__button {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-200);
-  padding-block: 0;
-  min-height: var(--control-height);
+  padding-right: var(--field-button-size);
   text-align: left;
   cursor: pointer;
 }
@@ -110,6 +112,8 @@
   white-space: nowrap;
 }
 
+// Trigger menu: under the pill and as wide as it (like <app-select>), scrolls when long (stays in
+// the page)
 .trigger-menu {
   right: 0;
   max-height: min(60dvh, var(--dropdown-max-height));

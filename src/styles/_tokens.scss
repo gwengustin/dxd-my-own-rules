@@ -103,8 +103,8 @@
 
   // ---- Sizes --------------------------------------------------------------
   // One size per use (see the Icons section of the design system page)
-  --icon-size-small: 16px; // next to a text: text buttons, menus, fields, chips, badges, links
-  --icon-size-medium: 20px; // alone in a round icon button (grey ones: side panels, header…), at the end of a row
+  --icon-size-small: 16px; // next to a text: text buttons, menus (not the account one), fields, chips, badges, links
+  --icon-size-medium: 20px; // alone in a round icon button (grey ones: side panels, header…), every chevron (list arrow, accordion, title tab), account menu, at the end of a row
   --icon-size-large: 24px; // alone in a main (black) icon button
   --icon-size-xlarge: 32px; // stands for the item: vehicle logo, client card, photo to add
 

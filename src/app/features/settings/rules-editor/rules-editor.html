@@ -74,7 +74,8 @@
                     · {{ trigger.optionKey | translate }}
                   }
                 </span>
-                <app-icon name="chevron-down" size="small" />
+                <!-- The arrow of a list in a field (like <app-select>): on the pill, in its padding -->
+                <span class="field-button field-button--placed" aria-hidden="true"><app-icon name="chevron-down" /></span>
               </button>
               @if (menu.open()) {
                 @let current = triggerValue(rule);
