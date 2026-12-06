@@ -17,6 +17,7 @@ import { TranscriptService } from './transcript.service';
 import { UserService } from './user.service';
 import { WorksheetStore } from './worksheet.store';
 import { LanguageService } from './language.service';
+import { VoiceService } from './voice.service';
 
 /**
  * One step of the scripted demo (`demo-script.json`): what the presenter says, then the answer of
@@ -61,9 +62,10 @@ const FIVE_MINUTES = 5 * 60_000;
  * Scripted demo of the vocal notes, for presentations: each press of the microphone button of the
  * transcript (or Page Down, sent by presentation remotes) plays the next step of
  * `demo-script.json`. The panel opens, listens (waves on the grid, ListeningGrid) for about the time
- * it takes to say the sentence (a second press: at once), writes it, then the answer: its changes are applied (they can be rolled back like any other), the
- * last one is shown on its page, and the answer is read aloud in English. Reloading the page starts
- * the demo again from its data.
+ * it takes to say the sentence (a second press: at once), writes it, then the answer: its changes
+ * are applied (they can be rolled back like any other), the last one is shown on its page, and the
+ * answer is read aloud in the language of the app (VoiceService). Reloading the page starts the
+ * demo again from its data.
  */
 @Injectable({ providedIn: 'root' })
 export class DemoScriptService {
@@ -75,6 +77,7 @@ export class DemoScriptService {
   private readonly worksheets = inject(WorksheetStore);
   private readonly users = inject(UserService);
   private readonly language = inject(LanguageService);
+  private readonly voice = inject(VoiceService);
 
   private readonly steps = toSignal(this.api.get<DemoStep[]>(API_ENDPOINTS.demoScript, { localize: false }), {
     initialValue: [] as DemoStep[],
@@ -99,8 +102,6 @@ export class DemoScriptService {
       event.preventDefault();
       this.next();
     });
-    // The voices are loaded on first use: asked for now, ready for the first answer
-    this.synth()?.getVoices();
   }
 
   /** The next step; while listening, what was said at once */
@@ -182,21 +183,9 @@ export class DemoScriptService {
     await this.highlight.show(shown.target, shown.area, card);
   }
 
-  /** The answer read aloud, always in English (the language of the presentation) */
+  /** The answer read aloud, in the language of the app (VoiceService) */
   private speak(text: LocalizedText): void {
-    const synth = this.synth();
-    const english = typeof text === 'string' ? text : text['en'];
-    if (!synth || !english) return;
-    synth.cancel();
-    const utterance = new SpeechSynthesisUtterance(english);
-    utterance.lang = 'en-GB';
-    const voice = englishVoice(synth.getVoices());
-    if (voice) utterance.voice = voice;
-    synth.speak(utterance);
-  }
-
-  private synth(): SpeechSynthesis | null {
-    return this.document.defaultView?.speechSynthesis ?? null;
+    this.voice.speak(text);
   }
 
   /** Values of the texts of a step, read when it is played */
@@ -232,16 +221,6 @@ function resolve<T>(value: T, vars: Record<string, string>): T {
     name in vars ? JSON.stringify(vars[name]).slice(1, -1) : match,
   );
   return JSON.parse(json) as T;
-}
-
-/** A natural English voice when the browser has one (Edge: "… Online (Natural)") */
-function englishVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | undefined {
-  const english = voices.filter((voice) => voice.lang.toLowerCase().startsWith('en'));
-  return (
-    english.find((voice) => /natural/i.test(voice.name)) ??
-    english.find((voice) => /online|google/i.test(voice.name)) ??
-    english[0]
-  );
 }
 
 /** Typing in a field: Page Down is left to it */

@@ -58,6 +58,21 @@
   }
 }
 
+// Voice, in the user menu: a row like the others, the list of voices on the right
+.account__voice {
+  cursor: default;
+
+  &:hover {
+    background: none;
+  }
+}
+
+// The list of the app (<app-select>), on the right of the row
+.voice {
+  margin-left: auto;
+  width: calc(7 * var(--cell-size));
+}
+
 // EN | FR switch: global .segmented (styles.scss), kept on one line
 .language {
   flex: none;

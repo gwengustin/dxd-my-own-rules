@@ -44,6 +44,7 @@ const MATERIAL_SYMBOLS = {
   lift: 'car_repair',
   menu: 'menu',
   mic: 'mic',
+  voice: 'record_voice_over',
   'plus-circle': 'add_circle',
   'right-panel-close': 'menu_open',
   search: 'search',

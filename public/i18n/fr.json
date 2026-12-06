@@ -10,7 +10,8 @@
   },
   "account": {
     "menu": "Menu du compte",
-    "language": "Langue"
+    "language": "Langue",
+    "voice": "Voix"
   },
   "languages": {
     "en": "English",
