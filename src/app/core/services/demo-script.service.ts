@@ -60,7 +60,7 @@ const FIVE_MINUTES = 5 * 60_000;
 
 /**
  * Scripted demo of the vocal notes, for presentations: each press of the microphone button of the
- * transcript (or Page Down, sent by presentation remotes) plays the next step of
+ * transcript (or the "next" button of a presentation remote: Page Down or the right arrow) plays the next step of
  * `demo-script.json`. The panel opens, listens (waves on the grid, ListeningGrid) for about the time
  * it takes to say the sentence (a second press: at once), writes it, then the answer: its changes
  * are applied (they can be rolled back like any other), the last one is shown on its page, and the
@@ -98,7 +98,7 @@ export class DemoScriptService {
 
   constructor() {
     this.document.addEventListener('keydown', (event) => {
-      if (event.key !== 'PageDown' || event.repeat || isEditable(event.target)) return;
+      if (!isRemoteNext(event)) return;
       event.preventDefault();
       this.next();
     });
@@ -223,12 +223,31 @@ function resolve<T>(value: T, vars: Record<string, string>): T {
   return JSON.parse(json) as T;
 }
 
-/** Typing in a field: Page Down is left to it */
+/**
+ * The "next" button of a presentation remote: Page Down (Logitech R400, R500…) or the right arrow
+ * (Logitech Spotlight…). Left to a field being typed in; the right arrow only when nothing that
+ * uses it has the focus (the page itself, a button or a link: not a slider, a menu, a resize handle…)
+ */
+function isRemoteNext(event: KeyboardEvent): boolean {
+  if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return false;
+  if (isEditable(event.target)) return false;
+  if (event.key === 'PageDown') return true;
+  return event.key === 'ArrowRight' && !event.defaultPrevented && leavesArrows(event.target);
+}
+
+/** Typing in a field: the keys are left to it */
 function isEditable(target: EventTarget | null): boolean {
   return (
     target instanceof HTMLElement &&
     (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
   );
+}
+
+/** The focused element does nothing with the arrows: the page, or a plain button or link */
+function leavesArrows(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement) || target === target.ownerDocument.body) return true;
+  if (!['BUTTON', 'A'].includes(target.tagName) || target.hasAttribute('role')) return false;
+  return !target.closest('[role="menu"], [role="menubar"], [role="listbox"], [role="tablist"], [role="radiogroup"], [role="toolbar"]');
 }
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
