@@ -175,7 +175,7 @@ export class DesignSystemPage {
   protected readonly vehicleStates = ['shown', 'hidden', 'hover'] as const;
   protected readonly rowStates = ['normal', 'hover'] as const;
   protected readonly sideCardStates = ['normal', 'hover', 'selected'] as const;
-  protected readonly iconSizes = ['medium', 'large', 'xlarge'] as const;
+  protected readonly iconSizes = ['small', 'medium', 'large', 'xlarge'] as const;
 
   /** Samples of the controls: they work, but change nothing in the app */
   protected readonly segmentedValue = signal<'car' | 'motorcycle'>('car');

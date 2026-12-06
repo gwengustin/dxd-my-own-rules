@@ -455,15 +455,15 @@
             <span class="usage">{{ 'designSystem.samples.countBadgesUsage' | translate }}</span>
           </span>
           <span class="row">
-            <span class="count-badge"><app-icon name="tool" /> 3</span>
+            <span class="count-badge"><app-icon name="tool" size="small" /> 3</span>
             <span class="count-badge count-badge--open"
-              ><app-icon name="invoice" /> 2</span
+              ><app-icon name="invoice" size="small" /> 2</span
             >
             <span class="count-badge count-badge--sent"
-              ><app-icon name="send" /> 1</span
+              ><app-icon name="send" size="small" /> 1</span
             >
             <span class="count-badge count-badge--overdue"
-              ><app-icon name="send" /> 1</span
+              ><app-icon name="send" size="small" /> 1</span
             >
           </span>
         </div>
@@ -595,8 +595,8 @@
                   <span class="side-card__title">Matthieu Berclaz</span>
                 </span>
                 <span class="side-card__meta">
-                  <span class="count-badge"><app-icon name="tool" /> 1</span>
-                  <span class="count-badge count-badge--overdue"><app-icon name="send" /> 1</span>
+                  <span class="count-badge"><app-icon name="tool" size="small" /> 1</span>
+                  <span class="count-badge count-badge--overdue"><app-icon name="send" size="small" /> 1</span>
                 </span>
               </span>
             </div>
@@ -766,8 +766,10 @@
               <span class="text-strong">{{ 'invoice.number' | translate: { number: 42 } }}</span>
               <span class="text-secondary">Bus · 24.11.2026</span>
             </span>
-            <span class="list-row__amount">CHF 1'250.00</span>
-            <span class="status-chip status-chip--open">{{ 'invoice.status.open' | translate }}</span>
+            <span class="list-row__side">
+              <span class="status-chip status-chip--open">{{ 'invoice.status.open' | translate }}</span>
+              <span class="list-row__amount">CHF 1'250.00</span>
+            </span>
             <app-icon name="chevron-right" />
           </div>
         </div>
@@ -785,6 +787,9 @@
             <div class="icon-size">
               <span class="icon-size__sample">
                 @switch (size) {
+                  @case ('small') {
+                    <span class="count-badge"><app-icon name="tool" size="small" /> 3</span>
+                  }
                   @case ('medium') {
                     <button type="button" class="button-subtle">
                       <app-icon name="plus-circle" />

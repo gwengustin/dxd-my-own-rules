@@ -470,7 +470,7 @@
       "problemAnswer1": "La Kia de Fabrice",
       "problemAnswer2": "Le Bus de Matthieu",
       "iconSource": "Toutes les icônes viennent de Google Material Symbols (style Outlined), chargées depuis Google Fonts.",
-      "iconRule": "Une taille par usage. Moyenne : toute icône à côté d’un texte (boutons, menus, champs, puces, badges, liens), seule dans un bouton icône (tous les boutons ronds gris : panneaux latéraux, en-tête, recherche…) et tous les chevrons (flèche d’une liste, accordéon, onglet de titre). Grande : seule dans un bouton icône principal (noir). Très grande : l’image de l’élément."
+      "iconRule": "Une taille par usage. Petite : dans une puce ou un badge. Moyenne : toute autre icône à côté d’un texte (boutons, menus, champs, liens), seule dans un bouton icône (tous les boutons ronds gris : panneaux latéraux, en-tête, recherche…) et tous les chevrons (flèche d’une liste, accordéon, onglet de titre). Grande : seule dans un bouton icône principal (noir). Très grande : l’image de l’élément."
     },
     "panel": {
       "title": "Tokens",
@@ -526,7 +526,8 @@
       "opacity-disabled": "Boutons et champs désactivés, cases des lignes faites, texte masqué de la facture.",
       "overlay-backdrop": "Derrière une boîte de dialogue, ou un panneau ouvert sur petit écran.",
       "color-error-hover": "Survol des boutons rouges (confirmation de suppression).",
-      "icon-size-medium": "Toute icône à côté d’un texte (boutons, menus, champs, puces, badges, liens), seule dans un bouton icône, tous les chevrons (flèche d’une liste, accordéon, onglet de titre), ou seule au bout d’une ligne (flèche d’une ligne de lien).",
+      "icon-size-small": "Icône dans une puce ou un badge (petit texte) : badges de nombre, puces de lien.",
+      "icon-size-medium": "Toute autre icône à côté d’un texte (boutons, menus, champs, liens), seule dans un bouton icône, tous les chevrons (flèche d’une liste, accordéon, onglet de titre), ou seule au bout d’une ligne (flèche d’une ligne de lien).",
       "icon-size-large": "Icône seule dans un bouton icône principal (noir).",
       "icon-size-xlarge": "Image qui représente l’élément : logo du véhicule, carte client, photo à ajouter.",
       "field-button-size": "Bouton dans un champ (effacer, masquer, supprimer) et flèche d’une liste.",

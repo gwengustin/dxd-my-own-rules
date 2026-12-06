@@ -146,7 +146,7 @@
         @if (clientOf(item); as client) {
           <span class="item__links">
             <a class="link-chip" [routerLink]="['/clients', client.id]">
-              <app-icon name="person" />
+              <app-icon name="person" size="small" />
               {{ client.name }}
             </a>
             @if (vehicleOf(item); as vehicle) {

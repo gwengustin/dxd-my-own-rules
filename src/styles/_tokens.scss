@@ -107,7 +107,8 @@
 
   // ---- Sizes --------------------------------------------------------------
   // One size per use (see the Icons section of the design system page)
-  --icon-size-medium: 20px; // every icon next to a text (buttons, menus, fields, chips, badges, links) or alone in a round icon button (grey ones: side panels, header…), every chevron
+  --icon-size-small: 16px; // inside a chip or a badge (small text): count badges, link chips
+  --icon-size-medium: 20px; // every other icon next to a text (buttons, menus, fields, links) or alone in a round icon button (grey ones: side panels, header…), every chevron
   --icon-size-large: 24px; // alone in a main (black) icon button
   --icon-size-xlarge: 32px; // stands for the item: vehicle logo, client card, photo to add
 

@@ -918,6 +918,17 @@ button {
   color: var(--color-on-background);
 }
 
+// Right column of a row (an invoice): its status on the line of the number, the amount under it;
+// each on a line of text, on the right, from the top of the row (the number may wrap)
+.list-row__side {
+  flex: none;
+  align-self: flex-start;
+  display: grid;
+  grid-auto-rows: calc(var(--font-size-medium) * var(--line-height-body));
+  align-items: center;
+  justify-items: end;
+}
+
 .list-row__amount {
   color: var(--color-on-background);
   white-space: nowrap;
@@ -1165,7 +1176,7 @@ html .is-highlighted {
   display: inline-flex;
   align-items: center;
   gap: var(--space-050);
-  padding: 0 var(--space-200) 0 var(--space-100); // as high as a line of text: the icon and the border
+  padding: var(--space-050) var(--space-200) var(--space-050) var(--space-100); // as high as a line of text
   border: var(--stroke-border) solid var(--color-on-background-faint);
   border-radius: var(--radius-200);
   background: none;
@@ -1633,7 +1644,7 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
 }
 
 .link-chip__logo {
-  --icon-size-xlarge: var(--icon-size-medium);
+  --icon-size-xlarge: var(--icon-size-small);
 }
 
 // ---------------------------------------------------------------------------

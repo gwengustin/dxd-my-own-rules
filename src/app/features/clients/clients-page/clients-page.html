@@ -296,11 +296,14 @@
                         >{{ row.vehicle }} · {{ row.invoice.date | date: 'dd.MM.yyyy' }}</span
                       >
                     </span>
-                    <span class="list-row__amount"
-                      >{{ invoices.company()?.currency }} {{ row.total | money }}</span
-                    >
-                    <span class="status-chip status-chip--{{ row.status }}">
-                      {{ 'invoice.status.' + row.status | translate }}
+                    <!-- The status on the line of the number, the amount under it -->
+                    <span class="list-row__side">
+                      <span class="status-chip status-chip--{{ row.status }}">
+                        {{ 'invoice.status.' + row.status | translate }}
+                      </span>
+                      <span class="list-row__amount"
+                        >{{ invoices.company()?.currency }} {{ row.total | money }}</span
+                      >
                     </span>
                     <app-icon name="chevron-right" />
                   </a>
