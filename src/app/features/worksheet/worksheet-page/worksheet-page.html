@@ -93,7 +93,7 @@
                 (click)="toggleSection(section.id)"
               >
                 <span class="title-tab" appSnap="inline">{{ section.titleKey | translate }}</span>
-                <span class="title-tab__chevron"><app-icon [name]="collapsed ? 'chevron-up' : 'chevron-down'" /></span>
+                <span class="title-tab__chevron"><app-icon name="chevron-down" /></span>
               </button>
             </h2>
             @if (collapsed) {

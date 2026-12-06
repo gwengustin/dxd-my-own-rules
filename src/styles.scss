@@ -808,7 +808,7 @@ button {
 // Title tab: the title of a group of lines that opens / closes (section of the worksheet, done
 // group of the side panel); a group that does not has a plain title (.group-title). A grey pill in the title font, its width rounded up to whole grid cells
 // (appSnap="inline"); a group that opens / closes has a round grey tab with an arrow touching
-// it, both in one button (.title-tab-toggle): chevron-down when open, chevron-up when closed. Joined to its
+// it, both in one button (.title-tab-toggle): the arrow points down when open, to the right when closed. Joined to its
 // lines: fillet.tab-join
 // ---------------------------------------------------------------------------
 
@@ -846,6 +846,15 @@ button {
   border-radius: var(--radius-circle);
   background: var(--color-neutral);
   transition: background-color var(--transition-fast);
+
+  // Down when open, turned to the right when closed (like <details> and the file trees)
+  > app-icon {
+    transition: transform var(--transition-fast);
+  }
+
+  [aria-expanded='false'] > & > app-icon {
+    transform: rotate(-90deg);
+  }
 }
 
 // The ground is one cell in from all the edges, like under the fields of the worksheet: the gaps

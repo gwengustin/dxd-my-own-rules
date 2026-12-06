@@ -42,7 +42,6 @@ const ICON_GROUPS: { id: string; icons: IconName[] }[] = [
       'back',
       'forward',
       'chevron-down',
-      'chevron-up',
       'chevron-right',
       'menu',
       'more',

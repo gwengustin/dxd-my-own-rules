@@ -12,7 +12,6 @@ const MATERIAL_SYMBOLS = {
   car: 'directions_car',
   check: 'check',
   'chevron-down': 'keyboard_arrow_down',
-  'chevron-up': 'keyboard_arrow_up',
   'chevron-right': 'keyboard_arrow_right',
   grid: 'grid_on',
   'grid-off': 'grid_off',
