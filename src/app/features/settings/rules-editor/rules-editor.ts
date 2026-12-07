@@ -6,6 +6,7 @@ import { PlanningRule, RuleStatus, TemplateLine } from '../../../core/models/wor
 import { Dropdown } from '../../../shared/dropdown/dropdown';
 import { Icon } from '../../../shared/icon/icon';
 import { SnapToGrid } from '../../../shared/snap-to-grid/snap-to-grid';
+import { selectionLink } from '../../../shared/selection-link';
 
 interface TriggerChoice {
   value: string;
@@ -20,7 +21,9 @@ interface TriggerLabel {
 
 /**
  * Planning rules of a kind of vehicle (settings page): the list of rules on the left, the selected
- * rule on the right ("when this line is planned / done" and the lines it also marks).
+ * rule on the right ("when this line is planned / done" and the lines it also marks). The selected
+ * card is joined to the rule by a fluid link, like the card shown in the side panel and the
+ * worksheet (selectionLink).
  */
 @Component({
   selector: 'app-rules-editor',
@@ -78,6 +81,11 @@ export class RulesEditor {
     const rules = this.rules();
     return rules.find((rule) => rule.id === this.selectedId()) ?? rules[0];
   });
+
+  constructor() {
+    // The selected card joined to the rule on its right
+    selectionLink('rule', '.rule-card--selected', 'article.rule', '.list-column > .fluid-link-layer');
+  }
 
   protected select(rule: PlanningRule): void {
     this.selectedId.set(rule.id);

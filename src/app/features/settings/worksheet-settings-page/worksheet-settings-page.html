@@ -46,6 +46,8 @@
       <div class="panel" role="tabpanel" id="settings-panel-lines" aria-labelledby="settings-tab-lines">
         <p class="text-secondary">{{ 'settings.linesHint' | translate }}</p>
         <div class="lines-layout">
+          <!-- The link between the selected line and its editor: scrolls with both -->
+          <svg class="fluid-link-layer" aria-hidden="true"></svg>
           <!-- Left: the worksheet as it will look; click a line to edit it, drag it to move it -->
           <div class="worksheet-preview" [attr.aria-label]="'settings.preview' | translate" role="group">
             @for (section of tpl.sections; track section.id) {

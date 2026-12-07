@@ -55,6 +55,13 @@ export interface LinkOptions {
   bend?: boolean;
   /** Called once when the link, joined, lets go (it breaks, or an end leaves the page) */
   onBreak?: () => void;
+  /**
+   * Where it is drawn, instead of the layer over the page (FluidLinks): a layer (global
+   * .fluid-link-layer) in what moves with the ends, e.g. the content of the page when both scroll
+   * with it (the settings). The browser scrolls it with them at once; drawn over the page, a frame
+   * later, it would trail behind them while they scroll
+   */
+  layer?: SVGSVGElement;
 }
 
 type Phase = 'pending' | 'in' | 'shown' | 'out';
@@ -95,6 +102,9 @@ interface Link {
    */
   touching: HTMLElement[];
   touchingAt: string;
+  layer?: SVGSVGElement;
+  /** Holds its mask and its path; moved back to window coordinates in its own layer */
+  group?: SVGGElement;
   path?: SVGPathElement;
   cut?: SVGPathElement;
   mask?: SVGMaskElement;
@@ -188,7 +198,7 @@ export class FluidLinkService {
     key: string,
     left: LinkEnd,
     right: LinkEnd,
-    { follow = false, elbow = false, bend = false, onBreak }: LinkOptions = {},
+    { follow = false, elbow = false, bend = false, onBreak, layer }: LinkOptions = {},
   ): void {
     this.disconnect(key);
     this.links.push({
@@ -198,6 +208,7 @@ export class FluidLinkService {
       elbow,
       bend,
       onBreak,
+      layer,
       phase: 'pending',
       start: performance.now(),
       from: 0,
@@ -348,8 +359,7 @@ export class FluidLinkService {
 
   private remove(link: Link): void {
     this.links = this.links.filter((l) => l !== link);
-    link.path?.remove();
-    link.mask?.remove();
+    link.group?.remove();
     // Removed while joined (an end left the page): it lets go too; never joined: nothing to tell
     if (link.phase === 'in' || link.phase === 'shown') this.letGo(link);
   }
@@ -374,7 +384,8 @@ export class FluidLinkService {
   /**
    * The S (link option `bend`): not facing each other over half a cell, each end showing over a
    * cell at least; the part going down or up between their panels (in the middle of the space
-   * between them, a cell and a quarter wide), a cell at least from each end
+   * between them, a cell and a quarter wide), a cell at least from each end. Ends closer than that
+   * (two columns a cell apart): the whole space between them
    */
   private bend(
     link: Link,
@@ -394,9 +405,13 @@ export class FluidLinkService {
     const from = scrolling(link.clips[0])?.getBoundingClientRect().right ?? l.right;
     const to = scrolling(link.clips[1])?.getBoundingClientRect().left ?? r.left;
     const width = 1.25 * cell;
+    // Columns close together (a cell apart, the settings): the part going down or up fills the
+    // space between them
+    if (r.left - l.right < 2 * cell + width) {
+      return r.left - l.right >= cell / 2 ? { left, right, x1: l.right, x2: r.left } : null;
+    }
     let middle = from <= to + 1 ? (from + to) / 2 : (l.right + r.left) / 2;
     middle = Math.min(Math.max(middle, l.right + cell + width / 2), r.left - cell / 2 - width / 2);
-    if (r.left - l.right < 2 * cell + width) return null;
     return { left, right, x1: middle - width / 2, x2: middle + width / 2 };
   }
 
@@ -421,8 +436,13 @@ export class FluidLinkService {
   }
 
   private render(link: Link): void {
-    if (!this.svg) return;
+    if (!(link.layer ?? this.svg)) return;
     if (!link.path) this.create(link);
+    // Its own layer: drawn in window coordinates, moved back to where the layer is
+    if (link.layer) {
+      const origin = link.layer.getBoundingClientRect();
+      link.group!.setAttribute('transform', `translate(${-origin.left} ${-origin.top})`);
+    }
     const shape = this.shape(link);
     // Going into one end: the other one lets go first
     const p = link.progress;
@@ -486,9 +506,16 @@ export class FluidLinkService {
       const end = link.ends[i].element;
       const x = (box.left + box.right) / 2;
       for (const y of [box.top - 0.5, box.bottom + 0.5]) {
-        const hit = document.elementFromPoint(x, y);
-        const pill = hit instanceof HTMLElement ? sharedLinePill(hit, end) : null;
-        if (pill) found.add(pill);
+        // Every element there, not only the top one: something over the edge between them (the
+        // hidden + of the settings, inserting a line there) would hide the pill. A pill that is not
+        // hit itself (inert: the lines of the settings preview) is found in the one holding it
+        for (const hit of document.elementsFromPoint(x, y)) {
+          const pill = hit instanceof HTMLElement ? (sharedLinePill(hit, end) ?? sharedLineChild(hit, x, y)) : null;
+          if (pill) {
+            found.add(pill);
+            break;
+          }
+        }
       }
     });
     link.touching = [...found];
@@ -500,21 +527,21 @@ export class FluidLinkService {
     const mask = document.createElementNS(SVG, 'mask');
     mask.id = id;
     mask.setAttribute('maskUnits', 'userSpaceOnUse');
-    for (const [name, value] of [['x', '0'], ['y', '0'], ['width', '100%'], ['height', '100%']]) {
-      mask.setAttribute(name, value);
-    }
+    // The whole window (in window coordinates, whatever the size of the layer)
+    const region = [['x', '-100000'], ['y', '-100000'], ['width', '200000'], ['height', '200000']];
+    for (const [name, value] of region) mask.setAttribute(name, value);
     const all = document.createElementNS(SVG, 'rect');
-    for (const [name, value] of [['width', '100%'], ['height', '100%'], ['fill', 'white']]) {
-      all.setAttribute(name, value);
-    }
+    for (const [name, value] of [...region, ['fill', 'white']]) all.setAttribute(name, value);
     const cut = document.createElementNS(SVG, 'path');
     cut.setAttribute('fill', 'black');
     mask.append(all, cut);
     const path = document.createElementNS(SVG, 'path');
     path.style.fill = 'var(--color-neutral)';
     path.setAttribute('mask', `url(#${id})`);
-    this.svg!.append(mask, path);
-    Object.assign(link, { mask, cut, path });
+    const group = document.createElementNS(SVG, 'g');
+    group.append(mask, path);
+    (link.layer ?? this.svg!).append(group);
+    Object.assign(link, { group, mask, cut, path });
   }
 }
 
@@ -873,6 +900,16 @@ function textBox(element: HTMLElement): LinkBox {
 function sharedLinePill(hit: HTMLElement, end: HTMLElement): HTMLElement | null {
   for (let element: HTMLElement | null = hit; element && !element.contains(end); element = element.parentElement) {
     if (sharedLineOut(element)) return element;
+  }
+  return null;
+}
+
+/** A child of `element` at (x, y) drawing a shared line, e.g. an inert line in its wrapper */
+function sharedLineChild(element: HTMLElement, x: number, y: number): HTMLElement | null {
+  for (const child of Array.from(element.children)) {
+    if (!(child instanceof HTMLElement) || !sharedLineOut(child)) continue;
+    const rect = child.getBoundingClientRect();
+    if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) return child;
   }
   return null;
 }

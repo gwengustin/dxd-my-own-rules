@@ -1199,6 +1199,24 @@ html .is-highlighted {
   flex: none;
 }
 
+// A layer the fluid links are drawn in, in what moves with their ends (LinkOptions.layer): at the
+// top left of its positioned parent, drawing beyond its own box, over the elements around it (under
+// the menus), never in the way of the mouse
+.fluid-link-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: var(--z-sticky);
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+
+  @media print {
+    display: none;
+  }
+}
+
 .dropdown-menu {
   position: absolute;
   top: calc(100% + var(--space-200));

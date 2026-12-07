@@ -1,5 +1,16 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  afterEveryRender,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { WorksheetStore } from '../../../core/services/worksheet.store';
 import { WorksheetSettingsStore } from '../../../core/services/worksheet-settings.store';
@@ -12,12 +23,14 @@ import { emptyLineState } from '../../../core/models/worksheet.model';
 import { TemplateTextService } from '../../../core/services/template-text.service';
 import { Icon } from '../../../shared/icon/icon';
 import { SnapToGrid } from '../../../shared/snap-to-grid/snap-to-grid';
+import { selectionLink } from '../../../shared/selection-link';
 
 type SettingsTab = 'lines' | 'rules';
 
 /**
  * Worksheet settings (account menu), per kind of vehicle (car / motorcycle):
- * - Lines: the worksheet as it will look (right); click a line to edit it (left), drag it to move it.
+ * - Lines: the worksheet as it will look (left); click a line to edit it (right, level with the line),
+ *   drag it to move it.
  * - Planning rules (RulesEditor): "when this line is planned (with these options), also plan those lines".
  * Kept in memory like the rest of the prototype (WorksheetSettingsStore).
  */
@@ -57,12 +70,46 @@ export class WorksheetSettingsPage {
 
   private readonly texts = inject(TemplateTextService);
   private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   constructor() {
     // Settings and the worksheets that use them
     inject(WorksheetStore).load();
     // Texts are edited in every language at once
     this.texts.load();
+    // Lines tab: the selected line of the preview joined to its editor on the right
+    selectionLink('settings-line', '.preview-line--selected', 'app-line-editor', '.lines-layout > .fluid-link-layer');
+
+    // Lines tab: the editor level with the selected line, again after each change (another line
+    // selected, lines added or moved) and when the lines wrap (the preview resized)
+    const resize = new ResizeObserver(() => this.anchorEditor());
+    let observed: HTMLElement | null = null;
+    afterEveryRender(() => {
+      const preview = this.host.querySelector<HTMLElement>('.worksheet-preview');
+      if (preview !== observed) {
+        resize.disconnect();
+        if (preview) resize.observe(preview);
+        observed = preview;
+      }
+      this.anchorEditor();
+    });
+    inject(DestroyRef).onDestroy(() => resize.disconnect());
+  }
+
+  /**
+   * The top of the editor level with the top of the selected line: both scroll with the page, the
+   * editor is always beside the line it edits (and joined to it). Stacked (narrow page): under the
+   * preview, not moved
+   */
+  private anchorEditor(): void {
+    const editor = this.host.querySelector<HTMLElement>('.editor');
+    if (!editor) return;
+    const line = this.host.querySelector<HTMLElement>('.preview-line--selected');
+    const top = line?.getBoundingClientRect();
+    const sideBySide = !!top && editor.getBoundingClientRect().left >= top.right;
+    const offset = sideBySide ? Math.max(0, top.top - editor.parentElement!.getBoundingClientRect().top) : 0;
+    const margin = `${offset}px`;
+    if (editor.style.marginTop !== margin) editor.style.marginTop = margin;
   }
 
   /** New line (title to fill, no field yet) inserted at `index` of the section, and edited */

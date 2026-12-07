@@ -44,8 +44,10 @@
   gap: var(--space-800);
 }
 
-// Lines tab: editor of the selected line | the worksheet preview; stacked when the page is narrow
+// Lines tab: the worksheet preview | editor of the selected line; stacked when the page is narrow
 .lines-layout {
+  // Holds the layer of the link between the selected line and its editor (.fluid-link-layer)
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--space-800);
@@ -56,17 +58,10 @@
   }
 }
 
-// Stays in view while the preview scrolls; scrolls itself when taller than the window
+// Its top level with the top of the selected line (WorksheetSettingsPage.anchorEditor: margin-top);
+// it scrolls with the page, like the preview: nothing cut (the menus of the editor go beyond it)
 .editor {
-  position: sticky;
-  top: var(--space-400);
-  max-height: calc(100dvh - var(--header-height) - 2 * var(--space-400));
-  overflow-y: auto;
-
-  @include bp.area-below(bp.$width-md) {
-    position: static;
-    max-height: none;
-  }
+  min-width: 0;
 }
 
 // Its own container: the lines adapt to its width, as in the work area of the worksheet page
@@ -87,16 +82,30 @@
     cursor: grab;
   }
 
-  // Same hover as every card (the colour of the line: --line-bg of TaskLine); the outline for the
-  // keyboard focus and the selected line, over the lines touching it
+  // Same hover as every card (the colour of the line: --line-bg of TaskLine)
   &[role='button']:hover app-task-line {
     --line-bg: var(--color-hover);
   }
 
-  &:focus-visible,
-  &--selected {
+  // Keyboard focus: the line of the line strong, over the lines touching it (the selected line is
+  // joined to its editor by a fluid link, an outline around it would split them)
+  &:focus-visible {
     z-index: 1;
-    outline: var(--stroke-strong) solid var(--color-on-background);
+    outline: none;
+
+    app-task-line {
+      --shared-border: var(--color-on-background);
+      --shared-border-width: var(--stroke-strong);
+    }
+  }
+
+  // The line edited on the right, like the card shown in the side panel (.side-card--selected):
+  // grey, its line too, joined to the editor by a fluid link (selectionLink); the line under it
+  // draws the line between them, over the link
+  &--selected app-task-line,
+  &--selected[role='button']:hover app-task-line {
+    --line-bg: var(--color-neutral);
+    --shared-border: var(--color-neutral);
   }
 
   // Dragging: the dragged line is dimmed, a bar shows where it goes (in the gap)
