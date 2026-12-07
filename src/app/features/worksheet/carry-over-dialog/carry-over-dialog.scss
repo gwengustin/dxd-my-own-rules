@@ -1,4 +1,6 @@
-// One item: "carry over" checkbox + label on the left, "Done" on the right
+@use 'choice';
+
+// One item: its text on the left, the "Carried over" / "Done" radios on the right
 .carry-item {
   display: flex;
   align-items: flex-start;
@@ -6,36 +8,35 @@
   gap: var(--space-400);
 }
 
-.carry-item__label {
+// The text's first line centred on the radios (one cell high); a long text wraps under it
+.carry-item__text {
   flex: 1;
   min-width: 0;
+  padding-block: calc((var(--control-height-inline) - 1em * var(--line-height-body)) / 2);
 }
 
-// Done items are not carried over: their label is dimmed
-.carry-item--done .carry-item__label {
+// Done items are not carried over: their text is dimmed
+.carry-item--done .carry-item__text {
   color: var(--color-on-background-soft);
-  cursor: default;
-
-  input {
-    cursor: default;
-    opacity: var(--opacity-disabled);
-  }
 }
 
-// Section title with its "Uncheck all" / "Check all" link next to it
-.carry-group__head {
+// Room on the right for the hover pill of the last radio, which goes past its text (the body
+// scrolls, so it would be cut)
+.carry-item__choices {
+  flex: none;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-200);
+  min-height: var(--control-height-inline);
+  padding-right: calc((var(--control-height-inline) - var(--checkbox-size)) / 2);
 }
 
-.carry-group__toggle {
-  font-size: var(--font-size-small);
-  font-weight: var(--font-weight-regular);
-  color: var(--color-on-background-soft);
-  text-decoration: underline;
+// "Carry all over" / "All done": alone on its row, on the right like the radios of the items
+.carry-all {
+  align-self: flex-end;
+}
 
-  &:hover {
-    color: var(--color-on-background);
-  }
+// Hovered, a grey pill behind the box and its text, like the boxes of a line of the worksheet
+.choice {
+  @include choice.round-hover;
 }

@@ -205,11 +205,17 @@
     "summary": "{{planned}} prévu(s) · {{done}} fait(s)"
   },
   "carryOver": {
-    "title": "Quels éléments doivent être reportés à la prochaine intervention ?",
-    "count": "{{count}} élément(s) reporté(s)",
-    "doneCount": "{{count}} fait(s)",
-    "uncheckAll": "Tout décocher",
-    "checkAll": "Tout cocher"
+    "title": "Prévus, pas encore faits",
+    "all": {
+      "label": "Tous les éléments",
+      "carry": "Tout reporté",
+      "done": "Tout fait"
+    },
+    "carry": "Reporté",
+    "done": "Fait",
+    "remaining": "{{count}} élément(s) sans choix",
+    "count": "{{count}} reporté(s)",
+    "doneCount": "{{count}} fait(s)"
   },
   "carriedOver": {
     "title": "Éléments reportés",
@@ -466,7 +472,7 @@
       "listRowsUsage": "Page client, liste d’achats : lignes sous un titre simple ; un clic ouvre l’élément.",
       "sideCardsUsage": "Deux lignes au plus : ce que c’est, puis où il en est. Factures non payées d’abord (à facturer, en attente, en retard) ; les payées dans un groupe fermé.",
       "checkboxUsage": "Planifiée / faite, options d’une ligne, paiement comptant.",
-      "radioUsage": "Un seul choix ; recliquer l’efface.",
+      "radioUsage": "Un seul choix. Dans une ligne, recliquer l’efface ; là où un choix est requis (règle, report), il reste.",
       "segmented": "Contrôle segmenté",
       "segmentedUsage": "Quelques choix, tous visibles ; ou la vue d’une page.",
       "combobox": "Liste avec suggestions",
@@ -519,12 +525,12 @@
       "color-sent-line": "Bordure dans la couleur sent (32 % de sent) ; pas utilisée pour l’instant.",
       "font-heading": "Titres et menu principal (Archivo Black, une seule graisse).",
       "font-body": "Tous les autres textes.",
-      "font-size-heading": "Titres de page, de panneau et de section. 24px, 23px sur téléphone.",
-      "font-size-subheading": "Titres des boîtes de dialogue et des groupes, jours du transcript, menu principal. 20px, 19px sur téléphone.",
+      "font-size-heading": "Titres de page, de panneau, de section et de boîte de dialogue. 24px, 23px sur téléphone.",
+      "font-size-subheading": "Titres des groupes (dans une boîte de dialogue aussi), jours du transcript, menu principal. 20px, 19px sur téléphone.",
       "font-size-medium": "Texte courant, champs, boutons.",
       "font-size-small": "Aides, dates, puces et badges.",
       "font-weight-regular": "Texte courant et titres (Archivo Black n’a qu’une graisse).",
-      "font-weight-strong": "Mise en avant : choix courant, titres des lignes, totaux.",
+      "font-weight-strong": "Mise en avant : choix courant, titres des lignes, totaux. Jamais pour un titre (police des titres).",
       "line-height-single": "Contrôles sur une ligne : boutons, champs, puces.",
       "line-height-body": "Texte courant et zones de texte.",
       "line-height-heading": "Titres.",

@@ -1455,8 +1455,9 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
 // ---------------------------------------------------------------------------
 
 .dialog {
+  --dialog-max-height: calc(100dvh - var(--space-800));
   width: min(var(--dialog-width), calc(100vw - var(--space-800)));
-  max-height: calc(100dvh - var(--space-800));
+  max-height: var(--dialog-max-height);
   padding: 0;
   border: var(--stroke-border) solid var(--color-on-background-faint);
   border-radius: var(--radius-200);
@@ -1472,7 +1473,9 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
   display: flex;
   flex-direction: column;
   gap: var(--space-400);
-  max-height: inherit;
+  // Inside the dialog's border (border-box): as high as the dialog would overflow it by its two
+  // lines and make the dialog scroll too, besides the body
+  max-height: calc(var(--dialog-max-height) - 2 * var(--stroke-border));
   padding: var(--space-400);
 }
 
@@ -1497,10 +1500,10 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
   border: 0;
 }
 
+// A title of group: with .text-subheading, like every title (never bold body text)
 .dialog__legend {
   padding: 0;
   margin-bottom: var(--space-200);
-  font-weight: var(--font-weight-strong);
 }
 
 // Buttons on the right (the optional count on the left takes the free space)

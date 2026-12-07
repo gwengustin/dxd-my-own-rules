@@ -213,11 +213,17 @@
     "summary": "{{planned}} planned · {{done}} done"
   },
   "carryOver": {
-    "title": "Which items should be carried over to the next intervention?",
-    "count": "{{count}} item(s) carried over",
-    "doneCount": "{{count}} done",
-    "uncheckAll": "Uncheck all",
-    "checkAll": "Check all"
+    "title": "Planned, not done yet",
+    "all": {
+      "label": "All items",
+      "carry": "All carried over",
+      "done": "All done"
+    },
+    "carry": "Carried over",
+    "done": "Done",
+    "remaining": "{{count}} item(s) without a choice",
+    "count": "{{count}} carried over",
+    "doneCount": "{{count}} done"
   },
   "carriedOver": {
     "title": "Postponed items",
@@ -474,7 +480,7 @@
       "listRowsUsage": "Client page, shopping list: rows under a plain title; a click opens the item.",
       "sideCardsUsage": "Two rows at most: what it is, then where it stands. Unpaid invoices first (to bill, awaiting payment, overdue); the paid ones in a closed group.",
       "checkboxUsage": "Planned / done, options of a line, cash payment.",
-      "radioUsage": "One choice; clicking it again clears it.",
+      "radioUsage": "One choice. In a line, clicking it again clears it; where a choice is required (rule, carry over), it stays.",
       "segmented": "Segmented control",
       "segmentedUsage": "A few choices, all visible; or the view of a page.",
       "combobox": "List with suggestions",
@@ -527,12 +533,12 @@
       "color-sent-line": "Border in the sent colour (32% of sent); not used for now.",
       "font-heading": "Titles and main menu (Archivo Black, one weight).",
       "font-body": "All other text.",
-      "font-size-heading": "Page, panel and section titles. 24px, 23px on phones.",
-      "font-size-subheading": "Titles of dialogs and groups, days of the transcript, main menu. 20px, 19px on phones.",
+      "font-size-heading": "Page, panel, section and dialog titles. 24px, 23px on phones.",
+      "font-size-subheading": "Titles of groups (in a dialog too), days of the transcript, main menu. 20px, 19px on phones.",
       "font-size-medium": "Body text, fields, buttons.",
       "font-size-small": "Hints, dates, chips and badges.",
       "font-weight-regular": "Body text and titles (Archivo Black has a single weight).",
-      "font-weight-strong": "Emphasis: current choice, line titles, totals.",
+      "font-weight-strong": "Emphasis: current choice, line titles, totals. Never for a title (title font).",
       "line-height-single": "Controls on one line: buttons, fields, chips.",
       "line-height-body": "Body text and text areas.",
       "line-height-heading": "Titles.",

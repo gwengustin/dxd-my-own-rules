@@ -21,7 +21,7 @@ import { Icon } from '../icon/icon';
       (dismiss)="cancelled.emit()"
     >
       <form class="dialog__box" (submit)="$event.preventDefault(); confirmed.emit()">
-        <h2 id="confirm-title" class="text-subheading">{{ titleKey() | translate }}</h2>
+        <h2 id="confirm-title" class="text-heading">{{ titleKey() | translate }}</h2>
         <p id="confirm-message" class="dialog__body">{{ messageKey() | translate: params() }}</p>
         @if (warningKey(); as warning) {
           <p id="confirm-warning" class="notice notice--warning">

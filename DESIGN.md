@@ -33,11 +33,21 @@ Sources: tokens in `src/styles/_tokens.scss`, shared styles in `src/styles.scss`
   button to speak while listening), red (`error`) a problem or overdue, blue (`sent`) waiting for
   the client, green (`success`) finished. Solid when the garage has to act, light otherwise.
 
+## Typography
+
+- Every title (page, panel, section, dialog, group, group in a dialog) is in the title font:
+  `.text-heading` for a page, a panel, a section or a dialog; `.text-subheading` (or
+  `.group-title`) for a group, in a dialog too (`.dialog__legend`). Bold body text is never a
+  title.
+- Bold (`--font-weight-strong`, `.text-strong`) only stresses something inside the content: the
+  current choice, the title of a line, a total.
+
 ## States
 
 | State | Look |
 | --- | --- |
 | Hover | `--color-hover` on white elements; one step darker on grey and dark ones |
+| Hover of a box (checkbox, radio) in a line, a row or an item of a dialog | a grey pill one cell high behind the box and its text (`choice.round-hover`), like the round buttons of the line |
 | Selected (an item shown or edited elsewhere) | grey (`--color-neutral`), its line grey too, no outline; joined to where it is shown by a grey link |
 | Current choice among a few (segmented control, menu of choices) | dark (segmented) / grey and bold (menu) |
 | Current page (main menu) | white tab over the dark menu, its foot joined to the page |

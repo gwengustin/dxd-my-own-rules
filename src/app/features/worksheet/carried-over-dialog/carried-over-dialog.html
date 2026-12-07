@@ -1,6 +1,6 @@
 <dialog class="dialog" aria-labelledby="carried-over-title" appModalDialog (dismiss)="cancelled.emit()">
   <form class="dialog__box" (submit)="$event.preventDefault(); confirm()">
-    <h2 id="carried-over-title" class="text-subheading">
+    <h2 id="carried-over-title" class="text-heading">
       {{ 'carriedOver.title' | translate }}
       @if (singleDate()?.date; as date) {
         <span class="text-secondary">· {{ date | date: 'dd.MM.yyyy' }}</span>
@@ -11,7 +11,7 @@
     <div class="dialog__body">
       @for (group of groups(); track $index) {
         <fieldset class="dialog__group">
-          <legend class="dialog__legend">
+          <legend class="dialog__legend text-subheading">
             {{ group.sectionTitleKey | translate }}
             @if (!singleDate() && group.date) {
               <span class="text-secondary">· {{ group.date | date: 'dd.MM.yyyy' }}</span>

@@ -1,6 +1,6 @@
 <dialog class="dialog dialog--wide" aria-labelledby="registration-title" appModalDialog [closeOnBackdrop]="!dirty() && !isNew()" (dismiss)="closed.emit()">
   <div class="dialog__box">
-    <h2 id="registration-title" class="text-subheading">{{ 'registration.title' | translate }}</h2>
+    <h2 id="registration-title" class="text-heading">{{ 'registration.title' | translate }}</h2>
 
     <div class="dialog__body registration">
       @let v = draft();
