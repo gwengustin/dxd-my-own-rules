@@ -7,6 +7,7 @@ import { Dropdown } from '../../../shared/dropdown/dropdown';
 import { Icon } from '../../../shared/icon/icon';
 import { SnapToGrid } from '../../../shared/snap-to-grid/snap-to-grid';
 import { selectionLink } from '../../../shared/selection-link';
+import { TopLayer } from '../../../shared/top-layer/top-layer';
 
 interface TriggerChoice {
   value: string;
@@ -27,7 +28,7 @@ interface TriggerLabel {
  */
 @Component({
   selector: 'app-rules-editor',
-  imports: [TranslatePipe, Dropdown, Icon, SnapToGrid],
+  imports: [TopLayer, TranslatePipe, Dropdown, Icon, SnapToGrid],
   templateUrl: './rules-editor.html',
   styleUrl: './rules-editor.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

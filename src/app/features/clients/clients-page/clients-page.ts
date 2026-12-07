@@ -23,6 +23,7 @@ import { Select } from '../../../shared/select/select';
 import { rateOption } from '../../../core/models/company.model';
 import { cardLink } from '../../../shared/vehicle-sidebar/card-link';
 import { LinkBox } from '../../../core/services/fluid-link.service';
+import { TopLayer } from '../../../shared/top-layer/top-layer';
 
 
 /**
@@ -33,7 +34,7 @@ import { LinkBox } from '../../../core/services/fluid-link.service';
  */
 @Component({
   selector: 'app-clients-page',
-  imports: [
+  imports: [TopLayer, 
     DatePipe,
     RouterLink,
     TranslatePipe,
@@ -72,6 +73,7 @@ export class ClientsPage {
       return sheet && { element: sheet, box: () => bandBox(sheet) };
     },
     elbow: true,
+    bend: true,
   });
 
   protected readonly sortOptions: SortOption[] = [

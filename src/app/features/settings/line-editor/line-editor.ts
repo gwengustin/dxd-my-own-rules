@@ -8,6 +8,7 @@ import { LineField, LineFieldType, TemplateLine } from '../../../core/models/wor
 import { TextKeyInput } from '../text-key-input/text-key-input';
 import { Icon } from '../../../shared/icon/icon';
 import { Dropdown } from '../../../shared/dropdown/dropdown';
+import { TopLayer } from '../../../shared/top-layer/top-layer';
 
 /** "fields": on the title row; "details": on a second row */
 type Slot = 'fields' | 'details';
@@ -20,7 +21,7 @@ const FIELD_TYPES: LineFieldType[] = ['text', 'date', 'label', 'radio', 'checkbo
  */
 @Component({
   selector: 'app-line-editor',
-  imports: [NgTemplateOutlet, TranslatePipe, TextKeyInput, Icon, Dropdown],
+  imports: [TopLayer, NgTemplateOutlet, TranslatePipe, TextKeyInput, Icon, Dropdown],
   templateUrl: './line-editor.html',
   styleUrl: './line-editor.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

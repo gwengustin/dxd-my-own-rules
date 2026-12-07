@@ -28,7 +28,7 @@
 }
 
 @if (open() && filtered().length) {
-  <ul class="dropdown-menu combobox__list" role="listbox" [id]="listId">
+  <ul appTopLayer class="dropdown-menu combobox__list" role="listbox" [id]="listId">
     @for (option of filtered(); track option; let i = $index) {
       <li
         role="option"

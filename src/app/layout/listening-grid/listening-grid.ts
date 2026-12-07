@@ -123,7 +123,8 @@ export class ListeningGrid {
       return;
     }
 
-    const color = style.getPropertyValue('--color-error').trim() || '#c4271b';
+    // The yellow of the listening button (a canvas cannot use var(): the token read, no fallback)
+    const color = style.getPropertyValue('--color-info-line').trim();
     context.fillStyle = color;
     context.strokeStyle = color;
     context.lineCap = 'round';
@@ -140,7 +141,7 @@ export class ListeningGrid {
         }
       : { left: rect.width / 2, right: rect.width / 2, y: rect.height, radius: 0 };
     // Glued to the bottom of the window (transcript-panel.scss); not after listening, the button
-    // being no longer red (the liquid left dies down on its own)
+    // being no longer yellow (the liquid left dies down on its own)
     if (!this.stopped) {
       context.beginPath();
       context.roundRect(
@@ -212,7 +213,7 @@ export class ListeningGrid {
         }
       }
     }
-    // After listening, nothing behind the button (no longer red, it lets the liquid show through)
+    // After listening, nothing behind the button (no longer yellow, it lets the liquid show through)
     if (this.stopped) {
       context.clearRect(pill.left, pill.y - pill.radius, pill.right - pill.left, rect.height - pill.y + pill.radius);
     }

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
 import { NgTemplateOutlet } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Icon } from '../icon/icon';
+import { TopLayer } from '../top-layer/top-layer';
 
 let nextId = 0;
 
@@ -21,7 +22,7 @@ export interface SelectOption {
  */
 @Component({
   selector: 'app-select',
-  imports: [Icon, NgTemplateOutlet, TranslatePipe],
+  imports: [TopLayer, Icon, NgTemplateOutlet, TranslatePipe],
   templateUrl: './select.html',
   styleUrl: './select.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

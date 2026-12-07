@@ -1,5 +1,4 @@
 @use 'breakpoints' as bp;
-@use 'fillet';
 
 // Sizes of this page only (the samples), not part of the app's visual language
 $sample-size: 32px; // radius / effect boxes, color dots
@@ -10,17 +9,12 @@ $icon-item-width: 96px; // icon with its name under it
 // Wider than the other pages: the tiles need the room
 $page-max-width: 1400px;
 
-// The page fills the main area: content on the left, token panel on the right (phones: the
-// panel's rail above the content)
+// The page fills the main area
 :host {
   position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
-
-  @include bp.mobile {
-    flex-direction: column;
-  }
 }
 
 .content {
@@ -28,7 +22,7 @@ $page-max-width: 1400px;
   min-width: 0;
   overflow-y: scroll; // always shown, like the work area of the other pages
   background: var(--color-background);
-  // The tiles adapt to the space left by the panel, not to the window
+  // The tiles adapt to the width of the page
   container: ds / inline-size;
 }
 
@@ -154,6 +148,14 @@ $page-max-width: 1400px;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-200);
+}
+
+// Samples one under the other, on the right (a row of them would leave their name one letter wide)
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-100);
 }
 
 // ---- Colors ---------------------------------------------------------------------
@@ -445,27 +447,8 @@ $page-max-width: 1400px;
   min-height: calc(var(--control-height) + var(--space-100));
 }
 
-// Lines of a worksheet: to do, planned, done (as TaskLine: a pill as high as a control, faint
-// border)
-.line {
-  display: flex;
-  align-items: center;
-  min-height: var(--control-height);
-  padding: 0 var(--space-400);
-  background: var(--color-surface);
-  border: var(--stroke-border) solid var(--color-on-background-faint);
-  border-radius: var(--radius-200);
-
-  &--planned {
-    background: var(--color-info-bg);
-  }
-
-  &--done {
-    background: var(--color-success-bg);
-  }
-}
-
-// The client field of a worksheet: its red dot before the name (WorksheetDetails)
+// The client field of a worksheet: the yellow dot of a client who pays cash before the name
+// (WorksheetDetails)
 .client-value {
   display: flex;
   align-items: center;
@@ -478,37 +461,133 @@ $page-max-width: 1400px;
   }
 }
 
-// The menu with its current page (MainNav): the pills on one dark ground, the current page a
-// white tab, its foot flaring into the page on both sides
-.menu-sample {
-  display: inline-flex;
-  overflow: hidden;
-  border-radius: 0 var(--radius-200) var(--radius-200) 0;
-  background: var(--color-on-background-soft);
+// The real lines (TaskLine) adapt to the width of their area, as in the work area of a worksheet
+.task-lines {
+  container: work-area / inline-size;
+}
 
-  > .pill {
-    background: transparent;
+// The real menu (global .pills): only its own width, not stretched by the tile
+.menu-sample {
+  display: flex;
+  overflow-x: auto;
+}
+
+// Menu of choices shown in place (it floats under its button in the app)
+.in-place-menu {
+  position: static;
+  align-self: flex-start;
+}
+
+.drop-samples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-200);
+}
+
+// The button to speak glued to the bottom edge of a piece of panel, as at the bottom of the window
+.speak-samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-400);
+}
+
+.speak-sample {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: calc(3 * var(--cell-size));
+  padding-inline: calc(2 * var(--cell-size));
+  background: var(--color-background);
+  border-radius: var(--radius-200) var(--radius-200) 0 0;
+  overflow: hidden;
+}
+
+// Grey links: one scene per case, side by side (stacked when narrow)
+.link-scenes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(12 * var(--cell-size)), 1fr));
+  gap: var(--space-800) var(--space-400);
+}
+
+.link-scene {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-200);
+  margin: 0;
+
+  figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-100);
   }
 }
 
-.menu-sample__current {
-  border-radius: 0 var(--radius-200) 0 0;
+// Two columns a cell apart, as a side panel and its page (the layer of the link over them)
+.link-scene__area {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: var(--cell-size);
+  height: calc(8 * var(--cell-size));
+  padding: var(--cell-size) 0;
+  background: var(--color-background);
+  border-radius: var(--radius-200);
+}
 
-  &,
-  &:hover {
-    background: var(--color-surface);
-    color: var(--color-on-background);
-  }
+.link-scene__left {
+  padding-left: var(--space-200);
+}
 
-  &::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: calc(100% - 1px);
-    width: calc(var(--radius-200) + 1px);
-    height: var(--radius-200);
-    @include fillet.hollow-corner('100% 0', var(--color-surface), var(--radius-200));
+// The selected item: at the top (facing), or lower than the end of what it joins (S, elbow)
+.link-scene__start {
+  width: 100%;
+
+  [data-scene='bend'] &,
+  [data-scene='elbow'] & {
+    margin-top: calc(4 * var(--cell-size));
   }
+}
+
+.link-scene__right {
+  display: flex;
+  align-items: flex-start;
+  padding-right: var(--space-200);
+}
+
+// What the link enters: an element (white, its border over the grey), or the grey band of a page
+// joined to the page on its right
+.link-scene__page {
+  flex: 1;
+  height: calc(4 * var(--cell-size));
+  background: var(--color-surface);
+  border: var(--stroke-border) solid var(--color-on-background-faint);
+  border-radius: var(--radius-200);
+}
+
+.link-scene__band {
+  flex: none;
+  width: var(--cell-size);
+  height: calc(3 * var(--cell-size));
+  background: var(--color-neutral);
+  border-radius: var(--radius-200) 0 0 var(--radius-200);
+
+  + .link-scene__page {
+    height: calc(3 * var(--cell-size));
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+}
+
+// A change of a vocal note (TranscriptChange card, simplified)
+.link-scene__change {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-100);
+  width: 100%;
+  padding: var(--space-200) var(--space-400);
+  background: var(--color-surface);
+  border: var(--stroke-border) solid var(--color-on-background-faint);
+  border-radius: var(--radius-200);
 }
 
 // Dialog shown in the tile, centred on the colour of the backdrop (as over the page)
@@ -529,40 +608,4 @@ $page-max-width: 1400px;
   display: block;
   width: auto;
   max-width: 100%;
-}
-
-// ---- Token panel (TokenPanel) ------------------------------------------------
-
-// Tablets: behind the open panel; a click closes it (same as the backdrop of PanelsLayout)
-.backdrop {
-  display: none;
-
-  @include bp.tablet-down {
-    display: block;
-    position: absolute;
-    inset: 0;
-    z-index: calc(var(--z-overlay) - 1);
-    background: var(--overlay-backdrop);
-  }
-
-}
-
-// Fades in when a panel is opened (not when a page shows it already open)
-@media (prefers-reduced-motion: no-preference) {
-  :host(.backdrop-opening) .backdrop {
-    animation: backdrop-in var(--transition-panel);
-  }
-}
-
-@keyframes backdrop-in {
-  from {
-    opacity: 0;
-  }
-}
-
-// Phones: the rail is a toolbar above the page, as on the other pages
-app-token-panel {
-  @include bp.mobile {
-    order: -1;
-  }
 }

@@ -13,6 +13,7 @@ import { UserService } from '../../core/services/user.service';
 import { UndoService } from '../../core/services/undo.service';
 import { VoiceService } from '../../core/services/voice.service';
 import { readPreference, writePreference } from '../../core/utils/local-storage';
+import { TopLayer } from '../../shared/top-layer/top-layer';
 
 /** Navigation API (Chromium): tells whether there is a page to go back / forward to */
 interface NavigationHistory {
@@ -30,7 +31,7 @@ const navigationHistory = (): NavigationHistory | undefined =>
  */
 @Component({
   selector: 'app-header',
-  imports: [UpperCasePipe, RouterLink, TranslatePipe, Icon, MainNav, Dropdown, Select],
+  imports: [TopLayer, UpperCasePipe, RouterLink, TranslatePipe, Icon, MainNav, Dropdown, Select],
   templateUrl: './app-header.html',
   styleUrl: './app-header.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

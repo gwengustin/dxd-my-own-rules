@@ -845,16 +845,26 @@ function roundedRect(box: LinkBox, inset: number): string {
   );
 }
 
+/**
+ * On the pixels of the screen, as the browser draws a box: an element at a fraction of a pixel (a
+ * centred invoice, a cell fitted to the window) has its border drawn on the nearest pixel; the link
+ * cut on the exact edge would leave a light seam between them
+ */
+function snap(value: number): number {
+  const ratio = window.devicePixelRatio || 1;
+  return Math.round(value * ratio) / ratio;
+}
+
 function boxOf(end: LinkEnd): LinkBox {
   if (end.box) return end.box();
   const rect = end.element.getBoundingClientRect();
   const style = getComputedStyle(end.element);
   const radius = (property: string) => radiusPx(style.getPropertyValue(property), rect);
   return {
-    left: rect.left,
-    top: rect.top,
-    right: rect.right,
-    bottom: rect.bottom,
+    left: snap(rect.left),
+    top: snap(rect.top),
+    right: snap(rect.right),
+    bottom: snap(rect.bottom),
     radii: [
       radius('border-top-left-radius'),
       radius('border-top-right-radius'),

@@ -109,6 +109,7 @@ export class WorksheetPage {
       return content && { element: content, box: () => bandBox(content) };
     },
     elbow: true,
+    bend: true,
   });
 
   constructor() {

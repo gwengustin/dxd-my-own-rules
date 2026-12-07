@@ -1,5 +1,4 @@
 @use 'side-panel';
-@use 'fillet';
 
 @use 'breakpoints' as bp;
 
@@ -110,56 +109,7 @@
   padding: var(--space-200) var(--space-200) 0;
 }
 
-.speak {
-  // Its color, shared with its fillets (hover, listening), changing as smoothly as a background
-  --speak-color: var(--color-on-background-soft);
-
-  position: relative;
-  border-end-start-radius: 0;
-  border-end-end-radius: 0;
-  background: var(--speak-color);
-  transition: --speak-color var(--transition-fast);
-
-  &:hover:not(:disabled) {
-    --speak-color: var(--color-on-background);
-
-    background: var(--speak-color);
-  }
-
-  // Hollow quarter circles of one cell, 1px larger and 1px over the button: no light seam
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    width: calc(var(--cell-size) + 1px);
-    height: var(--cell-size);
-    pointer-events: none;
-  }
-
-  &::before {
-    right: calc(100% - 1px);
-    @include fillet.hollow-corner('0 0', var(--speak-color));
-  }
-
-  &::after {
-    left: calc(100% - 1px);
-    @include fillet.hollow-corner('100% 0', var(--speak-color));
-  }
-}
-
-// Listening: the button red (the waves around it: ListeningGrid), the same red on hover (not the
-// black of the primary buttons)
-.speak--listening,
-.speak--listening:hover:not(:disabled) {
-  --speak-color: var(--color-error);
-}
-
-@property --speak-color {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
+// The button itself (.speak) is global (styles.scss), shown on the design system page too
 
 // The answer on its way: three dots rising one after the other
 .thinking {

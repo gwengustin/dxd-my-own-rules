@@ -1,0 +1,125 @@
+# Design rules
+
+The rules of the app's visual language. The **design system page** (`/design-system`) shows the
+tokens and every shared component in its states; this file says **when** to use what. When a rule
+changes, change it here, on the design system page (its texts: `designSystem` in
+`public/i18n/*.json`) and in the code together.
+
+Sources: tokens in `src/styles/_tokens.scss`, shared styles in `src/styles.scss` and
+`src/styles/_*.scss`.
+
+## Grid and shapes
+
+- Everything sits on a grid of square cells (`--cell-size`, 32px wanted, 28px on phones, fitted so
+  the window is a whole number of cells). Sizes and positions are whole cells; widths are rounded up
+  with `appSnap` (SnapToGrid).
+- A control is two cells high (`--control-height`); a field inside a row, one cell
+  (`--control-height-inline`).
+- Everything is a pill: rounded by one cell (`--radius-200`). Only small marks inside a control are
+  square (`--radius-100`), only real circles are `--radius-circle`.
+- Pills that touch share one line (`shared-border` mixin): fields of a form, lines of a worksheet,
+  rows, side panel cards.
+- No raw values: colours, spaces, radii, fonts, strokes and timings come from tokens. The only
+  exceptions are the scrollbar arrows (a data URI cannot use a variable).
+
+## Colours
+
+- `--color-background` behind the elements, `--color-surface` for the elements.
+- Text and icons: `--color-on-background`, `-soft` (secondary text, dark pills), `-faint`
+  (placeholders, borders of fields and lines).
+- `--color-neutral` (grey): the ground under a group of pills, title tabs, grey buttons and chips,
+  the **selected item** and the **grey link** joining it.
+- Status colours say whose turn it is: yellow (`info`) the garage acts (planned, to bill, the
+  button to speak while listening), red (`error`) a problem or overdue, blue (`sent`) waiting for
+  the client, green (`success`) finished. Solid when the garage has to act, light otherwise.
+
+## States
+
+| State | Look |
+| --- | --- |
+| Hover | `--color-hover` on white elements; one step darker on grey and dark ones |
+| Selected (an item shown or edited elsewhere) | grey (`--color-neutral`), its line grey too, no outline; joined to where it is shown by a grey link |
+| Current choice among a few (segmented control, menu of choices) | dark (segmented) / grey and bold (menu) |
+| Current page (main menu) | white tab over the dark menu, its foot joined to the page |
+| Keyboard focus | `--stroke-strong` ring; on a pill sharing its line, that line strong instead |
+| Shown from a vocal note change | dark strong border (`.is-highlighted`) |
+| Disabled | `--opacity-disabled` |
+
+`--stroke-strong` is never the selection.
+
+## Buttons: by intent
+
+| Intent | Button |
+| --- | --- |
+| The main action of a place | Primary (dark): `button button--primary`, or alone as an icon `icon-button icon-button--primary` |
+| Other actions, **deleting included** | Secondary (grey): `button`, or a grey round icon `icon-button icon-button--secondary` |
+| Confirm a deletion | Red `button--danger`, **only** in the confirmation dialog |
+| Add an item (worksheet, client, vehicle, field, option, rule, line) | Outlined `button button--outlined` with `plus-circle` |
+| Insert a line between two lines (settings) | the small `+` on the edge between them: the only other way to add |
+| Validate (vocal notes), Load more | Subtle `button-subtle`, with an icon; nothing else |
+| An action inside a line | `icon-button icon-button--inline` (one cell) |
+| An action inside a field (clear, arrow of a list, hide) | `field-button` |
+
+## Icons
+
+Google Material Symbols (Outlined). One size per use: small inside a field, a chip or a badge
+(both icons of the date filter chip); medium in a button, a menu, a link, the chevrons; large alone
+in a main (black) icon button; extra large for the picture of an item (vehicle logo, client).
+
+## Menus
+
+Every menu (`.dropdown-menu`: select, combobox, sort, account, kind of field, choices of a rule)
+carries the `appTopLayer` directive: drawn in the browser's top layer, it is never cut by what
+scrolls and never grows a scrollbar. It opens under its button, above it when there is no room
+below, and follows it while the page scrolls. Nothing has to be aligned for its menus to fit.
+
+## Groups and grounds
+
+- Lines and rows of a group touch each other on a grey ground, one cell in from the edges.
+- A group that opens / closes has a grey **title tab** with its round arrow (`.title-tab-toggle`),
+  joined to its lines (`fillet.tab-join`: a round inner corner of one cell). A group that does not
+  open has a plain title (`.group-title`), no tab.
+- Joins between grey shapes are hollow quarter circles of one cell (`fillet` mixins). The grey
+  always stays under the borders.
+
+## Grey links
+
+A grey link (FluidLinkService) joins the **selected item** to **where it is shown or edited**.
+
+- **When**: one link per pair of areas, only while both are side by side; none when they are
+  stacked or when a panel covers the page.
+- **Ends**: the selected item is grey with a grey line (the link goes over it by 1px); the other end
+  keeps its border over the grey.
+- **What it enters**: an element with a border of its own (invoice, line editor, rule) takes the
+  link on its edge, no band needed. A page without a frame (worksheet, client) gets a grey band one
+  cell wide on its left, which its fields and lines join, and the link enters the band.
+- **Shape**: as high as where both ends face each other, rounding into their edges (quarter circles
+  of one cell where an end goes on above or under it).
+- **Not facing** (the selected item lower than the end of the other one): into a framed element,
+  an S through the space between the two columns, into its side; into a band, across under the
+  band, then up into its end (the band seems to go on down to the item). Never a grey block as
+  high as the whole element.
+- **Motion**: grows from both ends, pinches to break, goes with a panel that slides out.
+- **Drawing**: in a layer that moves with the selected item (`LinkOptions.layer`) when the item
+  scrolls with the page, so the link never trails behind; else in the layer over the page
+  (FluidLinks).
+
+| Where | Selected item | Joined to |
+| --- | --- | --- |
+| Worksheets, clients | card of the side panel | the grey band on the left of the page (no frame) |
+| Invoices | card of the side panel | the invoice (framed: its edge) |
+| Settings: lines | line of the preview | its editor (framed), which stays in view while the preview scrolls |
+| Settings: rules | card of the rule (the list stays in view) | the rule (framed) |
+
+**Vocal note change** (a family of its own, not a selection): the change card and the element it
+changed, which gets a dark strong border; the link goes in an S and breaks at the next click, or
+as soon as one of them moves.
+
+## Adding or changing a component
+
+1. Use the tokens and the shared classes; a new pattern goes into the shared styles, not into a
+   page.
+2. Show it on the design system page, in its states, with its use (`designSystem.samples.*Usage`,
+   in English and French): where it is used and the rule that is not obvious from the sample, in
+   one or two short sentences. Show the real component, not a copy of its styles.
+3. Add or update its rule here.

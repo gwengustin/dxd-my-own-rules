@@ -58,10 +58,20 @@
   }
 }
 
-// Its top level with the top of the selected line (WorksheetSettingsPage.anchorEditor: margin-top);
-// it scrolls with the page, like the preview: nothing cut (the menus of the editor go beyond it)
+// Stays in view while the preview scrolls, like the list of the rules; scrolls itself when taller
+// than the window (its menus are in the top layer: never cut, no scrollbar because of them)
 .editor {
+  position: sticky;
+  top: var(--space-400);
   min-width: 0;
+  max-height: calc(100dvh - var(--header-height) - 2 * var(--space-400));
+  overflow-y: auto;
+
+  @include bp.area-below(bp.$width-md) {
+    position: static;
+    max-height: none;
+    overflow-y: visible;
+  }
 }
 
 // Its own container: the lines adapt to its width, as in the work area of the worksheet page

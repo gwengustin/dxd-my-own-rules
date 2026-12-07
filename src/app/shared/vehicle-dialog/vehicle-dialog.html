@@ -74,12 +74,12 @@
             <!-- Removed from the draft: done on Save, Cancel keeps the photo -->
             <button
               type="button"
-              class="icon-button icon-button--primary registration__remove"
+              class="icon-button icon-button--secondary registration__remove"
               [attr.aria-label]="'registration.removeImage' | translate"
               [attr.title]="'registration.removeImage' | translate"
               (click)="removeImage()"
             >
-              <app-icon name="delete" size="large" />
+              <app-icon name="delete" />
             </button>
           }
         </div>

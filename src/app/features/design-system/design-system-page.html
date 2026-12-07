@@ -216,6 +216,7 @@
         <h2 class="tile__title" id="ds-buttons">
           {{ 'designSystem.components.buttons' | translate }}
         </h2>
+        <p class="usage">{{ 'designSystem.samples.buttonsUsage' | translate }}</p>
         <div
           class="states"
           role="table"
@@ -441,11 +442,12 @@
             <span class="text-strong">{{ 'designSystem.samples.statusChips' | translate }}</span>
             <span class="usage">{{ 'designSystem.samples.statusChipsUsage' | translate }}</span>
           </span>
-          <span class="row">
+          <span class="stack">
             <span class="status-chip status-chip--overdue">{{ 'invoice.status.overdue' | translate }}</span>
             <span class="status-chip status-chip--open">{{ 'invoice.status.open' | translate }}</span>
             <span class="status-chip status-chip--sent">{{ 'invoice.status.sent' | translate }}</span>
             <span class="status-chip status-chip--paid">{{ 'invoice.status.paid' | translate }}</span>
+            <span class="status-chip status-chip--done">{{ 'shoppingList.ordered' | translate }}</span>
             <span class="status-chip">{{ 'clients.vehicleArchived' | translate }}</span>
           </span>
         </div>
@@ -476,61 +478,102 @@
             <span class="problem-badge">4</span>
             <span class="problem-badge problem-badge--to-do">7</span>
             <button type="button" class="filter-chip">
+              <app-icon name="calendar" size="small" />
               {{ 'designSystem.samples.filter' | translate }}
-              <app-icon name="close" />
+              <app-icon name="close" size="small" />
             </button>
+          </span>
+        </div>
+        <div class="spec">
+          <span class="spec__name">
+            <span class="text-strong">{{ 'designSystem.samples.linkChips' | translate }}</span>
+            <span class="usage">{{ 'designSystem.samples.linkChipsUsage' | translate }}</span>
+          </span>
+          <span class="row">
+            <span class="link-chip"><app-icon name="person" size="small" /> Matthieu Berclaz</span>
+            <span class="link-chip is-hover">
+              <app-vehicle-logo class="link-chip__logo" vehicle="Bus" kind="car" />
+              Bus
+            </span>
           </span>
         </div>
       </section>
 
-      <!-- Lines of a list: worksheet lines, shopping list items -->
+      <!-- Lines of a list (the real TaskLine), in a group that opens / closes: its title tab and
+           arrow, joined to the lines on their grey ground -->
       <section class="tile tile--4" aria-labelledby="ds-lines">
         <h2 class="tile__title" id="ds-lines">{{ 'designSystem.components.lines' | translate }}</h2>
         <p class="usage">{{ 'designSystem.samples.linesUsage' | translate }}</p>
-        <div class="line">{{ 'designSystem.samples.lineTodo' | translate }}</div>
-        <div class="line line--planned">{{ 'designSystem.samples.linePlanned' | translate }}</div>
-        <div class="line line--done">{{ 'designSystem.samples.lineDone' | translate }}</div>
+        <p class="usage">{{ 'designSystem.samples.groupsUsage' | translate }}</p>
+        <div class="task-lines">
+          <section class="row-group">
+            <div class="row-group__head">
+              <h3 class="row-group__title">
+                <button
+                  type="button"
+                  class="title-tab-toggle"
+                  [attr.aria-expanded]="linesOpen()"
+                  (click)="linesOpen.set(!linesOpen())"
+                >
+                  <span class="title-tab">{{ 'designSystem.samples.groupTitle' | translate }}</span>
+                  <span class="title-tab__chevron"><app-icon name="chevron-down" /></span>
+                </button>
+              </h3>
+            </div>
+            <div class="row-group__rows" [hidden]="!linesOpen()">
+              @for (sample of lineSamples; track sample.line.id) {
+                <app-task-line [line]="sample.line" [state]="sample.state" inert />
+              }
+            </div>
+          </section>
+        </div>
       </section>
 
-      <!-- Menu: a page of the main menu in each state, then the tabs -->
-      <section class="tile tile--4" aria-labelledby="ds-menu">
+      <!-- Menu: the real one (global .pills, as MainNav): the current page, a page on hover, a
+           page with a count -->
+      <section class="tile tile--8" aria-labelledby="ds-menu">
         <h2 class="tile__title" id="ds-menu">{{ 'designSystem.components.menu' | translate }}</h2>
-        @for (state of menuStates; track state) {
-          <div class="spec">
-            <span class="text-small text-secondary">{{
-              'designSystem.states.' + state | translate
-            }}</span>
-            @if (state === 'selected') {
-              <!-- As in the header: the current page is a white tab on the dark ground of the
-                   menu, its foot joined to the page -->
-              <span class="menu-sample">
-                <span class="pill menu-sample__current">
-                  <app-icon name="tool" />
-                  {{ 'nav.worksheet' | translate }}
-                </span>
-                <span class="pill">
-                  <app-icon name="invoice" />
-                  {{ 'nav.invoice' | translate }}
-                </span>
+        <p class="usage">{{ 'designSystem.samples.menuUsage' | translate }}</p>
+        <div class="menu-sample">
+          <div class="pills" #menuSample>
+            <ng-container *ngTemplateOutlet="menuPills; context: { $implicit: true }" />
+            <span class="pills__current pills__current--first" aria-hidden="true">
+              <span class="pills__names">
+                <ng-container *ngTemplateOutlet="menuPills; context: { $implicit: false }" />
               </span>
-            } @else {
-              <span class="pill" [class.is-hover]="state === 'hover'">
-                <app-icon name="tool" />
-                {{ 'nav.worksheet' | translate }}
-              </span>
-            }
+            </span>
           </div>
-        }
-        <div class="spec">
-          <span class="text-small text-secondary">{{
-            'designSystem.states.count' | translate
-          }}</span>
+        </div>
+        <!-- Menu of choices (global .dropdown-menu), shown in place -->
+        <h3 class="text-strong">{{ 'designSystem.components.dropdown' | translate }}</h3>
+        <p class="usage">{{ 'designSystem.samples.dropdownUsage' | translate }}</p>
+        <div class="dropdown-menu in-place-menu" role="menu">
+          <p class="dropdown-menu__title text-small text-secondary">{{ 'designSystem.samples.dropdownGroup' | translate }}</p>
+          <button type="button" role="menuitem" class="dropdown-menu__item dropdown-menu__item--active">
+            {{ 'clients.sort.name' | translate }}
+          </button>
+          <button type="button" role="menuitem" class="dropdown-menu__item is-hover">
+            {{ 'clients.sort.date' | translate }}
+          </button>
+          <button type="button" role="menuitem" class="dropdown-menu__item">
+            {{ 'designSystem.samples.option' | translate: { number: 3 } }}
+          </button>
+        </div>
+        <ng-template #menuPills let-states>
+          <span class="pill">
+            <app-icon name="tool" />
+            {{ 'nav.worksheet' | translate }}
+          </span>
+          <span class="pill" [class.is-hover]="states">
+            <app-icon name="invoice" />
+            {{ 'nav.invoice' | translate }}
+          </span>
           <span class="pill">
             <app-icon name="cart" />
             {{ 'nav.shoppingList' | translate }}
             <span class="problem-badge problem-badge--to-do">3</span>
           </span>
-        </div>
+        </ng-template>
       </section>
 
       <!-- Dialog (shown in place instead of floating) -->
@@ -558,6 +601,50 @@
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- Notices (grey, yellow warning) and the drop zone of a file -->
+      <section class="tile tile--4" aria-labelledby="ds-notices">
+        <h2 class="tile__title" id="ds-notices">{{ 'designSystem.components.notices' | translate }}</h2>
+        <p class="notice" role="status">{{ 'clients.archivedNotice' | translate }}</p>
+        <p class="usage">{{ 'designSystem.samples.noticeUsage' | translate }}</p>
+        <p class="notice notice--warning">
+          <app-icon name="warning" />
+          <span>{{ 'designSystem.samples.noticeWarning' | translate }}</span>
+        </p>
+        <p class="usage">{{ 'designSystem.samples.noticeWarningUsage' | translate }}</p>
+        <div class="drop-samples">
+          @for (over of [false, true]; track over) {
+            <span class="drop-zone" [class.drop-zone--over]="over">
+              <app-icon name="upload" size="xlarge" />
+              <span>{{ 'registration.upload' | translate }}</span>
+            </span>
+          }
+        </div>
+      </section>
+
+      <!-- Button to speak (vocal notes), glued to the bottom edge, in its states -->
+      <section class="tile tile--4" aria-labelledby="ds-speak">
+        <h2 class="tile__title" id="ds-speak">{{ 'designSystem.components.speak' | translate }}</h2>
+        <p class="usage">{{ 'designSystem.samples.speakUsage' | translate }}</p>
+        <div class="speak-samples">
+          @for (state of speakStates; track state) {
+            <div class="state-sample">
+              <span class="text-small text-secondary">{{ 'designSystem.states.' + state | translate }}</span>
+              <div class="speak-sample">
+                <button
+                  type="button"
+                  class="button button--primary speak"
+                  [class.is-hover]="state === 'hover'"
+                  [class.speak--listening]="state === 'listening'"
+                >
+                  <app-icon name="mic" />
+                  {{ (state === 'listening' ? 'transcript.listening' : 'transcript.speak') | translate }}
+                </button>
+              </div>
+            </div>
+          }
         </div>
       </section>
 
@@ -775,6 +862,50 @@
         </div>
       </section>
 
+      <!-- Grey links: real fluid links (FluidLinkService), drawn in each scene (its own layer) -->
+      <section class="tile tile--12" aria-labelledby="ds-links">
+        <h2 class="tile__title" id="ds-links">{{ 'designSystem.components.links' | translate }}</h2>
+        <p class="usage">{{ 'designSystem.samples.linksUsage' | translate }}</p>
+        <div class="link-scenes">
+          @for (scene of linkScenes; track scene) {
+            <figure class="link-scene">
+              <div class="link-scene__area" [attr.data-scene]="scene">
+                <svg class="fluid-link-layer" aria-hidden="true"></svg>
+                <div class="link-scene__left">
+                  @if (scene === 'transient') {
+                    <span class="input is-highlighted link-scene__start">61'240</span>
+                  } @else {
+                    <span class="side-card side-card--selected link-scene__start">
+                      <span class="side-card__body">
+                        <span class="side-card__head"><span class="side-card__title">Bus - Matthieu Berclaz</span></span>
+                        <span class="side-card__meta"><span class="side-card__date">24.11.2026</span></span>
+                      </span>
+                    </span>
+                  }
+                </div>
+                <div class="link-scene__right">
+                  @if (scene === 'band' || scene === 'elbow') {
+                    <span class="link-scene__band link-scene__end"></span>
+                    <span class="link-scene__page"></span>
+                  } @else if (scene === 'transient') {
+                    <span class="link-scene__change link-scene__end">
+                      <span class="text-small text-secondary">{{ 'worksheet.kilometers' | translate }}</span>
+                      <span>61'000 → 61'240</span>
+                    </span>
+                  } @else {
+                    <span class="link-scene__page link-scene__end"></span>
+                  }
+                </div>
+              </div>
+              <figcaption>
+                <span class="text-strong">{{ 'designSystem.links.' + scene | translate }}</span>
+                <span class="usage">{{ 'designSystem.links.' + scene + 'Usage' | translate }}</span>
+              </figcaption>
+            </figure>
+          }
+        </div>
+      </section>
+
       <!-- Icons -->
       <section class="tile tile--12" aria-labelledby="ds-icons">
         <h2 class="tile__title" id="ds-icons">{{ 'designSystem.groups.icons' | translate }}</h2>
@@ -839,10 +970,3 @@
     </div>
   </div>
 </div>
-
-<!-- Token editor: a side panel like the others (rail when collapsed) -->
-@if (panelOpen()) {
-  <!-- Tablet: clicking outside the open panel closes it -->
-  <div class="backdrop" (click)="panelOpen.set(false)"></div>
-}
-<app-token-panel [open]="panelOpen()" (openChange)="panelOpen.set($event)" />

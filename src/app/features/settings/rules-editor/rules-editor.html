@@ -83,7 +83,7 @@
               </button>
               @if (menu.open()) {
                 @let current = triggerValue(rule);
-                <div class="dropdown-menu dropdown-menu--start trigger-menu" role="listbox" aria-labelledby="rule-trigger-label">
+                <div appTopLayer class="dropdown-menu dropdown-menu--start trigger-menu" role="listbox" aria-labelledby="rule-trigger-label">
                   @for (group of triggerGroups(); track group.label) {
                     <div role="group" [attr.aria-label]="group.label | translate">
                       <p class="dropdown-menu__title text-small text-secondary">{{ group.label | translate }}</p>
@@ -107,7 +107,7 @@
           </div>
           <button
             type="button"
-            class="icon-button"
+            class="icon-button icon-button--secondary"
             [attr.aria-label]="'settings.removeRule' | translate"
             [attr.title]="'settings.removeRule' | translate"
             (click)="store.removeRule(rule.id)"

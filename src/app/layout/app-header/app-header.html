@@ -80,7 +80,7 @@
   </button>
 
   @if (account.open()) {
-    <div class="dropdown-menu" role="menu">
+    <div appTopLayer class="dropdown-menu" role="menu">
       @if (user.currentUser(); as currentUser) {
         <p class="account__name">{{ currentUser.firstName }} {{ currentUser.lastName }}</p>
       }

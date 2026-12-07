@@ -17,8 +17,8 @@ export interface CardLinkOptions {
    */
   elbow?: boolean;
   /**
-   * The target is a whole element (the invoice): a card not facing it (lower than its end) is joined
-   * to it all the same, in an S (LinkOptions.bend)
+   * A card not facing the target otherwise (not under the end of a band: the invoice, a card above
+   * the band) is joined to it all the same, in an S (LinkOptions.bend)
    */
   bend?: boolean;
 }

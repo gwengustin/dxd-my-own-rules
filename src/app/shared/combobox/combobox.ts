@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Icon } from '../icon/icon';
+import { TopLayer } from '../top-layer/top-layer';
 
 let nextId = 0;
 
@@ -12,7 +13,7 @@ let nextId = 0;
  */
 @Component({
   selector: 'app-combobox',
-  imports: [TranslatePipe, Icon],
+  imports: [TopLayer, TranslatePipe, Icon],
   templateUrl: './combobox.html',
   styleUrl: './combobox.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

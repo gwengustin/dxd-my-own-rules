@@ -21,7 +21,7 @@
 <span class="field-button field-button--placed select__arrow" aria-hidden="true"><app-icon name="chevron-down" size="small" /></span>
 
 @if (open()) {
-  <ul class="dropdown-menu select__list" role="listbox" [id]="listId">
+  <ul appTopLayer class="dropdown-menu select__list" role="listbox" [id]="listId">
     @for (option of options(); track option.value; let i = $index) {
       <li
         role="option"
