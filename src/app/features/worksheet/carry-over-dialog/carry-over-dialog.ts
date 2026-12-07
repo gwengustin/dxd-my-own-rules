@@ -8,6 +8,8 @@ export interface CarryOverItem {
   /** Translated line title, or the free text of an "Other" line */
   titleKey?: string;
   text?: string;
+  /** The comment added to the line, if any (shown under its title) */
+  note?: string;
 }
 
 export interface CarryOverGroup {

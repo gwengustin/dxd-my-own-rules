@@ -15,6 +15,13 @@
   padding-block: calc((var(--control-height-inline) - 1em * var(--line-height-body)) / 2);
 }
 
+// The comment of the line, under its title; its line breaks kept
+.carry-item__note {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 // Done items are not carried over: their text is dimmed
 .carry-item--done .carry-item__text {
   color: var(--color-grey-dark);

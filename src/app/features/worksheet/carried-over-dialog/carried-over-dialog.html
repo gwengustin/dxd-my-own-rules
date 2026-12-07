@@ -27,11 +27,17 @@
                   [disabled]="isDeleted"
                   (change)="toggle(item.key)"
                 />
-                <span class="carried-item__text">
-                  @if (item.titleKey) {
-                    {{ item.titleKey | translate }}
-                  } @else {
-                    {{ item.text }}
+                <span class="carried-item__body">
+                  <span class="carried-item__text">
+                    @if (item.titleKey) {
+                      {{ item.titleKey | translate }}
+                    } @else {
+                      {{ item.text }}
+                    }
+                  </span>
+                  <!-- The comment added to the line (not its fields or quantity), under its title -->
+                  @if (item.note) {
+                    <span class="carried-item__note text-secondary">{{ item.note }}</span>
                   }
                 </span>
               </label>
@@ -59,7 +65,7 @@
           · {{ 'carriedOver.deletedCount' | translate: { count: deletedCount() } }}
         }
       </span>
-      <button type="button" class="button" (click)="cancelled.emit()">{{ 'carriedOver.later' | translate }}</button>
+      <button type="button" class="button" (click)="cancelled.emit()">{{ 'common.cancel' | translate }}</button>
       <button type="submit" class="button button--primary">{{ 'carriedOver.confirm' | translate }}</button>
     </div>
   </form>

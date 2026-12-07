@@ -205,12 +205,16 @@ export class WorksheetPage {
           this.store
             .lineInstanceIds(worksheet, line)
             .filter(keep)
-            .map((key) => ({
-              key,
-              titleKey: line.titleKey,
-              // "Other" lines have no title: show their free text (first field of the line)
-              text: line.titleKey ? undefined : String(this.lineState(worksheet, key).values[line.fields?.[0]?.id ?? ''] ?? ''),
-            })),
+            .map((key) => {
+              const state = this.lineState(worksheet, key);
+              return {
+                key,
+                titleKey: line.titleKey,
+                // "Other" lines have no title: show their free text (first field of the line)
+                text: line.titleKey ? undefined : String(state.values[line.fields?.[0]?.id ?? ''] ?? ''),
+                note: state.note.trim() || undefined,
+              };
+            }),
         ),
       }))
       .filter((group) => group.items.length > 0);
@@ -233,9 +237,17 @@ export class WorksheetPage {
     return groups.length ? groups : null;
   });
 
-  /** Closing the dialog imports nothing and deletes nothing; it is not shown again */
+  /** Validated: the lines are imported / deleted as chosen; the dialog is not shown again */
   protected answerCarriedOver(worksheet: Worksheet, { imported, deleted }: CarriedOverResult): void {
     this.store.answerCarryOver(worksheet.id, imported.map(carryOverRef), deleted.map(carryOverRef));
+  }
+
+  /**
+   * Cancelled (button or Escape): nothing is imported or deleted and the vehicle field is emptied,
+   * so it has to be chosen again (e.g. the wrong vehicle was picked); the dialog comes back with it
+   */
+  protected cancelCarriedOver(worksheet: Worksheet): void {
+    this.store.update(worksheet.id, { vehicle: '' });
   }
 
   /** The invoice lists the done lines: without any, there is nothing to invoice */

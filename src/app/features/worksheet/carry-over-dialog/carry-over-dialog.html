@@ -20,13 +20,19 @@
           @for (item of group.items; track item.key) {
             @let current = chosen().get(item.key);
             <div class="carry-item" [class.carry-item--done]="current === 'done'">
-              <span [id]="'carry-label-' + item.key" class="carry-item__text">
-                @if (item.titleKey) {
-                  {{ item.titleKey | translate }}
-                } @else {
-                  {{ item.text }}
+              <div class="carry-item__text">
+                <span [id]="'carry-label-' + item.key">
+                  @if (item.titleKey) {
+                    {{ item.titleKey | translate }}
+                  } @else {
+                    {{ item.text }}
+                  }
+                </span>
+                <!-- The comment added to the line (not its fields or quantity), under its title -->
+                @if (item.note) {
+                  <p class="carry-item__note text-secondary">{{ item.note }}</p>
                 }
-              </span>
+              </div>
               <div class="carry-item__choices" role="radiogroup" [attr.aria-labelledby]="'carry-label-' + item.key">
                 @for (choice of choices; track choice) {
                   <label class="choice">

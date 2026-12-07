@@ -23,6 +23,7 @@ export interface CarriedOverResult {
  * - checked (the default): imported into the worksheet;
  * - unchecked: not imported, still proposed for the next worksheet;
  * - deleted: no longer carried over.
+ * Cancelling empties the vehicle of the worksheet (chosen again, e.g. after picking the wrong one).
  */
 @Component({
   selector: 'app-carried-over-dialog',

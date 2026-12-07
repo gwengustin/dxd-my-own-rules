@@ -224,7 +224,6 @@
     "restore": "Rétablir",
     "count": "{{count}} élément(s) importé(s)",
     "deletedCount": "{{count}} supprimé(s)",
-    "later": "Plus tard",
     "confirm": "Valider"
   },
   "invoices": {
@@ -515,6 +514,7 @@
       "radioUsage": "Un choix. Dans une ligne, recliquer l’efface.",
       "segmented": "Contrôle segmenté",
       "combobox": "Liste avec suggestions",
+      "comboboxUsage": "Client, véhicule : la liste s’ouvre dès qu’on entre dans le champ ; taper la filtre.",
       "clearable": "Champ avec bouton effacer",
       "hideableField": "Champ masquable",
       "hideableFieldUsage": "Facture : masqué = gardé, pas imprimé.",

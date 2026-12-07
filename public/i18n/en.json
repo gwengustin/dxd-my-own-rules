@@ -232,7 +232,6 @@
     "restore": "Restore",
     "count": "{{count}} item(s) imported",
     "deletedCount": "{{count}} deleted",
-    "later": "Later",
     "confirm": "Confirm"
   },
   "invoices": {
@@ -523,6 +522,7 @@
       "radioUsage": "One choice. In a line, clicking it again clears it.",
       "segmented": "Segmented control",
       "combobox": "List with suggestions",
+      "comboboxUsage": "Client, vehicle: the list opens as soon as the field is entered; typing filters it.",
       "clearable": "Field with a clear button",
       "hideableField": "Field that can be hidden",
       "hideableFieldUsage": "Invoice: hidden = kept, not printed.",
