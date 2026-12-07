@@ -47,8 +47,37 @@
 }
 
 // The badge follows the title (the title does not take the whole row)
-.panel__title h2 {
-  flex: 0 1 auto;
+.panel__title {
+  cursor: pointer;
+
+  h2 {
+    flex: 0 1 auto;
+  }
+}
+
+// The red badge beside the title: goes to the oldest answer to check (darker red on hover)
+.next-problem {
+  transition: background-color var(--transition-fast);
+
+  &:hover,
+  &:focus-visible {
+    background: var(--color-error-hover);
+  }
+}
+
+// The answer to check reached from the badge: its bubble swells twice, to be found at once
+.message--shown .message__body {
+  animation: message-shown 400ms ease-in-out 2;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes message-shown {
+  50% {
+    transform: scale(1.03);
+  }
 }
 
 // Messages (.message…): global, shown in the design system page (styles.scss)

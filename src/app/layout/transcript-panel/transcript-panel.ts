@@ -80,6 +80,44 @@ export class TranscriptPanel {
 
   protected readonly query = signal('');
 
+  /** Answer to check just reached from the red badge (its bubble swells) */
+  protected readonly shownProblem = signal<string | null>(null);
+  private shownTimer = 0;
+
+  /**
+   * Red badge: scrolls to the oldest answer to check, what was said above it at the top of the
+   * panel (as when speaking). Shown even if a search, a chosen day or the history limit hid it;
+   * once it is answered or marked as read, the next click goes to the next one
+   */
+  protected showOldestProblem(): void {
+    const oldest = [...this.messages()]
+      .filter((message) => this.transcript.isProblem(message))
+      .sort((a, b) => a.timestamp.localeCompare(b.timestamp))[0];
+    if (!oldest) return;
+    this.query.set('');
+    this.dateFilter.set(null);
+    const day = oldest.timestamp.slice(0, 10);
+    this.transcript.historyFrom.update((from) => (day < from ? day : from));
+    afterNextRender(
+      () => {
+        const scroller = this.scroller()?.nativeElement;
+        const answer = scroller?.querySelector<HTMLElement>(`[data-message="${oldest.id}"]`);
+        if (!scroller || !answer) return;
+        const said = answer.previousElementSibling?.classList.contains('message--user')
+          ? (answer.previousElementSibling as HTMLElement)
+          : answer;
+        const offset = said.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+        scroller.scrollTo({ top: scroller.scrollTop + offset, behavior: 'smooth' });
+        // Again if clicked twice: the animation starts over
+        this.shownProblem.set(null);
+        requestAnimationFrame(() => this.shownProblem.set(oldest.id));
+        clearTimeout(this.shownTimer);
+        this.shownTimer = window.setTimeout(() => this.shownProblem.set(null), 1200);
+      },
+      { injector: this.injector },
+    );
+  }
+
   /** Opens the changed element, joined to the card of the change */
   protected show(change: TranscriptChange, card: HTMLElement): void {
     this.highlight.show(change.target, change.area, card);

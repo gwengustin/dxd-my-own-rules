@@ -113,6 +113,7 @@
     "today": "Today",
     "nothingToday": "Nothing said yet today.",
     "problems": "{{count}} answer(s) to check",
+    "nextProblem": "{{count}} answer(s) to check: go to the oldest",
     "noAction": "No action done",
     "validate": "Mark as read",
     "shoppingList": "Shopping list",

@@ -113,6 +113,7 @@
     "today": "Aujourd’hui",
     "nothingToday": "Rien n’a encore été dit aujourd’hui.",
     "problems": "{{count}} réponse(s) à vérifier",
+    "nextProblem": "{{count}} réponse(s) à vérifier : aller à la plus ancienne",
     "noAction": "Aucune action effectuée",
     "validate": "Marqué comme lu",
     "shoppingList": "Liste d’achats",
