@@ -197,8 +197,8 @@
   display: contents;
 }
 
-// Its boxes (Planned, Done, the options of its fields): hovered, a round grey ground behind the
-// box, like the buttons of the line (note, delete); not when the line is locked
+// Its boxes (Planned, Done, the options of its fields): hovered, a grey pill behind the box and
+// its text, like the buttons of the line (note, delete); not when the line is locked
 .choice {
   @include choice.round-hover;
 }

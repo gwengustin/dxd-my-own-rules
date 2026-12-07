@@ -33,7 +33,7 @@
   }
 }
 
-// Its box: hovered, a round grey ground behind it, like the buttons of the row
+// Its box: hovered, a grey pill behind it and its text, like the buttons of the row
 .item__check {
   @include choice.round-hover;
 }
