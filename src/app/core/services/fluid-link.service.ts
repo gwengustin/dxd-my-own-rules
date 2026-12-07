@@ -46,6 +46,13 @@ export interface LinkOptions {
    * `elbow`). For a right end one cell wide (a band)
    */
   elbow?: boolean;
+  /**
+   * Not facing each other (one end higher than the other, neither can move: the kilometres at the
+   * top of the worksheet, the last card of the transcript): the link goes in an S, across from the
+   * left end as high as it, down (or up) between their panels, then across into the right end as
+   * high as it (see `bend`)
+   */
+  bend?: boolean;
   /** Called once when the link, joined, lets go (it breaks, or an end leaves the page) */
   onBreak?: () => void;
 }
@@ -58,6 +65,7 @@ interface Link {
   ends: [LinkEnd, LinkEnd];
   follow: boolean;
   elbow: boolean;
+  bend: boolean;
   onBreak?: () => void;
   phase: Phase;
   /** Start of the phase (ms) */
@@ -106,6 +114,18 @@ interface Shape {
    * of the part going across
    */
   low: { top: number; bottom: number } | null;
+  /**
+   * Not facing each other (link option `bend`): the heights of the parts going across from each
+   * end (where it shows), and the part going down or up between them (from x1 to x2)
+   */
+  bend: Bend | null;
+}
+
+interface Bend {
+  left: { top: number; bottom: number };
+  right: { top: number; bottom: number };
+  x1: number;
+  x2: number;
 }
 
 type Point = [number, number];
@@ -168,7 +188,7 @@ export class FluidLinkService {
     key: string,
     left: LinkEnd,
     right: LinkEnd,
-    { follow = false, elbow = false, onBreak }: LinkOptions = {},
+    { follow = false, elbow = false, bend = false, onBreak }: LinkOptions = {},
   ): void {
     this.disconnect(key);
     this.links.push({
@@ -176,6 +196,7 @@ export class FluidLinkService {
       ends: [left, right],
       follow,
       elbow,
+      bend,
       onBreak,
       phase: 'pending',
       start: performance.now(),
@@ -262,7 +283,7 @@ export class FluidLinkService {
   private canJoin(link: Link): boolean {
     const shape = this.shape(link);
     const facing = shape.bottom - shape.top >= MIN_FACING * cellSize();
-    if ((!facing && !shape.low) || shape.r.left < shape.l.right - 0.5) return false;
+    if ((!facing && !shape.low && !shape.bend) || shape.r.left < shape.l.right - 0.5) return false;
     // The elements are whole (not cut by their panel)
     const ranges = [shape.leftRange, shape.rightRange];
     const whole = link.ends.every((end, i) => {
@@ -281,11 +302,29 @@ export class FluidLinkService {
    */
   private between(link: Link, shape: Shape): HTMLElement[] {
     const found = new Set<HTMLElement>();
-    // Along the neck, or along the part going across (elbow)
+    // Along the neck, or along the part going across (elbow), or along the three parts of an S
     const { top, bottom } = shape.low ?? shape;
-    const height = bottom - top;
-    for (let x = shape.l.right + 2; x < shape.r.left - 1; x += 6) {
-      for (const y of [top + height / 4, top + height / 2, bottom - height / 4]) {
+    const { bend } = shape;
+    const parts: [number, number, number, number][] = bend
+      ? [
+          [shape.l.right, bend.x2, bend.left.top, bend.left.bottom],
+          [bend.x1, bend.x2, Math.min(bend.left.top, bend.right.top), Math.max(bend.left.bottom, bend.right.bottom)],
+          [bend.x1, shape.r.left, bend.right.top, bend.right.bottom],
+        ]
+      : [[shape.l.right, shape.r.left, top, bottom]];
+    const points: Point[] = [];
+    for (const [left, right, partTop, partBottom] of parts) {
+      const height = partBottom - partTop;
+      for (let x = left + 2; x < right - 1; x += 6) {
+        for (const y of [partTop + height / 4, partTop + height / 2, partBottom - height / 4]) points.push([x, y]);
+      }
+      // The part going down: along its height too
+      if (bend && left === bend.x1 && right === bend.x2) {
+        for (let y = partTop + 2; y < partBottom - 1; y += 6) points.push([(left + right) / 2, y]);
+      }
+    }
+    for (const [x, y] of points) {
+      {
         const hit = document.elementFromPoint(x, y);
         if (!(hit instanceof HTMLElement)) continue;
         link.ends.forEach((end, i) => {
@@ -327,7 +366,38 @@ export class FluidLinkService {
     const [leftRange, rightRange] = link.clips.map(visibleRange);
     const top = Math.max(l.top, r.top, leftRange[0], rightRange[0]);
     const bottom = Math.min(l.bottom, r.bottom, leftRange[1], rightRange[1]);
-    return { l, r, leftRange, rightRange, top, bottom, low: this.low(link, l, r, leftRange, rightRange, bottom - top) };
+    const low = this.low(link, l, r, leftRange, rightRange, bottom - top);
+    const bend = low ? null : this.bend(link, l, r, leftRange, rightRange, bottom - top);
+    return { l, r, leftRange, rightRange, top, bottom, low, bend };
+  }
+
+  /**
+   * The S (link option `bend`): not facing each other over half a cell, each end showing over a
+   * cell at least; the part going down or up between their panels (in the middle of the space
+   * between them, a cell and a quarter wide), a cell at least from each end
+   */
+  private bend(
+    link: Link,
+    l: LinkBox,
+    r: LinkBox,
+    leftRange: [number, number],
+    rightRange: [number, number],
+    facing: number,
+  ): Bend | null {
+    const cell = cellSize();
+    if (!link.bend || facing >= MIN_FACING * cell) return null;
+    const left = { top: Math.max(l.top, leftRange[0]), bottom: Math.min(l.bottom, leftRange[1]) };
+    const right = { top: Math.max(r.top, rightRange[0]), bottom: Math.min(r.bottom, rightRange[1]) };
+    if (left.bottom - left.top < cell || right.bottom - right.top < cell) return null;
+    // Between the panels (the edge of the area that scrolls, of each end), else between the ends
+    const scrolling = (clips: HTMLElement[]) => clips.find((clip) => /auto|scroll/.test(getComputedStyle(clip).overflowY));
+    const from = scrolling(link.clips[0])?.getBoundingClientRect().right ?? l.right;
+    const to = scrolling(link.clips[1])?.getBoundingClientRect().left ?? r.left;
+    const width = 1.25 * cell;
+    let middle = from <= to + 1 ? (from + to) / 2 : (l.right + r.left) / 2;
+    middle = Math.min(Math.max(middle, l.right + cell + width / 2), r.left - cell / 2 - width / 2);
+    if (r.left - l.right < 2 * cell + width) return null;
+    return { left, right, x1: middle - width / 2, x2: middle + width / 2 };
   }
 
   /**
@@ -360,7 +430,11 @@ export class FluidLinkService {
     const solid = link.ends.map((end) => !!end.box) as [boolean, boolean];
     link.path!.setAttribute(
       'd',
-      shape.low ? elbow(shape, left, right, cellSize()) : drop(shape, left, right, cellSize(), solid),
+      shape.low
+        ? elbow(shape, left, right, cellSize())
+        : shape.bend
+          ? bendPath(shape, shape.bend, left, right, cellSize())
+          : drop(shape, left, right, cellSize(), solid),
     );
     // Cut out on their very edge: the link never covers their border (but its `overlap`)
     const ends = link.ends.map((end, i) =>
@@ -374,7 +448,7 @@ export class FluidLinkService {
       ...this.touching(link, shape),
     ]
       .filter((element) => element.isConnected)
-      .map((element) => roundedRect(drawnBox(element), 0));
+      .map((element) => roundedRect(shows(element) ? drawnBox(element) : textBox(element), 0));
     link.cut!.setAttribute('d', [...ends, ...under].join(' '));
   }
 
@@ -557,6 +631,75 @@ function elbow(shape: Shape, pL: number, pR: number, cell: number): string {
   return shapes.map(polygon).join(' ');
 }
 
+/**
+ * The S (link option `bend`): across from the left end, as high as it shows, to the part going
+ * down (or up) between the panels, then across into the right end, as high as it shows. Round
+ * outside where it turns (one cell at most), hollow inside (quarter circles of one cell at most).
+ * Each end grows its part (`pL` / `pR` of its growth) with a round tip, from inside the end; they
+ * meet halfway along the S, then it is whole. Worked out going down, turned upside down to go up
+ */
+function bendPath(shape: Shape, bend: Bend, pL: number, pR: number, cell: number): string {
+  if (Math.max(pL, pR) <= 0.001) return '';
+  const { l, r } = shape;
+  const up = (bend.right.top + bend.right.bottom) / 2 < (bend.left.top + bend.left.bottom) / 2;
+  // Upside down: y becomes -y (back at the end)
+  const flip = (range: { top: number; bottom: number }) => (up ? { top: -range.bottom, bottom: -range.top } : range);
+  const a = flip(bend.left);
+  const c = flip(bend.right);
+  const { x1, x2 } = bend;
+  const startX = l.right - Math.min(cell, (l.right - l.left) / 2);
+  const endX = r.left + Math.min(cell, (r.right - r.left) / 2);
+  const width = x2 - x1;
+
+  let shapes: Point[][];
+  if (Math.min(pL, pR) >= 0.999) {
+    // Whole: one outline, round outside, hollow inside where it turns
+    const outerTop = Math.min(cell, width, Math.max(0, (c.top - a.top) / 2));
+    const innerTop = Math.min(cell, Math.max(0, c.top - a.top - outerTop), endX - x2);
+    const outerBottom = Math.min(cell, width, Math.max(0, (c.bottom - a.bottom) / 2));
+    const innerBottom = Math.min(cell, Math.max(0, c.bottom - a.bottom - outerBottom), x1 - startX);
+    shapes = [
+      [
+        [startX, a.top],
+        ...arc(x2 - outerTop, a.top + outerTop, outerTop, -Math.PI / 2, 0),
+        ...arc(x2 + innerTop, c.top - innerTop, innerTop, Math.PI, Math.PI / 2),
+        [endX, c.top],
+        [endX, c.bottom],
+        ...arc(x1 + outerBottom, c.bottom - outerBottom, outerBottom, Math.PI / 2, Math.PI),
+        ...arc(x1 - innerBottom, a.bottom + innerBottom, innerBottom, 0, -Math.PI / 2),
+        [startX, a.bottom],
+      ],
+    ];
+  } else {
+    // Growing (or breaking): each end its part, along the S, with a round tip
+    const acrossLeft = x2 - startX;
+    const acrossRight = endX - x1;
+    const down = Math.max(0, c.top - a.bottom);
+    const half = (acrossLeft + acrossRight + down) / 2;
+    shapes = [];
+    const grownL = pL * half;
+    const tipL = Math.min(x2, startX + grownL);
+    const roundL = Math.min(cell, (a.bottom - a.top) / 2, tipL - startX);
+    if (tipL - startX > 0.5) shapes.push(boxPoints(startX, a.top, tipL, a.bottom, [0, roundL, roundL, 0]));
+    if (grownL > acrossLeft) {
+      const tip = Math.min(c.bottom, a.bottom + grownL - acrossLeft);
+      const round = Math.min(width / 2, (tip - a.top) / 2);
+      shapes.push(boxPoints(x1, a.top, x2, tip, [0, Math.min(cell, width, (tip - a.top) / 2), round, round]));
+    }
+    const grownR = pR * half;
+    const tipR = Math.max(x1, endX - grownR);
+    const roundR = Math.min(cell, (c.bottom - c.top) / 2, endX - tipR);
+    if (endX - tipR > 0.5) shapes.push(boxPoints(tipR, c.top, endX, c.bottom, [roundR, 0, 0, roundR]));
+    if (grownR > acrossRight) {
+      const tip = Math.max(a.top, c.top - (grownR - acrossRight));
+      const round = Math.min(width / 2, (c.bottom - tip) / 2);
+      shapes.push(boxPoints(x1, tip, x2, c.bottom, [round, round, 0, Math.min(cell, width, (c.bottom - tip) / 2)]));
+    }
+  }
+  if (up) shapes = shapes.map((points) => points.map(([x, y]): Point => [x, -y]));
+  return shapes.map(polygon).join(' ');
+}
+
 /** Points of an arc of a circle, from one angle to another (radians, y down) */
 function arc(cx: number, cy: number, radius: number, from: number, to: number): Point[] {
   const points: Point[] = [];
@@ -713,6 +856,17 @@ function sharedLineOut(element: HTMLElement): number {
   const line = getComputedStyle(element, '::after');
   if (line.content === 'none' || line.position !== 'absolute' || line.borderTopStyle !== 'solid') return 0;
   return Math.max(0, -parseFloat(line.top) - parseFloat(style.borderTopWidth));
+}
+
+/**
+ * Where the text of an element is (a title as wide as its panel, its words in the middle): only
+ * that is cut out of a link passing under it, not the whole width of the title
+ */
+function textBox(element: HTMLElement): LinkBox {
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  const rect = range.getBoundingClientRect();
+  return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, radii: [0, 0, 0, 0] };
 }
 
 /** What is at a point, or its nearest parent, that draws a shared line (not one holding `end`) */

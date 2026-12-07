@@ -127,12 +127,16 @@ export class TranscriptPanel {
       });
     });
 
-    // A message said now, its words, its answer: the end of the conversation stays in view (at once:
-    // a smooth scroll would break the link of the change shown right after)
+    // A message said now, its answer: scrolled down to what was said (the grey bubble at the top of
+    // the panel, its answer under it), not further (at once: a smooth scroll would break the link
+    // of the change shown right after)
     afterRenderEffect(() => {
       if (this.transcript.live().length === 0) return;
       const scroller = this.scroller()?.nativeElement;
-      if (scroller) scroller.scrollTop = scroller.scrollHeight;
+      const said = scroller?.querySelectorAll<HTMLElement>('.message--user');
+      const last = said?.[said.length - 1];
+      if (!scroller || !last) return;
+      scroller.scrollTop += last.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
     });
   }
 }

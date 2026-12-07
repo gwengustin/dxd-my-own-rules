@@ -14,7 +14,8 @@ const STABLE_FRAMES = 5;
 /**
  * Opens a worksheet or an invoice and shows one of its elements, e.g. the field a transcript
  * change refers to. Elements are found by their `data-area` attribute. Shown from the card of the
- * change: brought level with the card and joined to it by a fluid link (FluidLinkService), which
+ * change: brought level with the card as far as it can and joined to it by a fluid link
+ * (FluidLinkService; in an S when they cannot be level), which
  * breaks as soon as one of them moves (the worksheet or the transcript scrolled), or at the next
  * click anywhere. The element keeps the class is-highlighted until then (its border dark, as when
  * it has the focus); not joined (it cannot be), until the next click.
@@ -53,14 +54,16 @@ export class HighlightService {
     if (request === this.request && element.classList.contains(HIGHLIGHT_CLASS)) {
       // The link gone (the worksheet or the transcript scrolled), the element is no longer shown
       this.links.connect('highlight', { element }, { element: from }, {
+        bend: true,
         onBreak: () => element.classList.remove(HIGHLIGHT_CLASS),
       });
     }
   }
 
   /**
-   * The element level with the card it is shown from: its area scrolls; if it cannot go far
-   * enough, the panel of the card scrolls for the rest
+   * The element level with the card it is shown from, as far as its area scrolls (the card stays
+   * where it is: under what was said). Still higher or lower (the kilometres at the top of the
+   * worksheet): the link goes in an S (FluidLinkService, `bend`)
    */
   private async align(element: HTMLElement, card: HTMLElement): Promise<void> {
     const middle = (el: HTMLElement) => {
@@ -69,8 +72,6 @@ export class HighlightService {
     };
     const area = scrollableParent(element);
     if (area) await scrollAreaBy(area, middle(element) - middle(card));
-    const panel = scrollableParent(card);
-    if (panel) await scrollAreaBy(panel, middle(card) - middle(element));
   }
 
   /**
