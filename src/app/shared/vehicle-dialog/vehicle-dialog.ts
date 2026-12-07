@@ -18,7 +18,8 @@ import { Vehicle, VehicleChanges, VehicleKind } from '../../core/models/client.m
  * - The fields are edited in a draft: "Save" reports the changes (`vehicleChange`, and `renamed`
  *   for a new brand / model, so that the worksheets of the vehicle follow) and closes; "Cancel" or
  *   Escape close without saving. Until something is changed, there is only "Close" (a new vehicle
- *   has "Cancel" / "Save" from the start). A click outside does not close it (nothing is lost by mistake).
+ *   has "Cancel" / "Save" from the start). A click outside closes it only while there is nothing to
+ *   lose (nothing changed, not a new vehicle).
  */
 @Component({
   selector: 'app-vehicle-dialog',
