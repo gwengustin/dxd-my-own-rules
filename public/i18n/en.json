@@ -29,6 +29,7 @@
     "close": "Close",
     "sortBy": "Sort by",
     "save": "Save",
+    "loadMore": "Load more",
     "resizePanel": "Drag to resize the panel (double click: default width)"
   },
   "worksheets": {

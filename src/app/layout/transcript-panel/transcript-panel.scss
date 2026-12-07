@@ -62,6 +62,12 @@
   padding: var(--space-400);
 }
 
+// "Load more" (older history), centred above the first day shown
+.load-more {
+  display: flex;
+  margin: var(--space-200) auto 0;
+}
+
 // Bottom of the panel: the button to speak, centred, over the waves of listening (ListeningGrid).
 // The button is glued to the bottom of the window: square at the bottom, its foot flaring into the
 // bottom edge on the left and the right (round fillets of one cell, in its own color: hover,

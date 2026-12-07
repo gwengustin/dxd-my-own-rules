@@ -53,6 +53,13 @@
     </div>
 
     <div #scroller class="panel__scroll" aria-live="polite" (scroll)="transcript.scrollTop = scroller.scrollTop">
+      <!-- A month of history; older messages: one more month at a time -->
+      @if (hasOlder()) {
+        <button type="button" class="button-subtle load-more" (click)="loadMore()">
+          <app-icon name="history" />
+          {{ 'common.loadMore' | translate }}
+        </button>
+      }
       @for (day of days(); track day.date) {
         <section class="day" [class.day--today]="day.date === today">
           <h3 class="day__date text-subheading">

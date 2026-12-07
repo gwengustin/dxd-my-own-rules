@@ -104,3 +104,10 @@
   flex: 1;
   min-width: var(--control-width-small);
 }
+
+// "Load more" (older ordered items), centred above them; as high as whole cells (appSnap), so the
+// rows under it stay on the grid
+.load-more {
+  align-self: center;
+  padding-block: calc(var(--space-200) + var(--snap-y-start, 0px)) calc(var(--space-200) + var(--snap-y-end, 0px));
+}

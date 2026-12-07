@@ -2,11 +2,18 @@
   <div class="page-content">
     <h1 class="visually-hidden">{{ 'nav.shoppingList' | translate }}</h1>
 
-    <!-- Ordered items above (the older ones), no title: the page opens on "To order" -->
+    <!-- Ordered items above (the older ones), no title: the page opens on "To order". The latest
+         10, older ones 10 at a time with "Load more" -->
     @if (ordered().length) {
       <section class="row-group">
+        @if (hasMoreOrdered()) {
+          <button type="button" class="button-subtle load-more" appSnap (click)="loadMoreOrdered($event)">
+            <app-icon name="history" />
+            {{ 'common.loadMore' | translate }}
+          </button>
+        }
         <div class="row-group__rows">
-          @for (item of ordered(); track item.id) {
+          @for (item of orderedShown(); track item.id) {
             <ng-container *ngTemplateOutlet="itemRow; context: { $implicit: item }" />
           }
         </div>

@@ -7,6 +7,7 @@ import { LocalizedText, TranscriptMessage, TranscriptOption } from '../models/tr
 import { LanguageService } from './language.service';
 import { TranscriptRollbackService } from './transcript-rollback.service';
 import { localizeData } from '../utils/localized';
+import { monthsBeforeIso, todayIso } from '../utils/dates';
 
 @Injectable({ providedIn: 'root' })
 export class TranscriptService {
@@ -75,6 +76,12 @@ export class TranscriptService {
    * panel). Null until the panel was scrolled: it then opens on today.
    */
   scrollTop: number | null = null;
+
+  /**
+   * First day (yyyy-MM-dd) shown in the panel: a month of history, one more month for each
+   * "Load more". Kept here with the scroll position, as each page has its own panel
+   */
+  readonly historyFrom = signal(monthsBeforeIso(todayIso(), 1));
 
   /** Problem answers already seen and validated by the user (kept in memory) */
   private readonly validated = signal<ReadonlySet<string>>(new Set());

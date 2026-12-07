@@ -29,6 +29,7 @@
     "close": "Fermer",
     "sortBy": "Trier par",
     "save": "Enregistrer",
+    "loadMore": "Charger plus",
     "resizePanel": "Glisser pour redimensionner le panneau (double clic : largeur par défaut)"
   },
   "worksheets": {

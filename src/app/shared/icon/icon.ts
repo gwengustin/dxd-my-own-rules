@@ -15,6 +15,7 @@ const MATERIAL_SYMBOLS = {
   'chevron-right': 'keyboard_arrow_right',
   grid: 'grid_on',
   'grid-off': 'grid_off',
+  history: 'history',
   more: 'more_vert',
   close: 'close',
   delete: 'delete',
