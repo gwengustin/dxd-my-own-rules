@@ -131,8 +131,8 @@
     "listening": "J’écoute…",
     "thinking": "Réponse en cours",
     "live": {
-      "prototype": "Ceci n’est qu’un prototype : en ligne, je ne peux pas encore vous écouter ni vous comprendre.",
-      "example": "Pour l’exemple, j’ai coché « Fait » sur « {{line}} » dans la fiche de {{client}} ({{vehicle}}).",
+      "prototype": "Ceci n’est qu’un prototype. Il n’est pas possible d’interagir vocalement.",
+      "example": "Voici un exemple si la tâche « {{line}} » avait été dite comme terminée.",
       "notUnderstood": "Je n’ai pas compris : pouvez-vous le redire autrement ?",
       "badKey": "La clé d’API est refusée : vérifiez-la dans .env.local (ou retirez-la pour passer par Claude Code).",
       "claudeCode": "Claude Code n’a pas pu répondre : est-il connecté ? (le détail est dans le terminal de npm start)",

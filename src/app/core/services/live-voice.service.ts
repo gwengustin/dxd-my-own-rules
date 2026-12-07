@@ -29,7 +29,7 @@ interface Recognition {
 /**
  * What the mechanic says, listened to for real (outside the scripted demo, DemoScriptService):
  * - served on this computer (`npm start`, localhost): the speech recognition of the browser (Chrome,
- *   Edge) writes it as it is said, then Claude understands it (AssistantService: the Claude API with
+ *   Edge) writes it once said, then Claude understands it (AssistantService: the Claude API with
  *   a key, else Claude Code on this computer) and the answer is given like any other
  *   (AssistantReplyService). A press while listening stops it.
  * - online (GitHub Pages): no key to call Claude. The assistant says it is a prototype, and shows an
@@ -72,25 +72,16 @@ export class LiveVoiceService {
     this.listen(new Recognition());
   }
 
-  /** What is said written as it is heard, then understood once said */
+  /** What is said written once said (as in the demo), then understood */
   private listen(recognition: Recognition): void {
     const id = `live-${Date.now()}-${++this.count}`;
     let said = '';
-    let added = false;
     recognition.lang = this.language.active() === 'fr' ? 'fr-FR' : 'en-US';
+    // The words heard so far kept (a press stops it before the end), written only once said
     recognition.interimResults = true;
     recognition.continuous = false;
     recognition.onresult = (event) => {
       said = Array.from(event.results, (result) => result[0].transcript).join('').trim();
-      const message = {
-        id,
-        userId: this.users.currentUser()?.id ?? 'user-1',
-        text: said,
-        timestamp: nowIso(),
-      };
-      if (added) this.transcript.replace(id, message);
-      else this.transcript.add(message);
-      added = true;
     };
     let error = '';
     recognition.onerror = (event) => {
@@ -100,7 +91,10 @@ export class LiveVoiceService {
     recognition.onend = () => {
       this.recognition = null;
       this.listening.set(false);
-      if (said) void this.answer(id, said);
+      if (said) {
+        this.transcript.add({ id, userId: this.users.currentUser()?.id ?? 'user-1', text: said, timestamp: nowIso() });
+        void this.answer(id, said);
+      }
       // Nothing heard: why, said in the panel (stopped by a press: nothing to say)
       else if (error !== 'aborted') {
         const reason = HEARD_ERRORS.includes(error) ? error : error ? 'other' : 'no-speech';

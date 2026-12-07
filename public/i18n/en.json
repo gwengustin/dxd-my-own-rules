@@ -131,8 +131,8 @@
     "listening": "Listening…",
     "thinking": "Answer on its way",
     "live": {
-      "prototype": "This is only a prototype: online, I cannot listen to you or understand you yet.",
-      "example": "As an example, I marked “{{line}}” as done on the worksheet of {{client}}’s {{vehicle}}.",
+      "prototype": "This is only a prototype. Voice interaction is not possible.",
+      "example": "Here is an example, as if the task “{{line}}” had been said to be done.",
       "notUnderstood": "I did not understand: could you say it another way?",
       "badKey": "The API key is refused: check it in .env.local (or remove it to go through Claude Code).",
       "claudeCode": "Claude Code could not answer: is it logged in? (details in the terminal of npm start)",
