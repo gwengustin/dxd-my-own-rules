@@ -30,13 +30,13 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   // Columns on the grid: the first one a whole number of cells, the second the rest
   grid-template-columns: round(down, 50%, var(--cell-size)) minmax(0, 1fr);
-  background: linear-gradient(var(--color-neutral), var(--color-neutral)) center /
+  background: linear-gradient(var(--color-grey-light), var(--color-grey-light)) center /
     calc(100% - 2 * var(--cell-size)) calc(100% - 2 * var(--cell-size)) no-repeat;
 
   :host(.with-band) & {
     background:
-      linear-gradient(var(--color-neutral), var(--color-neutral)) left top / var(--cell-size) 100% no-repeat,
-      linear-gradient(var(--color-neutral), var(--color-neutral)) left var(--cell-size) /
+      linear-gradient(var(--color-grey-light), var(--color-grey-light)) left top / var(--cell-size) 100% no-repeat,
+      linear-gradient(var(--color-grey-light), var(--color-grey-light)) left var(--cell-size) /
         calc(100% - var(--cell-size)) calc(100% - 2 * var(--cell-size)) no-repeat;
   }
 
@@ -77,7 +77,7 @@
   position: relative;
   display: flex;
   align-items: flex-end;
-  background: linear-gradient(var(--color-neutral), var(--color-neutral)) right var(--cell-size) bottom /
+  background: linear-gradient(var(--color-grey-light), var(--color-grey-light)) right var(--cell-size) bottom /
     var(--control-height) var(--cell-size) no-repeat;
 
   // The field taller than the button (a name on two lines, or the client field next to it): the
@@ -91,7 +91,7 @@
     right: var(--cell-size);
     bottom: calc(var(--control-height) / 2);
     width: calc(var(--control-height) / 2);
-    background: var(--color-surface);
+    background: var(--color-white);
     pointer-events: none;
   }
 
@@ -134,7 +134,7 @@
 // A fluid link crossing the diagram passes under it (FluidLinkService: its frame is cut out)
 .damage__diagram {
   position: relative;
-  background: var(--color-surface);
+  background: var(--color-white);
   border-radius: var(--radius-200);
 
   // Rounded like the cards (on the image itself: the marks near the edges are not clipped)

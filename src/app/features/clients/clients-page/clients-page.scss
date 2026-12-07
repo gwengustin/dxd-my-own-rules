@@ -34,7 +34,7 @@
   position: absolute;
   left: calc(-1 * var(--cell-size) - 1px);
   width: calc(var(--cell-size) + 2px);
-  background: var(--color-neutral);
+  background: var(--color-grey-light);
   opacity: 0;
   transition: opacity var(--transition-panel-out);
   pointer-events: none;
@@ -62,7 +62,7 @@
   background:
     fillet.hollow-corner-gradient('100% 100%') right 0 bottom 1px /
       calc(var(--cell-size) + 1px) calc(var(--cell-size) + 1px) no-repeat,
-    linear-gradient(var(--color-neutral), var(--color-neutral)) left top /
+    linear-gradient(var(--color-grey-light), var(--color-grey-light)) left top /
       calc(var(--cell-size) + 2px) 100% no-repeat;
 }
 
@@ -89,33 +89,33 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   background:
-    linear-gradient(var(--color-neutral), var(--color-neutral)) var(--cell-size) var(--cell-size) /
+    linear-gradient(var(--color-grey-light), var(--color-grey-light)) var(--cell-size) var(--cell-size) /
       calc(200% / 3 - 2 * var(--cell-size)) var(--control-height) no-repeat,
-    linear-gradient(var(--color-neutral), var(--color-neutral)) var(--cell-size)
+    linear-gradient(var(--color-grey-light), var(--color-grey-light)) var(--cell-size)
       calc(var(--control-height) + var(--cell-size)) / calc(100% - 2 * var(--cell-size))
       calc(100% - var(--control-height) - 2 * var(--cell-size)) no-repeat;
 
   .client-sheet--band & {
     background:
-      linear-gradient(var(--color-neutral), var(--color-neutral)) left top / var(--cell-size) 100%
+      linear-gradient(var(--color-grey-light), var(--color-grey-light)) left top / var(--cell-size) 100%
         no-repeat,
-      linear-gradient(var(--color-neutral), var(--color-neutral)) left var(--cell-size) /
+      linear-gradient(var(--color-grey-light), var(--color-grey-light)) left var(--cell-size) /
         calc(200% / 3 - var(--cell-size)) var(--control-height) no-repeat,
-      linear-gradient(var(--color-neutral), var(--color-neutral)) left
+      linear-gradient(var(--color-grey-light), var(--color-grey-light)) left
         calc(var(--control-height) + var(--cell-size)) / calc(100% - var(--cell-size))
         calc(100% - var(--control-height) - 2 * var(--cell-size)) no-repeat;
   }
 
   @include bp.area-below(bp.$width-md) {
-    background: linear-gradient(var(--color-neutral), var(--color-neutral)) var(--cell-size)
+    background: linear-gradient(var(--color-grey-light), var(--color-grey-light)) var(--cell-size)
       calc(var(--control-height) + var(--cell-size)) / calc(100% - 2 * var(--cell-size))
       calc(100% - var(--control-height) - 2 * var(--cell-size)) no-repeat;
 
     .client-sheet--band & {
       background:
-        linear-gradient(var(--color-neutral), var(--color-neutral)) left var(--control-height) /
+        linear-gradient(var(--color-grey-light), var(--color-grey-light)) left var(--control-height) /
           var(--cell-size) calc(100% - var(--control-height)) no-repeat,
-        linear-gradient(var(--color-neutral), var(--color-neutral)) left
+        linear-gradient(var(--color-grey-light), var(--color-grey-light)) left
           calc(var(--control-height) + var(--cell-size)) / calc(100% - var(--cell-size))
           calc(100% - var(--control-height) - 2 * var(--cell-size)) no-repeat;
     }
@@ -201,7 +201,7 @@
 // one cell); grey along the round ends on the left (every vehicle, "Add a vehicle") from there
 // down to the end of the band, so they all join it
 .client-sheet--band .client-vehicles {
-  background: linear-gradient(var(--color-neutral), var(--color-neutral)) left bottom /
+  background: linear-gradient(var(--color-grey-light), var(--color-grey-light)) left bottom /
     var(--cell-size) calc(100% - var(--cell-size)) no-repeat;
 
   .row-group__head {

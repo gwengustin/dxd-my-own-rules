@@ -4,7 +4,7 @@
 
 :host {
   // Colour of the line (to do, planned, done), also used by the spreading colour below
-  --line-bg: var(--color-surface);
+  --line-bg: var(--color-white);
   // Containing block and stacking context of the spreading colour (under the content)
   position: relative;
   isolation: isolate;

@@ -2,8 +2,8 @@
 :host {
   display: flex;
   padding: var(--space-400);
-  background: var(--color-surface);
-  border: var(--stroke-border) solid var(--color-on-background-faint);
+  background: var(--color-white);
+  border: var(--stroke-border) solid var(--color-grey);
   border-radius: var(--radius-200);
 }
 
@@ -32,7 +32,7 @@
   flex-direction: column;
   gap: var(--space-200);
   padding: var(--space-200);
-  background: var(--color-background);
+  background: var(--color-white);
   border-radius: var(--radius-200);
 }
 
@@ -57,7 +57,7 @@
     width: var(--checkbox-size);
     height: var(--checkbox-size);
     margin: 0;
-    accent-color: var(--color-on-background);
+    accent-color: var(--color-black);
   }
 }
 

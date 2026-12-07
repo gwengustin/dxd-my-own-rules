@@ -17,7 +17,7 @@
 
 // Done items are not carried over: their text is dimmed
 .carry-item--done .carry-item__text {
-  color: var(--color-on-background-soft);
+  color: var(--color-grey-dark);
 }
 
 // Room on the right for the hover pill of the last radio, which goes past its text (the body

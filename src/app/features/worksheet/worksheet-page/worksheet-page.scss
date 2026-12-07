@@ -31,7 +31,7 @@
     bottom: var(--page-bottom-space);
     left: calc(var(--band-width) - var(--cell-size) - 1px);
     width: calc(var(--cell-size) + 2px);
-    background: var(--color-neutral);
+    background: var(--color-grey-light);
     border-radius: var(--radius-200) 0 0 var(--radius-200);
     opacity: 0;
     transition: opacity var(--transition-panel-out);
@@ -96,8 +96,8 @@
 
   .work-area__content--band & {
     background:
-      linear-gradient(var(--color-neutral), var(--color-neutral)) left bottom / 100% 50% no-repeat,
-      linear-gradient(var(--color-neutral), var(--color-neutral)) left top / var(--cell-size) 50% no-repeat;
+      linear-gradient(var(--color-grey-light), var(--color-grey-light)) left bottom / 100% 50% no-repeat,
+      linear-gradient(var(--color-grey-light), var(--color-grey-light)) left top / var(--cell-size) 50% no-repeat;
   }
 
   // Closed: nothing under the tab to join. With the band, its left end still sits against it:
@@ -111,7 +111,7 @@
   }
 
   .work-area__content--band .section--collapsed & {
-    background: linear-gradient(var(--color-neutral), var(--color-neutral)) left / var(--cell-size) 100%
+    background: linear-gradient(var(--color-grey-light), var(--color-grey-light)) left / var(--cell-size) 100%
       no-repeat;
   }
 }
@@ -129,11 +129,11 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(var(--color-neutral), var(--color-neutral)) center top /
+  background: linear-gradient(var(--color-grey-light), var(--color-grey-light)) center top /
     calc(100% - 2 * var(--cell-size)) 100% no-repeat;
 
   .work-area__content--band & {
-    background: linear-gradient(var(--color-neutral), var(--color-neutral)) left top /
+    background: linear-gradient(var(--color-grey-light), var(--color-grey-light)) left top /
       calc(100% - var(--cell-size)) 100% no-repeat;
   }
 

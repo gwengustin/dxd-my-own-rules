@@ -7,7 +7,7 @@
 //   --shared-border: colour of the line
 //   --shared-border-width: its width (two lines: see strong)
 //   --shared-border-radius: the round corners of the pill (default: --radius-200)
-@mixin line($color: var(--color-on-background-faint)) {
+@mixin line($color: var(--color-grey)) {
   --shared-border: #{$color};
   --shared-border-width: var(--stroke-border);
   position: relative;
@@ -38,7 +38,7 @@
 
 // Strong edge (focus, selection, highlight): two lines thick, in that colour, over its neighbours
 // so that their lines do not cover it
-@mixin strong($color: var(--color-on-background)) {
+@mixin strong($color: var(--color-black)) {
   --shared-border: #{$color};
   --shared-border-width: var(--stroke-strong);
   z-index: 1;

@@ -16,7 +16,7 @@
   display: flex;
   align-items: center;
   border-radius: 0 var(--radius-200) var(--radius-200);
-  background: var(--color-on-background-soft);
+  background: var(--color-grey-dark);
   // The white tab of the current page stays inside (its foot on the ends, its white edge under the
   // header: not over the top line of a search under it)
   overflow: clip;
@@ -28,12 +28,12 @@
 
     &:hover,
     &.is-hover {
-      background: var(--color-on-background);
+      background: var(--color-black);
     }
 
     &--active,
     &--active:hover {
-      color: var(--color-surface);
+      color: var(--color-white);
     }
 
     &:first-of-type {
@@ -55,10 +55,10 @@
   width: calc(var(--current-right) - var(--current-left));
   height: 100%;
   border-radius: var(--radius-200) var(--radius-200) 0 0;
-  background: var(--color-surface);
+  background: var(--color-white);
   // 1px of white around it: the dark ground of the menu does not show as a thin line along its
   // edges (its foot, the round ends of the menu) at fractional sizes
-  box-shadow: 0 0 0 1px var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-white);
   pointer-events: none;
   transition: opacity var(--transition-fast);
 
@@ -75,12 +75,12 @@
 
   &::before {
     right: calc(100% - 1px);
-    @include fillet.hollow-corner('0 0', var(--color-surface), var(--radius-200));
+    @include fillet.hollow-corner('0 0', var(--color-white), var(--radius-200));
   }
 
   &::after {
     left: calc(100% - 1px);
-    @include fillet.hollow-corner('100% 0', var(--color-surface), var(--radius-200));
+    @include fillet.hollow-corner('100% 0', var(--color-white), var(--radius-200));
   }
 
   // First page: square in the corner of the window, and round at the bottom on the side of the
@@ -133,7 +133,7 @@
 
   .pill {
     background: transparent;
-    color: var(--color-on-background);
+    color: var(--color-black);
   }
 }
 

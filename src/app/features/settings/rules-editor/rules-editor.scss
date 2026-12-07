@@ -58,7 +58,7 @@
 
 // The plan lines touch each other: one line between them (see shared-border)
 .card {
-  background: var(--color-surface);
+  background: var(--color-white);
   border: var(--stroke-border) solid;
   @include shared-border.line;
   border-radius: var(--radius-200);
@@ -76,7 +76,7 @@
   transition: background-color var(--transition-fast);
 
   &:hover {
-    background: var(--color-hover);
+    background: var(--color-grey-lighter);
   }
 
   // Keyboard focus: its line strong (the selected card is joined to the rule by a fluid link, an
@@ -91,8 +91,8 @@
   // draws the line between them, over the link
   &--selected,
   &--selected:hover {
-    --shared-border: var(--color-neutral);
-    background: var(--color-neutral);
+    --shared-border: var(--color-grey-light);
+    background: var(--color-grey-light);
   }
 }
 
@@ -106,8 +106,8 @@
 // It touches nothing: its own border, in its box (not a shared line, drawn one line out of it, over
 // which the link would go). The link stops on its edge, under its border
 .rule {
-  background: var(--color-surface);
-  border: var(--stroke-border) solid var(--color-on-background-faint);
+  background: var(--color-white);
+  border: var(--stroke-border) solid var(--color-grey);
   border-radius: var(--radius-200);
   display: flex;
   flex-direction: column;
@@ -204,7 +204,7 @@
   transition: background-color var(--transition-fast);
 
   &:hover {
-    background: var(--color-hover);
+    background: var(--color-grey-lighter);
   }
 
   &--checked,

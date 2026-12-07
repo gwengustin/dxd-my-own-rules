@@ -4,7 +4,7 @@ export type TokenGroup =
   'colors' | 'typography' | 'radius' | 'spacing' | 'effects' | 'sizes' | 'layers';
 
 export interface DesignToken {
-  /** CSS custom property, e.g. `--color-on-background` */
+  /** CSS custom property, e.g. `--color-black` */
   name: string;
   group: TokenGroup;
   /** Value of _tokens.scss */

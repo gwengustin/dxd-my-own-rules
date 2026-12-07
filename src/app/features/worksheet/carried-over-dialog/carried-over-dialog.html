@@ -38,7 +38,7 @@
               @let actionKey = isDeleted ? 'carriedOver.restore' : 'carriedOver.delete';
               <button
                 type="button"
-                class="icon-button"
+                class="icon-button icon-button--inline"
                 [attr.aria-pressed]="isDeleted"
                 [attr.aria-label]="actionKey | translate"
                 [attr.title]="actionKey | translate"

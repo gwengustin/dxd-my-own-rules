@@ -72,7 +72,7 @@
   // The rail under the button it goes into: not shown hovered (the pointer is on it, as the panel
   // was closed with that button), or the button would not match it
   :host(.is-closing) .rail .panel__button {
-    background: var(--color-neutral);
+    background: var(--color-grey-light);
   }
 
   @keyframes panel-out-#{$side} {
@@ -90,7 +90,7 @@
     flex: none;
     display: flex;
     min-height: 0;
-    background: var(--color-surface);
+    background: var(--color-white);
 
     @include bp.tablet-down {
       width: var(--rail-width);
@@ -111,7 +111,7 @@
     display: flex;
     flex-direction: column;
     min-height: 0;
-    background: var(--color-surface);
+    background: var(--color-white);
 
     @include bp.tablet-down {
       position: absolute;
@@ -150,7 +150,7 @@
     &:hover,
     &:focus-visible {
       outline: none;
-      background: linear-gradient(var(--color-on-background), var(--color-on-background)) center /
+      background: linear-gradient(var(--color-black), var(--color-black)) center /
         var(--stroke-strong) 100% no-repeat;
     }
 
@@ -167,7 +167,7 @@
     flex: none;
     display: flex;
     flex-direction: column;
-    background: var(--color-surface);
+    background: var(--color-white);
     box-shadow: var(--shadow-panel-head);
   }
 

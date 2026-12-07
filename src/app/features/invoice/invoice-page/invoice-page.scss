@@ -68,8 +68,8 @@
   max-height: calc(100vh - 2 * var(--space-400));
   overflow-y: auto;
   padding: var(--space-200) var(--space-400);
-  background: var(--color-surface);
-  border: var(--stroke-border) solid var(--color-on-background-faint);
+  background: var(--color-white);
+  border: var(--stroke-border) solid var(--color-grey);
   border-radius: var(--radius-200);
 
   @include bp.area-below(bp.$width-lg) {

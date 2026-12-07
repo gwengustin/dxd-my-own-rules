@@ -15,7 +15,7 @@
 
   @include bp.tablet-down {
     width: var(--panel-width);
-    background: var(--color-surface);
+    background: var(--color-white);
   }
 
   @include bp.mobile {
@@ -122,7 +122,7 @@
     width: 0.5em;
     height: 0.5em;
     border-radius: 50%;
-    background: var(--color-on-background-soft);
+    background: var(--color-grey-dark);
 
     @media (prefers-reduced-motion: no-preference) {
       animation: thinking 1s ease-in-out infinite;

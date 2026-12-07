@@ -12,23 +12,23 @@
   flex-direction: column;
   gap: var(--space-100);
   padding: var(--space-400);
-  background: var(--color-surface);
-  border: var(--stroke-border) solid var(--color-on-background-faint);
+  background: var(--color-white);
+  border: var(--stroke-border) solid var(--color-grey);
   border-radius: var(--radius-200);
-  color: var(--color-on-background);
+  color: var(--color-black);
   text-align: left;
   transition: background-color var(--transition-fast);
 
   // Same hover as every card; a planned / done change keeps the colour of its line
   &:hover:not(.change--planned, .change--done) {
-    background: var(--color-hover);
+    background: var(--color-grey-lighter);
   }
 
   // Keyboard focus inside the card: once shown, the card is joined to the changed element by a
   // fluid link, a ring outside would split them
   &:focus-visible {
     outline: none;
-    box-shadow: inset 0 0 0 var(--stroke-strong) var(--color-on-background);
+    box-shadow: inset 0 0 0 var(--stroke-strong) var(--color-black);
   }
 }
 
@@ -36,7 +36,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-100);
-  color: var(--color-on-background-soft);
+  color: var(--color-grey-dark);
 }
 
 .change__target {
@@ -52,7 +52,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-100);
-  color: var(--color-on-background-soft);
+  color: var(--color-grey-dark);
 }
 
 // Previous value struck through, new value emphasised; multi-line values keep their lines
@@ -67,7 +67,7 @@
 }
 
 .change__before .change__text {
-  color: var(--color-on-background-soft);
+  color: var(--color-grey-dark);
   text-decoration: line-through;
 }
 
@@ -96,13 +96,13 @@
 }
 
 .change__after {
-  color: var(--color-on-background);
+  color: var(--color-black);
   font-weight: var(--font-weight-strong);
 }
 
 // No value before / after: "empty", in italics, not struck through
 .change__value--empty {
-  color: var(--color-on-background-faint);
+  color: var(--color-grey);
   font-style: italic;
   font-weight: var(--font-weight-regular);
   text-decoration: none;
@@ -110,7 +110,7 @@
 
 // Rolled back: the new value is struck through in turn (the card takes the previous status)
 .change--rolled-back .change__after {
-  color: var(--color-on-background-soft);
+  color: var(--color-grey-dark);
   font-weight: var(--font-weight-regular);
 
   .change__text {

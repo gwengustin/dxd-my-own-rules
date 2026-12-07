@@ -48,7 +48,7 @@ import { Language, SUPPORTED_LANGUAGES } from '../../../core/services/language.s
       left: var(--space-200);
       transform: translateY(-50%);
       font-size: var(--font-size-small);
-      color: var(--color-on-background-faint);
+      color: var(--color-grey);
       pointer-events: none;
     }
 

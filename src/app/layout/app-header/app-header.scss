@@ -33,7 +33,7 @@
   align-items: center;
   border-radius: var(--radius-200);
   // Its buttons are grey circles (.icon-button--secondary) on the same grey
-  background: var(--color-neutral);
+  background: var(--color-grey-light);
 
   // Phones: the browser has its own back / forward, and the grid is checked on a wide screen; keep
   // the room for the rest
@@ -96,6 +96,6 @@
 .account__name {
   padding: var(--space-200) var(--space-200) var(--space-200);
   margin-bottom: var(--space-100);
-  border-bottom: var(--stroke-border) solid var(--color-neutral);
+  border-bottom: var(--stroke-border) solid var(--color-grey-light);
   font-weight: var(--font-weight-strong);
 }

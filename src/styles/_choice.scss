@@ -21,6 +21,6 @@
   }
 
   &:hover:not(:has(input:disabled))::before {
-    background: var(--color-hover);
+    background: var(--color-grey-lighter);
   }
 }

@@ -21,7 +21,6 @@ const MATERIAL_SYMBOLS = {
   delete: 'delete',
   edit: 'edit',
   'mark-read': 'mark_chat_read',
-  drag: 'drag_indicator',
   'damage-bump': 'circle',
   'damage-impact': 'close',
   'damage-scratch': 'pen_size_2',

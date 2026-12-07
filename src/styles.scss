@@ -95,8 +95,8 @@ body {
   font-size: var(--font-size-medium);
   font-weight: var(--font-weight-regular);
   line-height: var(--line-height-body);
-  color: var(--color-on-background);
-  background: var(--color-background);
+  color: var(--color-black);
+  background: var(--color-white);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -123,7 +123,7 @@ button {
 }
 
 :focus-visible {
-  outline: var(--stroke-strong) solid var(--color-on-background);
+  outline: var(--stroke-strong) solid var(--color-black);
   outline-offset: var(--space-050);
 }
 
@@ -166,7 +166,7 @@ button {
 }
 
 .text-secondary {
-  color: var(--color-on-background-soft);
+  color: var(--color-grey-dark);
 }
 
 .text-small {
@@ -212,7 +212,7 @@ button {
   min-height: var(--control-height);
   padding: var(--field-padding-block) var(--space-400)
     calc(var(--field-padding-block) + var(--snap-y, 0px));
-  background: var(--color-surface);
+  background: var(--color-white);
   // Fields touching each other share one line (see shared-border)
   border: var(--stroke-border) solid;
   @include shared-border.line;
@@ -229,7 +229,7 @@ button {
 
   // Read-only (e.g. invoiced worksheet): light grey, the text stays readable
   &:has(:disabled) {
-    background: var(--color-hover);
+    background: var(--color-grey-lighter);
     cursor: default;
   }
 
@@ -244,7 +244,7 @@ button {
 
 .field__label {
   font-size: var(--font-size-medium);
-  color: var(--color-on-background-faint);
+  color: var(--color-grey);
 }
 
 .input,
@@ -252,28 +252,28 @@ button {
   width: 100%;
   min-width: 0;
   padding: var(--space-200) var(--space-400);
-  background: var(--color-surface);
-  border: var(--stroke-border) solid var(--color-on-background-faint);
+  background: var(--color-white);
+  border: var(--stroke-border) solid var(--color-grey);
   border-radius: var(--radius-200);
-  color: var(--color-on-background);
+  color: var(--color-black);
   font-size: var(--font-size-medium);
 
   &::placeholder {
-    color: var(--color-on-background-faint);
+    color: var(--color-grey);
     opacity: 1;
   }
 
   &:focus-visible {
     outline: none;
-    border-color: var(--color-on-background);
+    border-color: var(--color-black);
     // Inset: drawn inside the border, so a scrolling container (dialog, panel) never clips it
-    box-shadow: inset 0 0 0 var(--stroke-border) var(--color-on-background);
+    box-shadow: inset 0 0 0 var(--stroke-border) var(--color-black);
   }
 
   // Read-only (e.g. invoiced worksheet): greyed, the text stays readable
   &:disabled {
-    background: var(--color-hover);
-    color: var(--color-on-background);
+    background: var(--color-grey-lighter);
+    color: var(--color-black);
     cursor: default;
   }
 }
@@ -420,12 +420,12 @@ button {
   width: var(--field-button-size);
   height: var(--field-button-size);
   border-radius: var(--radius-200);
-  color: var(--color-on-background-soft);
+  color: var(--color-grey-dark);
 
   &:hover:not(:disabled),
   &.is-hover {
-    background: var(--color-neutral);
-    color: var(--color-on-background);
+    background: var(--color-grey-light);
+    color: var(--color-black);
   }
 
   &:disabled {
@@ -469,8 +469,8 @@ button {
     margin: 0;
     display: grid;
     place-content: center;
-    background: var(--color-surface);
-    border: var(--stroke-border) solid var(--color-on-background);
+    background: var(--color-white);
+    border: var(--stroke-border) solid var(--color-black);
     cursor: pointer;
   }
 
@@ -478,8 +478,8 @@ button {
     border-radius: var(--radius-100);
 
     &:checked {
-      background-color: var(--color-on-background);
-      border-color: var(--color-on-background);
+      background-color: var(--color-black);
+      border-color: var(--color-black);
 
       // Material Symbols "check" ligature
       &::after {
@@ -488,7 +488,7 @@ button {
         font-size: var(--checkbox-size);
         font-feature-settings: 'liga';
         line-height: var(--line-height-single);
-        color: var(--color-surface);
+        color: var(--color-white);
       }
     }
   }
@@ -501,7 +501,7 @@ button {
       width: calc(var(--checkbox-size) / 2);
       height: calc(var(--checkbox-size) / 2);
       border-radius: var(--radius-circle);
-      background: var(--color-on-background);
+      background: var(--color-black);
     }
   }
 }
@@ -519,14 +519,14 @@ button {
   width: var(--control-height);
   height: var(--control-height);
   border-radius: var(--radius-circle);
-  color: var(--color-on-background);
+  color: var(--color-black);
   // Icons are font glyphs: an <a class="icon-button"> must not underline them
   text-decoration: none;
   transition: background-color var(--transition-fast);
 
   &:hover,
   &.is-hover {
-    background: var(--color-hover);
+    background: var(--color-grey-lighter);
   }
 
   // Nothing to do (e.g. no edit to undo): faded, no hover effect
@@ -541,31 +541,31 @@ button {
 
   // Dark: the account menu, removing the photo of a registration document
   &--primary {
-    background: var(--color-on-background-soft);
-    color: var(--color-surface);
+    background: var(--color-grey-dark);
+    color: var(--color-white);
 
     &:hover,
     &.is-hover {
-      background: var(--color-on-background);
+      background: var(--color-black);
     }
 
     &:disabled:hover {
-      background: var(--color-on-background-soft);
+      background: var(--color-grey-dark);
     }
   }
 
   // Grey, like the ground of the pills: secondary actions next to a field or an action (vehicle info, delete),
   // arrow of a group
   &--secondary {
-    background: var(--color-neutral);
+    background: var(--color-grey-light);
 
     &:hover,
     &.is-hover {
-      background: var(--color-on-background-faint);
+      background: var(--color-grey);
     }
 
     &:disabled:hover {
-      background: var(--color-neutral);
+      background: var(--color-grey-light);
     }
   }
 
@@ -590,24 +590,24 @@ button {
     var(--space-200) calc(var(--space-400) + var(--space-200) + var(--snap-x-start, 0px));
   border: 0;
   border-radius: var(--radius-200);
-  background: var(--color-neutral);
-  color: var(--color-on-background);
+  background: var(--color-grey-light);
+  color: var(--color-black);
   line-height: var(--line-height-single);
   transition: background-color var(--transition-fast);
 
   // No hover effect on a disabled button
   &:hover:not(:disabled),
   &.is-hover {
-    background: var(--color-on-background-faint);
+    background: var(--color-grey);
   }
 
   &--primary {
-    background: var(--color-on-background-soft);
-    color: var(--color-surface);
+    background: var(--color-grey-dark);
+    color: var(--color-white);
 
     &:hover:not(:disabled),
     &.is-hover {
-      background: var(--color-on-background);
+      background: var(--color-black);
     }
   }
 
@@ -619,9 +619,9 @@ button {
   // Adds something (a worksheet, a client, a vehicle): no fill, a dashed outline and grey text;
   // on hover, the grey of the cards on hover, darker outline and text
   &--outlined {
-    border: var(--stroke-border) dashed var(--color-on-background-faint);
-    background: var(--color-surface);
-    color: var(--color-on-background-faint);
+    border: var(--stroke-border) dashed var(--color-grey);
+    background: var(--color-white);
+    color: var(--color-grey);
     transition:
       background-color var(--transition-fast),
       border-color var(--transition-fast),
@@ -629,16 +629,16 @@ button {
 
     &:hover:not(:disabled),
     &.is-hover {
-      border-color: var(--color-on-background);
-      background: var(--color-hover);
-      color: var(--color-on-background);
+      border-color: var(--color-black);
+      background: var(--color-grey-lighter);
+      color: var(--color-black);
     }
   }
 
   // Destructive action (delete)
   &--danger {
     background: var(--color-error);
-    color: var(--color-surface);
+    color: var(--color-white);
 
     // Darker red, mixed from the error colour
     &:hover:not(:disabled),
@@ -655,14 +655,14 @@ button {
   gap: var(--space-200);
   padding: var(--space-200) var(--space-400);
   border-radius: var(--radius-200);
-  color: var(--color-on-background);
+  color: var(--color-black);
   line-height: var(--line-height-single);
   transition: background-color var(--transition-fast);
 
   // No hover effect on a disabled button
   &:hover:not(:disabled),
   &.is-hover {
-    background: var(--color-hover);
+    background: var(--color-grey-lighter);
   }
 
   // Faded, like the other buttons
@@ -685,8 +685,8 @@ button {
   padding: 0 calc(var(--space-400) + var(--space-200) + var(--snap-x-end, 0px)) 0
     calc(var(--space-400) + var(--space-200) + var(--snap-x-start, 0px));
   border-radius: var(--radius-200);
-  background: var(--color-on-background-soft);
-  color: var(--color-surface);
+  background: var(--color-grey-dark);
+  color: var(--color-white);
   font-family: var(--font-heading);
   font-size: var(--font-size-subheading);
   font-weight: var(--font-weight-regular);
@@ -697,14 +697,14 @@ button {
 
   &:hover,
   &.is-hover {
-    background: var(--color-on-background);
+    background: var(--color-black);
   }
 
   // Current page: a white pill, cut out of the dark menu
   &--active,
   &--active:hover {
-    background: var(--color-surface);
-    color: var(--color-on-background);
+    background: var(--color-white);
+    color: var(--color-black);
   }
 }
 
@@ -727,18 +727,18 @@ button {
   gap: var(--space-100);
   padding: var(--space-050) var(--space-200);
   border-radius: var(--radius-200);
-  color: var(--color-on-background);
+  color: var(--color-black);
   transition: background-color var(--transition-fast);
 
   &:hover,
   &.is-hover {
-    background: var(--color-hover);
+    background: var(--color-grey-lighter);
   }
 
   &--active,
   &--active:hover {
-    background: var(--color-on-background);
-    color: var(--color-surface);
+    background: var(--color-black);
+    color: var(--color-white);
   }
 
   &:disabled {
@@ -823,7 +823,7 @@ button {
   padding-inline: calc(var(--space-400) + var(--space-200) + var(--snap-x-start, 0px))
     calc(var(--space-400) + var(--space-200) + var(--snap-x-end, 0px));
   border-radius: var(--radius-200);
-  background: var(--color-neutral);
+  background: var(--color-grey-light);
   font-family: var(--font-heading);
   font-size: var(--font-size-subheading);
   font-weight: var(--font-weight-regular);
@@ -837,7 +837,7 @@ button {
   text-align: left;
 
   &:hover .title-tab__chevron {
-    background: var(--color-on-background-faint);
+    background: var(--color-grey);
   }
 }
 
@@ -847,7 +847,7 @@ button {
   width: var(--control-height);
   height: var(--control-height);
   border-radius: var(--radius-circle);
-  background: var(--color-neutral);
+  background: var(--color-grey-light);
   transition: background-color var(--transition-fast);
 
   // Down when open, turned to the right when closed (like <details> and the file trees)
@@ -867,7 +867,7 @@ button {
   position: relative;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(var(--color-neutral), var(--color-neutral)) center /
+  background: linear-gradient(var(--color-grey-light), var(--color-grey-light)) center /
     calc(100% - 2 * var(--cell-size)) calc(100% - 2 * var(--cell-size)) no-repeat;
 
   &:has(> .vehicle-row) {
@@ -892,18 +892,18 @@ button {
   min-height: var(--control-height);
   padding: calc(var(--row-padding-block) + var(--snap-y-start, 0px)) var(--space-400)
     calc(var(--row-padding-block) + var(--snap-y-end, 0px));
-  background: var(--color-surface);
+  background: var(--color-white);
   // Rows touching each other share one line (see shared-border)
   border: var(--stroke-border) solid;
   @include shared-border.line;
   border-radius: var(--radius-200);
-  color: var(--color-on-background);
+  color: var(--color-black);
   text-decoration: none;
   transition: background-color var(--transition-fast);
 
   &:hover,
   &.is-hover {
-    background: var(--color-hover);
+    background: var(--color-grey-lighter);
   }
 
   @include bp.area-below(bp.$width-xs) {
@@ -916,7 +916,7 @@ button {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  color: var(--color-on-background);
+  color: var(--color-black);
 }
 
 // Right column of a row (an invoice): its status on the line of the number, the amount under it;
@@ -931,7 +931,7 @@ button {
 }
 
 .list-row__amount {
-  color: var(--color-on-background);
+  color: var(--color-black);
   white-space: nowrap;
 }
 
@@ -943,13 +943,13 @@ button {
 .vehicle-row {
   display: flex;
   align-items: flex-end;
-  background: linear-gradient(var(--color-neutral), var(--color-neutral)) right var(--cell-size)
+  background: linear-gradient(var(--color-grey-light), var(--color-grey-light)) right var(--cell-size)
     bottom / var(--control-height) var(--cell-size) no-repeat;
 
   // Not shown, or archived: dimmed
   &--hidden .list-row__main *,
   &--archived .list-row__main * {
-    color: var(--color-on-background-faint);
+    color: var(--color-grey);
   }
 }
 
@@ -969,7 +969,7 @@ button {
   user-select: none;
 
   &:has(input:focus-visible) {
-    outline: var(--stroke-strong) solid var(--color-on-background);
+    outline: var(--stroke-strong) solid var(--color-black);
     outline-offset: var(--space-050);
   }
 }
@@ -988,12 +988,12 @@ button {
   place-content: center;
   width: var(--checkbox-size);
   height: var(--checkbox-size);
-  border: var(--stroke-border) solid var(--color-on-background);
+  border: var(--stroke-border) solid var(--color-black);
   border-radius: var(--radius-100);
 
   .vehicle-row:not(.vehicle-row--hidden) & {
-    background: var(--color-on-background);
-    color: var(--color-surface);
+    background: var(--color-black);
+    color: var(--color-white);
   }
 }
 
@@ -1014,18 +1014,18 @@ button {
   padding: calc(var(--card-padding-block) + var(--snap-y-start, 0px)) var(--space-400)
     calc(var(--card-padding-block) + var(--snap-y-end, 0px));
   text-align: left;
-  background: var(--color-surface);
+  background: var(--color-white);
   // Cards touching each other share one line (see shared-border)
   border: var(--stroke-border) solid;
   @include shared-border.line;
   border-radius: var(--radius-200);
-  color: var(--color-on-background);
+  color: var(--color-black);
   transition: background-color var(--transition-fast);
 
   // Same hover for every card (before the selected one, which stays grey)
   &:hover,
   &.is-hover {
-    background: var(--color-hover);
+    background: var(--color-grey-lighter);
   }
 
   // Keyboard focus inside the card: its line strong (the card shown is joined to the page by a
@@ -1042,8 +1042,8 @@ button {
   // (cut out of it, FluidLinkService)
   &--selected,
   &--selected:hover {
-    --shared-border: var(--color-neutral);
-    background: var(--color-neutral);
+    --shared-border: var(--color-grey-light);
+    background: var(--color-grey-light);
 
     .side-card__title {
       font-weight: var(--font-weight-strong);
@@ -1076,7 +1076,7 @@ button {
 }
 
 .side-card__title {
-  color: var(--color-on-background);
+  color: var(--color-black);
 }
 
 // Second: where it stands: date then status chip, counts (icon + number, in the tones of the
@@ -1097,7 +1097,7 @@ button {
 
 .side-card__subtitle,
 .side-card__date {
-  color: var(--color-on-background-soft);
+  color: var(--color-grey-dark);
   white-space: nowrap;
 }
 
@@ -1130,8 +1130,8 @@ html .is-highlighted {
 
   // The others (a row of the invoice, its observation): their own border
   &:not(.field, .list-row, .side-card, app-task-line) {
-    border-color: var(--color-on-background);
-    box-shadow: inset 0 0 0 var(--stroke-border) var(--color-on-background);
+    border-color: var(--color-black);
+    box-shadow: inset 0 0 0 var(--stroke-border) var(--color-black);
   }
 }
 
@@ -1158,7 +1158,7 @@ html .is-highlighted {
   // Round (a pill for a longer number)
   border-radius: calc(var(--badge-size) / 2);
   background: var(--color-error);
-  color: var(--color-surface);
+  color: var(--color-white);
   font-size: var(--font-size-small);
   font-weight: var(--font-weight-strong);
   font-variant-numeric: tabular-nums;
@@ -1167,7 +1167,7 @@ html .is-highlighted {
   // Things the garage has to do (items to order): solid yellow, like the invoices to bill
   &--to-do {
     background: var(--color-info-line);
-    color: var(--color-on-background);
+    color: var(--color-black);
   }
 }
 
@@ -1178,10 +1178,10 @@ html .is-highlighted {
   align-items: center;
   gap: var(--space-050);
   padding: var(--space-050) var(--space-200) var(--space-050) var(--space-100); // as high as a line of text
-  border: var(--stroke-border) solid var(--color-on-background-faint);
+  border: var(--stroke-border) solid var(--color-grey);
   border-radius: var(--radius-200);
   background: none;
-  color: var(--color-on-background-soft);
+  color: var(--color-grey-dark);
   font-size: var(--font-size-small);
   font-weight: var(--font-weight-strong);
   font-variant-numeric: tabular-nums;
@@ -1228,8 +1228,8 @@ html .is-highlighted {
   display: flex;
   flex-direction: column;
   gap: var(--space-100);
-  background: var(--color-surface);
-  border: var(--stroke-border) solid var(--color-on-background-faint);
+  background: var(--color-white);
+  border: var(--stroke-border) solid var(--color-grey);
   border-radius: var(--radius-200);
 
   &--start {
@@ -1244,7 +1244,7 @@ html .is-highlighted {
   inset: auto;
   margin: 0;
   overflow: visible;
-  color: var(--color-on-background);
+  color: var(--color-black);
 }
 
 .dropdown-menu__title {
@@ -1257,7 +1257,7 @@ html .is-highlighted {
   gap: var(--space-200);
   padding: var(--space-200);
   border-radius: var(--radius-200);
-  color: var(--color-on-background);
+  color: var(--color-black);
   line-height: var(--line-height-single);
   text-align: left;
   text-decoration: none;
@@ -1265,12 +1265,12 @@ html .is-highlighted {
 
   &:hover,
   &.is-hover {
-    background: var(--color-hover);
+    background: var(--color-grey-lighter);
   }
 
   // Current choice / page
   &--active {
-    background: var(--color-neutral);
+    background: var(--color-grey-light);
     font-weight: var(--font-weight-strong);
   }
 }
@@ -1281,7 +1281,7 @@ html .is-highlighted {
 // standard properties are kept for Firefox only: in Chrome they would disable the WebKit styles.
 @supports not selector(::-webkit-scrollbar) {
   * {
-    scrollbar-color: var(--color-neutral) transparent;
+    scrollbar-color: var(--color-grey-light) transparent;
   }
 }
 
@@ -1292,8 +1292,8 @@ html .is-highlighted {
   @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 4.5l4.5 6.5h-9z' fill='#{$color}' transform='rotate(#{$rotation} 8 8)'/%3E%3C/svg%3E");
 }
 
-$scrollbar-arrow-color: '%23000000'; // --color-on-background
-$scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
+$scrollbar-arrow-color: '%23000000'; // --color-black
+$scrollbar-arrow-color-hover: '%233a3a3a'; // --color-grey-dark
 
 ::-webkit-scrollbar {
   width: var(--scrollbar-size);
@@ -1306,13 +1306,13 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
 
 ::-webkit-scrollbar-thumb {
   // The transparent border leaves a margin around the thumb
-  background: var(--color-neutral) padding-box;
+  background: var(--color-grey-light) padding-box;
   border: var(--space-050) solid transparent;
   border-radius: var(--radius-200);
 
   &:hover,
   &:active {
-    background-color: var(--color-on-background-soft);
+    background-color: var(--color-grey-dark);
   }
 }
 
@@ -1329,7 +1329,7 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
   background-size: var(--scrollbar-size);
 
   &:hover {
-    background-color: var(--color-neutral);
+    background-color: var(--color-grey-light);
   }
 
   &:vertical {
@@ -1391,11 +1391,11 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
   padding: var(--space-050) var(--space-200);
   border-radius: var(--radius-200);
   // The grey of every chip; darker on hover, like the other grey controls
-  background: var(--color-neutral);
+  background: var(--color-grey-light);
   font-size: var(--font-size-small);
 
   &:hover {
-    background: var(--color-on-background-faint);
+    background: var(--color-grey);
   }
 }
 
@@ -1459,10 +1459,10 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
   width: min(var(--dialog-width), calc(100vw - var(--space-800)));
   max-height: var(--dialog-max-height);
   padding: 0;
-  border: var(--stroke-border) solid var(--color-on-background-faint);
+  border: var(--stroke-border) solid var(--color-grey);
   border-radius: var(--radius-200);
-  background: var(--color-surface);
-  color: var(--color-on-background);
+  background: var(--color-white);
+  color: var(--color-black);
 
   &::backdrop {
     background: var(--overlay-backdrop);
@@ -1553,7 +1553,7 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
     display: block !important;
     height: auto !important;
     overflow: visible !important;
-    background: var(--color-surface) !important;
+    background: var(--color-white) !important;
   }
 
   // No containment on paper: a fixed element (invoice footer) is then placed on the page, at the
@@ -1588,7 +1588,7 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
   min-height: var(--control-height);
   padding: var(--space-200) var(--space-400);
   border-radius: var(--radius-200);
-  background: var(--color-neutral);
+  background: var(--color-grey-light);
 }
 
 .notice--warning {
@@ -1615,8 +1615,8 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
   // One size for every chip (status, count, link, filter): small text, thin padding
   padding: var(--space-050) var(--space-200);
   border-radius: var(--radius-200);
-  background: var(--color-neutral);
-  color: var(--color-on-background-soft);
+  background: var(--color-grey-light);
+  color: var(--color-grey-dark);
   font-size: var(--font-size-small);
   font-weight: var(--font-weight-strong);
   line-height: var(--line-height-single);
@@ -1626,7 +1626,7 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
 .status-chip--open,
 .count-badge--open {
   background: var(--color-info-line);
-  color: var(--color-on-background);
+  color: var(--color-black);
 }
 
 .status-chip--sent,
@@ -1638,7 +1638,7 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
 .status-chip--overdue,
 .count-badge--overdue {
   background: var(--color-error);
-  color: var(--color-surface);
+  color: var(--color-white);
 }
 
 // Finished: a paid invoice, an ordered item
@@ -1662,15 +1662,15 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
   padding: var(--space-050) var(--space-200);
   border-radius: var(--radius-200);
   // The grey of every chip; darker on hover, like the other grey controls
-  background: var(--color-neutral);
-  color: var(--color-on-background-soft);
+  background: var(--color-grey-light);
+  color: var(--color-grey-dark);
   font-size: var(--font-size-small);
   text-decoration: none;
 
   &:hover,
   &.is-hover {
-    background: var(--color-on-background-faint);
-    color: var(--color-on-background);
+    background: var(--color-grey);
+    color: var(--color-black);
   }
 }
 
@@ -1689,9 +1689,9 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
   justify-content: center;
   gap: var(--space-200);
   padding: var(--space-400);
-  border: var(--stroke-strong) dashed var(--color-on-background);
+  border: var(--stroke-strong) dashed var(--color-black);
   border-radius: var(--radius-200);
-  color: var(--color-on-background);
+  color: var(--color-black);
   text-align: center;
   cursor: pointer;
   transition: background-color var(--transition-fast);
@@ -1699,17 +1699,17 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
   &:hover,
   &.is-hover,
   &--over {
-    background: var(--color-neutral);
+    background: var(--color-grey-light);
   }
 
   // The file input is visually hidden: show the focus on the area
   &:has(input:focus-visible) {
-    outline: var(--stroke-strong) solid var(--color-on-background);
+    outline: var(--stroke-strong) solid var(--color-black);
     outline-offset: var(--space-050);
   }
 
   app-icon {
-    color: var(--color-on-background);
+    color: var(--color-black);
   }
 }
 
@@ -1722,7 +1722,7 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
 
 .speak {
   // Its color, shared with its fillets (hover, listening), changing as smoothly as a background
-  --speak-color: var(--color-on-background-soft);
+  --speak-color: var(--color-grey-dark);
 
   position: relative;
   border-end-start-radius: 0;
@@ -1732,7 +1732,7 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
 
   &:hover:not(:disabled),
   &.is-hover {
-    --speak-color: var(--color-on-background);
+    --speak-color: var(--color-black);
 
     background: var(--speak-color);
   }
@@ -1765,7 +1765,7 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
 .speak--listening:hover:not(:disabled) {
   --speak-color: var(--color-info-line);
 
-  color: var(--color-on-background);
+  color: var(--color-black);
 }
 
 @property --speak-color {
@@ -1805,8 +1805,8 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
   position: relative;
   // Bubble: shape and neutral colour of a secondary round/pill control
   padding: var(--space-400);
-  background: var(--color-neutral);
-  color: var(--color-on-background);
+  background: var(--color-grey-light);
+  color: var(--color-black);
   font-weight: var(--font-weight-strong);
   text-align: left;
   border: 0;
@@ -1826,19 +1826,19 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-on-background-soft
 
 .message__time {
   padding: 0 var(--space-100);
-  color: var(--color-on-background-soft);
+  color: var(--color-grey-dark);
 }
 
 // The answer: room on the left for the tail
 .message--assistant {
-  --bubble-fill: var(--color-surface);
-  --bubble-line: var(--color-on-background-faint);
+  --bubble-fill: var(--color-white);
+  --bubble-line: var(--color-grey);
   padding-left: var(--cell-size);
   padding-right: var(--space-800);
-  color: var(--color-on-background);
+  color: var(--color-black);
 
   p {
-    color: var(--color-on-background);
+    color: var(--color-black);
   }
 }
 
@@ -1959,6 +1959,6 @@ html.show-grid {
   .panel,
   .panel__head,
   app-worksheet-details .field-row::before {
-    background: var(--color-surface) $layout-grid 0 0 / calc(2 * var(--cell-size)) fixed;
+    background: var(--color-white) $layout-grid 0 0 / calc(2 * var(--cell-size)) fixed;
   }
 }

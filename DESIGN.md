@@ -24,11 +24,17 @@ Sources: tokens in `src/styles/_tokens.scss`, shared styles in `src/styles.scss`
 
 ## Colours
 
-- `--color-background` behind the elements, `--color-surface` for the elements.
-- Text and icons: `--color-on-background`, `-soft` (secondary text, dark pills), `-faint`
-  (placeholders, borders of fields and lines).
-- `--color-neutral` (grey): the ground under a group of pills, title tabs, grey buttons and chips,
-  the **selected item** and the **grey link** joining it.
+- Neutrals are named by their shade, from the lightest: `--color-white`, `--color-grey-lighter`,
+  `--color-grey-light`, `--color-grey`, `--color-grey-dark`, `--color-black`. One name per colour;
+  their roles are below and on the design system page.
+- `--color-white`: the background and the elements on it (cards, fields, lines, dialogs); text on
+  dark buttons.
+- Text and icons: `--color-black`; `--color-grey-dark` for secondary text (dates, counts, hints),
+  also the ground of the dark pills and buttons (main menu, main actions); `--color-grey` for
+  placeholders and the borders of fields and lines.
+- `--color-grey-light`: the ground under a group of pills, title tabs, grey buttons and chips, the
+  **selected item** and the **grey link** joining it. `--color-grey-lighter`: hover of white
+  elements, read-only fields.
 - Status colours say whose turn it is: yellow (`info`) the garage acts (planned, to bill, the
   button to speak while listening), red (`error`) a problem or overdue, blue (`sent`) waiting for
   the client, green (`success`) finished. Solid when the garage has to act, light otherwise.
@@ -46,14 +52,15 @@ Sources: tokens in `src/styles/_tokens.scss`, shared styles in `src/styles.scss`
 
 | State | Look |
 | --- | --- |
-| Hover | `--color-hover` on white elements; one step darker on grey and dark ones |
+| Hover | `--color-grey-lighter` on white elements; one step darker on grey and dark ones |
 | Hover of a box (checkbox, radio) in a line, a row or an item of a dialog | a grey pill one cell high behind the box and its text (`choice.round-hover`), like the round buttons of the line |
-| Selected (an item shown or edited elsewhere) | grey (`--color-neutral`), its line grey too, no outline; joined to where it is shown by a grey link |
+| Selected (an item shown or edited elsewhere) | grey (`--color-grey-light`), its line grey too, no outline; joined to where it is shown by a grey link |
 | Current choice among a few (segmented control, menu of choices) | dark (segmented) / grey and bold (menu) |
 | Current page (main menu) | white tab over the dark menu, its foot joined to the page |
 | Keyboard focus | `--stroke-strong` ring; on a pill sharing its line, that line strong instead |
 | Shown from a vocal note change | dark strong border (`.is-highlighted`) |
-| Disabled | `--opacity-disabled` |
+| Disabled (a button or a box that cannot be used) | `--opacity-disabled` |
+| Read-only field (a disabled field) | `--color-grey-lighter` ground, its value stays readable; never faded |
 
 `--stroke-strong` is never the selection.
 

@@ -5,12 +5,12 @@
 // what it joins, so no light seam shows. The grey always stays under the borders: what has a
 // border where it goes over (a field, a card, a row) is painted after it (positioned, and after it
 // in the page; or the corner is the ::before of what holds them)
-@function hollow-corner-gradient($at, $color: var(--color-neutral), $size: var(--cell-size)) {
+@function hollow-corner-gradient($at, $color: var(--color-grey-light), $size: var(--cell-size)) {
   @return radial-gradient(circle at #{$at}, transparent calc(#{$size} - 0.5px), #{$color} #{$size});
 }
 
 // The same quarter circle as the background of an element
-@mixin hollow-corner($at, $color: var(--color-neutral), $size: var(--cell-size)) {
+@mixin hollow-corner($at, $color: var(--color-grey-light), $size: var(--cell-size)) {
   background: hollow-corner-gradient($at, $color, $size);
 }
 
@@ -20,7 +20,7 @@
 // goes 1px over the first line: the lines are painted after it (positioned), their borders over it
 @mixin tab-join {
   position: relative;
-  background: linear-gradient(var(--color-neutral), var(--color-neutral)) right bottom /
+  background: linear-gradient(var(--color-grey-light), var(--color-grey-light)) right bottom /
     calc(100% - var(--cell-size)) 50% no-repeat;
 
   &::after {

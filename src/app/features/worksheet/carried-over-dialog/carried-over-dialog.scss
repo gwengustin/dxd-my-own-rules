@@ -13,7 +13,7 @@
 
 // Deleted items are no longer carried over: struck through and dimmed
 .carried-item--deleted .carried-item__label {
-  color: var(--color-on-background-soft);
+  color: var(--color-grey-dark);
   cursor: default;
 
   input {

@@ -46,8 +46,8 @@ import { Icon } from '../icon/icon';
 
     .icon-button.active,
     .icon-button.active:hover {
-      background: var(--color-on-background);
-      color: var(--color-surface);
+      background: var(--color-black);
+      color: var(--color-white);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

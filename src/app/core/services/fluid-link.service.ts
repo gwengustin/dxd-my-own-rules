@@ -536,7 +536,7 @@ export class FluidLinkService {
     cut.setAttribute('fill', 'black');
     mask.append(all, cut);
     const path = document.createElementNS(SVG, 'path');
-    path.style.fill = 'var(--color-neutral)';
+    path.style.fill = 'var(--color-grey-light)';
     path.setAttribute('mask', `url(#${id})`);
     const group = document.createElementNS(SVG, 'g');
     group.append(mask, path);

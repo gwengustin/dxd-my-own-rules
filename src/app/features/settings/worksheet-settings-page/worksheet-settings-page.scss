@@ -6,7 +6,7 @@
   flex: 1;
   min-height: 0;
   overflow-y: scroll; // always shown, like the work area of the other pages
-  background: var(--color-background);
+  background: var(--color-white);
   container: work-area / inline-size;
 }
 
@@ -94,7 +94,7 @@
 
   // Same hover as every card (the colour of the line: --line-bg of TaskLine)
   &[role='button']:hover app-task-line {
-    --line-bg: var(--color-hover);
+    --line-bg: var(--color-grey-lighter);
   }
 
   // Keyboard focus: the line of the line strong, over the lines touching it (the selected line is
@@ -104,7 +104,7 @@
     outline: none;
 
     app-task-line {
-      --shared-border: var(--color-on-background);
+      --shared-border: var(--color-black);
       --shared-border-width: var(--stroke-strong);
     }
   }
@@ -114,8 +114,8 @@
   // draws the line between them, over the link
   &--selected app-task-line,
   &--selected[role='button']:hover app-task-line {
-    --line-bg: var(--color-neutral);
-    --shared-border: var(--color-neutral);
+    --line-bg: var(--color-grey-light);
+    --shared-border: var(--color-grey-light);
   }
 
   // Dragging: the dragged line is dimmed, a bar shows where it goes (in the gap)
@@ -130,7 +130,7 @@
     left: 0;
     right: 0;
     height: var(--stroke-strong);
-    background: var(--color-on-background);
+    background: var(--color-black);
   }
 
   // On the edge between the line and the one above / under it
@@ -153,9 +153,9 @@
   transform: translate(-50%, -50%);
   display: grid;
   place-content: center;
-  background: var(--color-background);
+  background: var(--color-white);
   border-radius: var(--radius-200);
-  color: var(--color-on-background);
+  color: var(--color-black);
   opacity: 0;
 
   &--after {

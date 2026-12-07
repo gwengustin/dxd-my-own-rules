@@ -32,7 +32,7 @@
   overflow-y: scroll;
 
   &::-webkit-scrollbar-track {
-    background: var(--color-hover) padding-box;
+    background: var(--color-grey-lighter) padding-box;
     border: var(--space-050) solid transparent;
     border-radius: var(--radius-200);
   }
