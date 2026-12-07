@@ -30,6 +30,7 @@ import { PanelResize } from '../../shared/panel-resize/panel-resize';
 import { panelLeave } from '../../shared/panel-leave';
 import { monthsBeforeIso, todayIso } from '../../core/utils/dates';
 import { DemoScriptService } from '../../core/services/demo-script.service';
+import { LiveVoiceService } from '../../core/services/live-voice.service';
 import { ListeningGrid } from '../listening-grid/listening-grid';
 
 interface TranscriptDay {
@@ -76,6 +77,18 @@ export class TranscriptPanel {
   }
   protected readonly transcript = inject(TranscriptService);
   protected readonly demo = inject(DemoScriptService);
+  private readonly live = inject(LiveVoiceService);
+
+  /** Listening: to the scripted demo (`?demo`, until its last step), else for real (LiveVoiceService) */
+  protected readonly listening = computed(() => this.demo.listening() || this.live.listening());
+  /** An answer on its way: the button waits for it */
+  protected readonly speakDisabled = computed(() => !this.listening() && (this.demo.playing() || this.live.busy()));
+
+  /** The next step of the demo while there is one; then what is said, listened to for real */
+  protected speak(): void {
+    if (this.demo.listening() || this.demo.hasNext()) this.demo.next();
+    else this.live.press();
+  }
   protected readonly widths = inject(PanelWidthService);
 
   protected readonly query = signal('');
@@ -208,12 +221,13 @@ export class TranscriptPanel {
 
     // A message said now, its answer: scrolled down to what was said (the grey bubble at the top of
     // the panel, its answer under it), not further (at once: a smooth scroll would break the link
-    // of the change shown right after)
+    // of the change shown right after). Found by its id: messages of a later day (the data dated
+    // for the presentation, rehearsed before) may come after it
     afterRenderEffect(() => {
-      if (this.transcript.live().length === 0) return;
+      const saidId = this.transcript.live().filter((message) => message.userId).at(-1)?.id;
+      if (!saidId) return;
       const scroller = this.scroller()?.nativeElement;
-      const said = scroller?.querySelectorAll<HTMLElement>('.message--user');
-      const last = said?.[said.length - 1];
+      const last = scroller?.querySelector<HTMLElement>(`[data-message="${CSS.escape(saidId)}"]`);
       if (!scroller || !last) return;
       scroller.scrollTop += last.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
     });

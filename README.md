@@ -101,12 +101,36 @@ npm run build      # production build in dist/
 Every push on `main` is published on GitHub Pages (`.github/workflows/deploy.yml`). Asset URLs
 must stay relative (no leading `/`): the site is served from a sub-path.
 
-### Scripted demo
+### Voice notes: the demo and live voice
 
-The voice notes are scripted (no speech recognition yet): in the *Vocal notes* panel, **Speak** or
-**Page Down** plays the next step of `public/mock-api/demo-script.json`, read aloud in the language
-of the app (voice chosen in the user menu). Reload the page to start again. The data is dated for
-the presentation: to rehearse on another day, add `?date=2026-12-11` to the address.
+The **Speak** button of the *Vocal notes* panel works in three ways:
+
+| Where | What it does |
+| --- | --- |
+| `?demo` in the address | **Scripted demo**: each press (or **Page Down** / right arrow on a presentation remote) plays the next step of `public/mock-api/demo-script.json`, read aloud in the language of the app. After the last step, the demo ends by itself and the button switches to live voice. |
+| On this computer (`npm start`, localhost) | **Live voice**: the browser writes down what is said (Chrome or Edge), Claude understands it: it fills in the open worksheets (hours, kilometres, comments, lines planned / done, notes, quantities), creates worksheets and clients, adds to the shopping list, opens a page, or answers the question. Each change can be rolled back. |
+| Online (GitHub Pages) | **Prototype message**: the assistant explains that it is a prototype and, as an example, marks a planned line of an open worksheet as done. |
+
+`?demo` is kept for the tab (reload = the demo starts again from its data); `?demo=off` ends it.
+
+**Links** (after `npm start`):
+
+- On the day of the presentation: http://localhost:4200/?demo
+- To rehearse before then (the data is dated for 11 December 2026): http://localhost:4200/?demo&date=2026-12-11
+  (`?date` is kept for the tab too; `?date=` without a day goes back to the real date)
+
+**Live voice setup**: Claude is called through the proxy of the dev server (`proxy.conf.mjs`),
+in one of two ways (the terminal of `npm start` says which):
+
+- **Claude Code on this computer** (default, no key): each sentence is sent to `claude -p`, logged in
+  with your Claude Code account (no API credits; it counts in your Claude Code usage, a few seconds
+  more per sentence). Found in the VS Code extension, else on the PATH, else set `CLAUDE_PATH`.
+- **Claude API**: copy `.env.example` to `.env.local` and put a Claude API key in it
+  (https://platform.claude.com/settings/keys), or set `ANTHROPIC_API_KEY`. Paid by usage; faster.
+
+Restart `npm start` after a change. The key never reaches the browser, and `.env` / `.env.*` are
+ignored by git. Live voice needs a network (the speech recognition of the browser and Claude are
+online services). If the network is weak on the day, use `?demo`.
 
 ## Taking over the code
 

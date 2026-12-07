@@ -42,3 +42,8 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Secrets: the Claude API key of the dev server proxy (proxy.conf.mjs), never committed
+.env
+.env.*
+!.env.example

@@ -87,7 +87,7 @@
           }
           @for (message of day.messages; track message.id) {
             @if (message.userId) {
-              <div class="message message--user">
+              <div class="message message--user" [attr.data-message]="message.id">
                 <time class="message__time text-small" [attr.datetime]="message.timestamp">
                   {{ message.timestamp | date: 'HH:mm' }}
                 </time>
@@ -158,21 +158,21 @@
     </div>
 
     <!-- Listening: waves on the grid, from the button to speak -->
-    <app-listening-grid [active]="demo.listening()" [origin]="speakButton" />
+    <app-listening-grid [active]="listening()" [origin]="speakButton" />
 
-    <!-- Speak: plays the next step of the scripted demo (DemoScriptService); again while listening:
-         what was said at once -->
+    <!-- Speak: plays the next step of the scripted demo (DemoScriptService, `?demo`), then listens
+         for real (LiveVoiceService); again while listening: what was said at once -->
     <div class="panel__foot">
       <button
         #speakButton
         type="button"
         class="button button--primary speak"
-        [class.speak--listening]="demo.listening()"
-        [disabled]="!demo.listening() && (demo.playing() || !demo.hasNext())"
-        (click)="demo.next()"
+        [class.speak--listening]="listening()"
+        [disabled]="speakDisabled()"
+        (click)="speak()"
       >
         <app-icon name="mic" />
-        {{ (demo.listening() ? 'transcript.listening' : 'transcript.speak') | translate }}
+        {{ (listening() ? 'transcript.listening' : 'transcript.speak') | translate }}
       </button>
     </div>
   </aside>

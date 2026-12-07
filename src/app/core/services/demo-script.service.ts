@@ -1,23 +1,22 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { of } from 'rxjs';
 import { ApiService } from '../api/api.service';
 import { API_ENDPOINTS } from '../api/api.config';
 import {
   LocalizedText,
   TranscriptChange,
-  TranscriptMessage,
   TranscriptOption,
   TranscriptTarget,
 } from '../models/transcript.model';
 import { nowIso } from '../utils/dates';
-import { HighlightService } from './highlight.service';
-import { TranscriptRollbackService } from './transcript-rollback.service';
+import { DEMO_MODE, endDemoMode } from '../utils/demo-mode';
+import { AssistantReplyService, THINK_MS, wait } from './assistant-reply.service';
 import { TranscriptService } from './transcript.service';
 import { UserService } from './user.service';
 import { WorksheetStore } from './worksheet.store';
 import { LanguageService } from './language.service';
-import { VoiceService } from './voice.service';
 
 /**
  * One step of the scripted demo (`demo-script.json`): what the presenter says, then the answer of
@@ -54,42 +53,41 @@ interface DemoStep {
 
 /** Pace of the words of the presenter, about the speed at which they are said */
 const WORD_MS = 330;
-/** The assistant "thinking" before its answer */
-const THINK_MS = 1200;
 const FIVE_MINUTES = 5 * 60_000;
 
 /**
  * Scripted demo of the vocal notes, for presentations: each press of the microphone button of the
  * transcript (or the "next" button of a presentation remote: Page Down or the right arrow) plays the next step of
  * `demo-script.json`. The panel opens, listens (waves on the grid, ListeningGrid) for about the time
- * it takes to say the sentence (a second press: at once), writes it, then the answer: its changes
- * are applied (they can be rolled back like any other), the last one is shown on its page, and the
- * answer is read aloud in the language of the app (VoiceService). Reloading the page starts the
- * demo again from its data.
+ * it takes to say the sentence (a second press: at once), writes it, then the answer
+ * (AssistantReplyService). Reloading the page starts the demo again from its data. Only with
+ * `?demo` in the address (DEMO_MODE), and until its last step: then (and without `?demo`) the
+ * button listens for real (LiveVoiceService) and the keys of the remote are left to the page.
  */
 @Injectable({ providedIn: 'root' })
 export class DemoScriptService {
   private readonly api = inject(ApiService);
   private readonly document = inject(DOCUMENT);
   private readonly transcript = inject(TranscriptService);
-  private readonly rollback = inject(TranscriptRollbackService);
-  private readonly highlight = inject(HighlightService);
+  private readonly replies = inject(AssistantReplyService);
   private readonly worksheets = inject(WorksheetStore);
   private readonly users = inject(UserService);
   private readonly language = inject(LanguageService);
-  private readonly voice = inject(VoiceService);
 
-  private readonly steps = toSignal(this.api.get<DemoStep[]>(API_ENDPOINTS.demoScript, { localize: false }), {
-    initialValue: [] as DemoStep[],
-  });
+  private readonly steps = toSignal(
+    DEMO_MODE ? this.api.get<DemoStep[]>(API_ENDPOINTS.demoScript, { localize: false }) : of([] as DemoStep[]),
+    { initialValue: [] as DemoStep[] },
+  );
   private readonly index = signal(0);
+  /** The demo is on: `?demo` in the address, until its last step has been played */
+  private readonly active = signal(DEMO_MODE);
 
   /** A step is being played (what is said, then its answer) */
   readonly playing = signal(false);
   /** What the presenter says is being listened to */
   readonly listening = signal(false);
   /** Steps left to play */
-  readonly hasNext = computed(() => this.index() < this.steps().length);
+  readonly hasNext = computed(() => this.active() && this.index() < this.steps().length);
 
   /** Pressed again while listening: what was said written at once */
   private allWords = false;
@@ -97,8 +95,9 @@ export class DemoScriptService {
   private lastTime = 0;
 
   constructor() {
+    if (!DEMO_MODE) return;
     this.document.addEventListener('keydown', (event) => {
-      if (!isRemoteNext(event)) return;
+      if (!this.active() || !isRemoteNext(event)) return;
       event.preventDefault();
       this.next();
     });
@@ -126,6 +125,11 @@ export class DemoScriptService {
     } finally {
       this.listening.set(false);
       this.playing.set(false);
+      // The last step played: the demo ends, the button listens for real from now on
+      if (this.index() >= this.steps().length) {
+        this.active.set(false);
+        endDemoMode();
+      }
     }
   }
 
@@ -149,43 +153,19 @@ export class DemoScriptService {
 
   /** The answer: its changes applied, read aloud, then shown on its page */
   private async answer(step: DemoStep, vars: Record<string, string>): Promise<void> {
-    const pending: TranscriptMessage = {
-      id: `demo-${step.id}-reply`,
-      text: '',
-      timestamp: nowIso(),
-      ...(step.worksheetId ? { worksheetId: step.worksheetId } : {}),
-    };
-    this.transcript.add({ ...pending, pending: true });
+    const id = this.replies.pending(`demo-${step.id}-reply`, step.worksheetId);
     await wait(THINK_MS);
-
     const reply = resolve(step.reply, vars);
-    const message = this.transcript.withDataLanguage({
-      ...pending,
-      timestamp: nowIso(),
-      text: reply.text,
-      ...(reply.changes?.length ? { changes: reply.changes } : {}),
-      ...(reply.problem ? { problem: true, options: reply.options } : {}),
-    });
-    // Previous values read before anything is changed, then applied
-    const changes = (message.changes ?? []).map((change) => this.rollback.capture(change));
-    for (const change of changes) this.rollback.reapply(change);
-    this.transcript.replace(pending.id, { ...message, ...(changes.length ? { changes } : {}) });
-    this.speak(reply.text);
-
-    const last = changes.at(-1);
-    const shown = reply.show ?? (last ? { target: last.target, area: last.area } : null);
-    if (!shown) return;
-    // Its card rendered first, to join the element to it
-    await wait(50);
-    const card = reply.show
-      ? undefined
-      : (this.document.querySelector<HTMLElement>(`[data-change="${pending.id}/${changes.length - 1}"] .change`) ?? undefined);
-    await this.highlight.show(shown.target, shown.area, card);
-  }
-
-  /** The answer read aloud, in the language of the app (VoiceService) */
-  private speak(text: LocalizedText): void {
-    this.voice.speak(text);
+    await this.replies.deliver(
+      id,
+      {
+        text: reply.text,
+        ...(step.worksheetId ? { worksheetId: step.worksheetId } : {}),
+        ...(reply.changes?.length ? { changes: reply.changes } : {}),
+        ...(reply.problem ? { problem: true, options: reply.options } : {}),
+      },
+      reply.show,
+    );
   }
 
   /** Values of the texts of a step, read when it is played */
@@ -249,5 +229,3 @@ function leavesArrows(target: EventTarget | null): boolean {
   if (!['BUTTON', 'A'].includes(target.tagName) || target.hasAttribute('role')) return false;
   return !target.closest('[role="menu"], [role="menubar"], [role="listbox"], [role="tablist"], [role="radiogroup"], [role="toolbar"]');
 }
-
-const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
