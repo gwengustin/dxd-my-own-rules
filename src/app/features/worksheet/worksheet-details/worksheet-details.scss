@@ -70,15 +70,40 @@
   }
 }
 
-// Field + round button (vehicle → vehicle info), touching
+// Field + round button (vehicle → vehicle info), touching, the button at the bottom of the field,
+// round at the top; grey under where they meet, like a vehicle and its button on the client page
+// (.vehicle-row)
 .field-row {
+  position: relative;
   display: flex;
-  align-items: flex-start;
+  align-items: flex-end;
+  background: linear-gradient(var(--color-neutral), var(--color-neutral)) right var(--cell-size) bottom /
+    var(--control-height) var(--cell-size) no-repeat;
+
+  // The field taller than the button (a name on two lines, or the client field next to it): the
+  // grey ground of the fields would fill the corner above the button, flat at the top. That corner
+  // stays open, down to the middle of the button (the background of the page over the ground,
+  // under the field and the button)
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: var(--cell-size);
+    bottom: calc(var(--control-height) / 2);
+    width: calc(var(--control-height) / 2);
+    background: var(--color-surface);
+    pointer-events: none;
+  }
 
   .field {
     flex: 1;
     align-self: stretch;
   }
+}
+
+// Above the patch of background of .field-row
+.registration-button {
+  position: relative;
 }
 
 // Actions of the page, then the damage diagram right under them

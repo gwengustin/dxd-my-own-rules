@@ -1865,7 +1865,8 @@ html.show-grid {
   app-vehicle-sidebar,
   app-transcript-panel,
   .panel,
-  .panel__head {
+  .panel__head,
+  app-worksheet-details .field-row::before {
     background: var(--color-surface) $layout-grid 0 0 / calc(2 * var(--cell-size)) fixed;
   }
 }
