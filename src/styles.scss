@@ -1285,15 +1285,25 @@ html .is-highlighted {
   }
 }
 
-// Arrow of a scrollbar button (triangle pointing up, rotated). The only hard-coded colours of the
-// app: a CSS variable cannot be used inside a data URI, and the scrollbar buttons take no mask
-// (no icon in currentColor) and no content; the colour is URL-encoded (%23 = #).
-@function scrollbar-arrow($rotation, $color) {
-  @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 4.5l4.5 6.5h-9z' fill='#{$color}' transform='rotate(#{$rotation} 8 8)'/%3E%3C/svg%3E");
+// Arrow of a scrollbar button, drawn like a button inside a field (.field-button: the clear cross):
+// a chevron (Material Symbols "keyboard_arrow_up", rotated), dark grey; on hover black on a round
+// light grey ground of the width of the thumb (2px of margin, of 20 = 1.6 of 16). The only
+// hard-coded colours of the app: a CSS variable cannot be used inside a data URI, and the scrollbar
+// buttons take no mask (no icon in currentColor), no content and no reliable border-radius; the
+// colours are URL-encoded (%23 = #).
+@function scrollbar-arrow($rotation, $color, $ground: null) {
+  $circle: '';
+  @if $ground {
+    $circle: "%3Ccircle cx='8' cy='8' r='6.4' fill='#{$ground}'/%3E";
+  }
+  // The glyph (960 units, centred on 480,-480) brought to the size of a small icon in a field button
+  $chevron: "%3Cpath d='M480-528 296-344l-56-56 240-240 240 240-56 56-184-184Z' fill='#{$color}' transform='rotate(#{$rotation} 8 8) translate(8 8) scale(0.0115) translate(-480 480)'/%3E";
+  @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E#{$circle}#{$chevron}%3C/svg%3E");
 }
 
-$scrollbar-arrow-color: '%23000000'; // --color-black
-$scrollbar-arrow-color-hover: '%233a3a3a'; // --color-grey-dark
+$scrollbar-arrow-color: '%233a3a3a'; // --color-grey-dark, as the icon of a field button
+$scrollbar-arrow-color-hover: '%23000000'; // --color-black
+$scrollbar-arrow-ground-hover: '%23cfcfcf'; // --color-grey-light, as the thumb and a field button
 
 ::-webkit-scrollbar {
   width: var(--scrollbar-size);
@@ -1328,10 +1338,6 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-grey-dark
   background-repeat: no-repeat;
   background-size: var(--scrollbar-size);
 
-  &:hover {
-    background-color: var(--color-grey-light);
-  }
-
   &:vertical {
     height: var(--scrollbar-button-size);
   }
@@ -1355,7 +1361,7 @@ $scrollbar-arrow-color-hover: '%233a3a3a'; // --color-grey-dark
 
       &:hover,
       &:active {
-        background-image: scrollbar-arrow($rotation, $scrollbar-arrow-color-hover);
+        background-image: scrollbar-arrow($rotation, $scrollbar-arrow-color-hover, $scrollbar-arrow-ground-hover);
       }
     }
   }
