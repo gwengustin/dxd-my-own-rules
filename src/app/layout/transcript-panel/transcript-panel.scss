@@ -99,14 +99,27 @@
 // Bottom of the panel: the button to speak, centred, over the waves of listening (ListeningGrid).
 // The button is glued to the bottom of the window: square at the bottom, its foot flaring into the
 // bottom edge on the left and the right (round fillets of one cell, in its own color: hover,
-// listening)
+// listening).
+// It stays over the bottom of the messages: they scroll under it and the scrollbar goes down to the
+// bottom of the panel; only the button catches the pointer (the scrollbar stays usable beside it)
 .panel__foot {
-  position: relative;
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
   z-index: var(--z-raised);
-  flex: none;
   display: flex;
   justify-content: center;
-  padding: var(--space-200) var(--space-200) 0;
+  padding: 0 var(--space-200);
+  pointer-events: none;
+
+  .speak {
+    pointer-events: auto;
+  }
+}
+
+// The last message can be scrolled above the button (its height and a gap)
+.panel__scroll {
+  padding-bottom: calc(var(--control-height) + var(--space-200));
 }
 
 // The button itself (.speak) is global (styles.scss), shown on the design system page too
