@@ -128,6 +128,11 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  // Its ground goes 1px up under the tab (the lines stay in place): no light seam between the
+  // grey of the tab and its own at fractional sizes. Painted after the tab, it also covers the
+  // last pixel of the hollow quarter circle, where it is flat
+  margin-top: -1px;
+  padding-top: 1px;
   background: linear-gradient(var(--color-grey-light), var(--color-grey-light)) center top /
     calc(100% - 2 * var(--cell-size)) 100% no-repeat;
 
