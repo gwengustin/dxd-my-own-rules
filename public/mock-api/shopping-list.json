@@ -9,8 +9,5 @@
   { "id": "sl-9", "label": { "en": "Engine coolant −35°C", "fr": "Liquide de refroidissement −35°C" }, "quantity": 2, "addedAt": "2026-12-07T10:40:00", "ordered": false },
   { "id": "sl-10", "label": { "en": "Windshield washer fluid (winter)", "fr": "Lave-glace (hiver)" }, "quantity": 4, "addedAt": "2026-12-07T10:41:00", "ordered": false },
   { "id": "sl-11", "label": { "en": "Brake cleaner spray", "fr": "Nettoyant freins en spray" }, "quantity": 3, "addedAt": "2026-12-08T17:40:00", "ordered": false },
-  { "id": "sl-12", "label": { "en": "Air filter", "fr": "Filtre à air" }, "quantity": 1, "addedAt": "2026-12-09T09:25:03", "clientId": "client-1", "vehicleId": "vehicle-1", "ordered": false },
-  { "id": "sl-5", "label": { "en": "Chain kit 520 15/43", "fr": "Kit chaîne 520 15/43" }, "quantity": 1, "addedAt": "2026-12-10T16:40:03", "clientId": "client-2", "vehicleId": "vehicle-2", "ordered": false },
-  { "id": "sl-13", "label": { "en": "Battery", "fr": "Batterie" }, "quantity": 1, "addedAt": "2026-12-10T16:40:03", "clientId": "client-2", "vehicleId": "vehicle-2", "ordered": false },
-  { "id": "sl-14", "label": { "en": "Brake pads (front)", "fr": "Plaquettes de frein (avant)" }, "quantity": 1, "addedAt": "2026-12-10T16:40:03", "clientId": "client-2", "vehicleId": "vehicle-2", "ordered": false }
+  { "id": "sl-12", "label": { "en": "Air filter", "fr": "Filtre à air" }, "quantity": 1, "addedAt": "2026-12-09T09:25:03", "clientId": "client-1", "vehicleId": "vehicle-1", "ordered": false }
 ]

@@ -3,30 +3,137 @@
     "id": "start",
     "worksheetId": "ws-1006",
     "said": {
-      "en": "I'm starting on Fabrice's Kia, it has 119,850 kilometres.",
-      "fr": "Je commence la Kia de Fabrice, elle a 119'850 kilomètres."
+      "en": "I started on Fabrice's Kia five minutes ago. Add a note: these summer tyres will only last one more season.",
+      "fr": "J'ai commencé il y a 5 min sur la Kia de Fabrice, ajoute une note : ces pneus été ne feront plus qu'une saison."
     },
     "reply": {
       "text": {
-        "en": "Start time and kilometres added to Fabrice's Kia worksheet.",
-        "fr": "Heure de début et kilomètres ajoutés à la fiche de la Kia de Fabrice."
+        "en": "Hours started five minutes ago on Fabrice's Kia, and noted for the client: summer tyres, one more season.",
+        "fr": "Heures lancées il y a 5 minutes sur la Kia de Fabrice, et noté pour le client : pneus été, encore 1 saison."
       },
       "changes": [
         {
-          "target": { "type": "worksheet", "id": "ws-1006" },
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1006"
+          },
+          "area": "hours",
+          "labelKey": "worksheet.hours",
+          "before": "{{hours}}",
+          "after": "{{hoursLine}}• {{fiveMinutesAgo}} →",
+          "patch": {
+            "after": {
+              "hours": "{{hoursLine}}• {{fiveMinutesAgo}} →"
+            }
+          }
+        },
+        {
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1006"
+          },
+          "area": "comments",
+          "labelKey": "worksheet.comments",
+          "before": "{{comments}}",
+          "after": {
+            "en": "{{commentsLine}}• Summer tyres: 1 more season",
+            "fr": "{{commentsLine}}• Pneus été encore 1 saison"
+          },
+          "patch": {
+            "after": {
+              "comments": {
+                "en": "{{commentsLine}}• Summer tyres: 1 more season",
+                "fr": "{{commentsLine}}• Pneus été encore 1 saison"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "pause",
+    "worksheetId": "ws-1006",
+    "later": 30,
+    "said": {
+      "en": "Gotta run. On the Kia, wheels tightened, tyre pressure to check again.",
+      "fr": "Je m'absente. Sur la Kia, roues serrées, la pression est à recontrôler."
+    },
+    "reply": {
+      "text": {
+        "en": "Hours stopped. Noted on the wheel change of Fabrice's Kia: wheels tightened, tyre pressure to check again.",
+        "fr": "Heures arrêtées. Noté sur la pose des roues de la Kia de Fabrice : roues serrées, pression à recontrôler."
+      },
+      "changes": [
+        {
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1006"
+          },
+          "area": "hours",
+          "labelKey": "worksheet.hours",
+          "before": "{{hours}}",
+          "after": "{{hours}} {{nowUp}}",
+          "patch": {
+            "after": {
+              "hours": "{{hours}} {{nowUp}}"
+            }
+          }
+        },
+        {
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1006"
+          },
+          "area": "line:wheelChange",
+          "labelKey": "template.labour.wheelChange",
+          "before": "",
+          "after": {
+            "en": "Wheels tightened · tyre pressure to check again",
+            "fr": "Roues serrées · pression à recontrôler"
+          },
+          "statusBefore": "planned",
+          "statusAfter": "planned",
+          "patch": {
+            "after": {
+              "note": {
+                "en": "Wheels tightened · tyre pressure to check again",
+                "fr": "Roues serrées · pression à recontrôler"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "where",
+    "worksheetId": "ws-1006",
+    "later": 60,
+    "said": {
+      "en": "Back on the Kia. What's left to do?",
+      "fr": "Je reprends la Kia. Qu'est-ce qu'il reste à faire ?"
+    },
+    "reply": {
+      "text": {
+        "en": "Hours started again. On Fabrice's Kia, the tyre pressure still needs checking again, the wheels are tightened. Then the 120,000 km service: oil change with oil filter and drain plug washer, air and cabin air filters, brake fluid and washer fluid, and cleaning the rear brakes.",
+        "fr": "Heures relancées. Sur la Kia de Fabrice, il reste à recontrôler la pression, les roues sont serrées. Puis le service des 120'000 : vidange avec filtre à huile et joint de bouchon, filtres à air et à pollen, liquide de frein et lave-glace, et le nettoyage des freins AR."
+      },
+      "changes": [
+        {
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1006"
+          },
           "area": "hours",
           "labelKey": "worksheet.hours",
           "before": "{{hours}}",
           "after": "{{hoursLine}}• {{now}} →",
-          "patch": { "after": { "hours": "{{hoursLine}}• {{now}} →" } }
-        },
-        {
-          "target": { "type": "worksheet", "id": "ws-1006" },
-          "area": "kilometers",
-          "labelKey": "worksheet.kilometers",
-          "before": "",
-          "after": "119'850",
-          "patch": { "after": { "kilometers": "119'850" } }
+          "patch": {
+            "after": {
+              "hours": "{{hoursLine}}• {{now}} →"
+            }
+          }
         }
       ]
     }
@@ -43,12 +150,63 @@
         "en": "5W/30, 4.2 litres: that is what went in at its last service, on 20 November 2025, with the oil filter 1566.",
         "fr": "5W/30, 4,2 litres : c'est ce qui a été mis à son dernier service, le 20.11.2025, avec le filtre à huile 1566."
       },
-      "show": { "target": { "type": "worksheet", "id": "ws-1002" }, "area": "line:engineOil" }
+      "show": {
+        "target": {
+          "type": "worksheet",
+          "id": "ws-1002"
+        },
+        "area": "line:engineOil"
+      }
+    }
+  },
+  {
+    "id": "pressureOk",
+    "worksheetId": "ws-1006",
+    "silent": true,
+    "said": {
+      "en": "Tyre pressure checked again, all good.",
+      "fr": "Pression recontrôlée, c'est bon."
+    },
+    "reply": {
+      "text": {
+        "en": "Wheel change marked as done on Fabrice's Kia worksheet, tyre pressure checked.",
+        "fr": "Pose des roues cochée « Fait » sur la fiche de la Kia de Fabrice, pression contrôlée."
+      },
+      "changes": [
+        {
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1006"
+          },
+          "area": "line:wheelChange",
+          "labelKey": "template.labour.wheelChange",
+          "before": {
+            "en": "Wheels tightened · tyre pressure to check again",
+            "fr": "Roues serrées · pression à recontrôler"
+          },
+          "after": {
+            "en": "Tyre pressure checked",
+            "fr": "Pression contrôlée"
+          },
+          "statusBefore": "planned",
+          "statusAfter": "done",
+          "patch": {
+            "after": {
+              "done": true,
+              "note": {
+                "en": "Tyre pressure checked",
+                "fr": "Pression contrôlée"
+              }
+            }
+          }
+        }
+      ]
     }
   },
   {
     "id": "oilDone",
     "worksheetId": "ws-1006",
+    "silent": true,
     "said": {
       "en": "Oil change done with 4.2 litres, oil filter and drain plug washer replaced.",
       "fr": "Vidange faite avec 4,2 litres, filtre à huile et joint de bouchon changés."
@@ -60,308 +218,326 @@
       },
       "changes": [
         {
-          "target": { "type": "worksheet", "id": "ws-1006" },
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1006"
+          },
           "area": "line:engineOil",
           "labelKey": "template.fluids.engineOil",
           "before": "",
           "after": "4.2",
           "statusBefore": "planned",
           "statusAfter": "done",
-          "patch": { "after": { "done": true, "quantity": "4.2" } }
+          "patch": {
+            "after": {
+              "done": true,
+              "quantity": "4.2"
+            }
+          }
         },
         {
-          "target": { "type": "worksheet", "id": "ws-1006" },
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1006"
+          },
           "area": "line:oilFilter",
           "labelKey": "template.parts.oilFilter",
           "before": "1566",
           "after": "1566",
           "statusBefore": "planned",
           "statusAfter": "done",
-          "patch": { "after": { "done": true } }
+          "patch": {
+            "after": {
+              "done": true
+            }
+          }
         },
         {
-          "target": { "type": "worksheet", "id": "ws-1006" },
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1006"
+          },
           "area": "line:drainPlugWasher",
           "labelKey": "template.parts.drainPlugWasher",
           "before": "",
           "after": "",
           "statusBefore": "planned",
           "statusAfter": "done",
-          "patch": { "after": { "done": true } }
+          "patch": {
+            "after": {
+              "done": true
+            }
+          }
         }
       ]
     }
   },
   {
-    "id": "call",
-    "worksheetId": "ws-1006",
+    "id": "ducati",
+    "worksheetId": "ws-1007",
+    "silent": true,
     "said": {
-      "en": "I'm taking a call: the front wheels are on, the rear ones are still to do, and the tyre pressure needs checking.",
-      "fr": "Je décroche : roues avant montées, il reste l'arrière, et il faudra contrôler la pression."
+      "en": "Check of Corentin’s Ducati: the chain kit must be replaced, 15/43. The battery is weak, to replace. The front brake pads too. And some screws have rusted. Order the chain kit, the battery and the pads.",
+      "fr": "Contrôle de la Ducati de Corentin : le kit chaîne est à changer, en 15/43. La batterie est faible, à changer. Les plaquettes avant aussi. Et il y a de la rouille sur la visserie. Commande le kit chaîne, la batterie et les plaquettes."
     },
     "reply": {
       "text": {
-        "en": "Hours stopped, and noted on the wheel change of Fabrice's Kia: front wheels on, rear ones still to do, tyre pressure to check.",
-        "fr": "Heures arrêtées, et noté sur la pose des roues de la Kia de Fabrice : avant montées, arrière à faire, pression à contrôler."
+        "en": "Chain kit, battery and front brakes planned on Corentin’s Ducati worksheet, rust noted; chain kit, battery and front brake pads added to the shopping list.",
+        "fr": "Kit chaîne, batterie et freins avant prévus sur la fiche de la Ducati de Corentin, rouille notée ; kit chaîne, batterie et plaquettes avant ajoutés à la liste d’achats."
       },
       "changes": [
         {
-          "target": { "type": "worksheet", "id": "ws-1006" },
-          "area": "hours",
-          "labelKey": "worksheet.hours",
-          "before": "{{hours}}",
-          "after": "{{hours}} {{nowUp}}",
-          "patch": { "after": { "hours": "{{hours}} {{nowUp}}" } }
-        },
-        {
-          "target": { "type": "worksheet", "id": "ws-1006" },
-          "area": "line:wheelChange",
-          "labelKey": "template.labour.wheelChange",
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1007"
+          },
+          "area": "line:chainKit",
+          "labelKey": "template.parts.chainKit",
           "before": "",
-          "after": { "en": "Front on, rear still to do · tyre pressure to check", "fr": "AV montées, reste AR · pression à contrôler" },
-          "statusBefore": "planned",
+          "after": "15/43",
           "statusAfter": "planned",
-          "patch": { "after": { "note": { "en": "Front on, rear still to do · tyre pressure to check", "fr": "AV montées, reste AR · pression à contrôler" } } }
-        }
-      ]
-    }
-  },
-  {
-    "id": "jacquet",
-    "said": {
-      "en": "New worksheet for Jacquet, a Golf 7, coming on Monday the 14th for winter tyres and a noise when braking at the front.",
-      "fr": "Nouvelle fiche pour Jacquet, une Golf 7, il vient lundi 14 pour les pneus d'hiver et un bruit au freinage à l'avant."
-    },
-    "reply": {
-      "text": {
-        "en": "Which Jacquet? Mrs Jacquet has a Toyota Yaris and Mr Jacquet an Audi A4: neither has a Golf 7.",
-        "fr": "Quel Jacquet ? Mme Jacquet a une Toyota Yaris et M. Jacquet une Audi A4 : aucun n'a de Golf 7."
-      },
-      "problem": true,
-      "options": [
-        {
-          "label": { "en": "Mrs Jacquet", "fr": "Mme Jacquet" },
-          "reply": {
-            "en": "New worksheet for Mrs Jacquet's Golf 7 on Monday 14 December: winter wheels, and the front brake noise to check.",
-            "fr": "Nouvelle fiche pour la Golf 7 de Mme Jacquet le lundi 14.12 : roues d'hiver, et le bruit au freinage AV à contrôler."
-          },
-          "changes": [
-            {
-              "target": { "type": "worksheet", "id": "ws-1010" },
-              "area": "date",
-              "labelKey": "transcript.newWorksheet",
-              "before": "",
-              "after": "14.12.2026",
-              "patch": {
-                "before": null,
-                "after": {
-                  "id": "ws-1010",
-                  "status": "open",
-                  "kind": "car",
-                  "clientId": "client-7",
-                  "vehicle": "VW Golf 7",
-                  "date": "2026-12-14",
-                  "kilometers": "",
-                  "hours": "",
-                  "comments": "",
-                  "damages": [],
-                  "lines": {
-                    "wheelChange": { "planned": true, "done": false, "note": "", "values": { "season": "winter" } },
-                    "labourOther": { "planned": true, "done": false, "note": "", "values": { "text": { "en": "Front brake noise → check", "fr": "Bruit au freinage AV → contrôler" } } }
-                  }
-                }
-              }
-            }
-          ]
-        },
-        {
-          "label": { "en": "Mr Jacquet", "fr": "M. Jacquet" },
-          "reply": {
-            "en": "New worksheet for Mr Jacquet's Golf 7 on Monday 14 December: winter wheels, and the front brake noise to check.",
-            "fr": "Nouvelle fiche pour la Golf 7 de M. Jacquet le lundi 14.12 : roues d'hiver, et le bruit au freinage AV à contrôler."
-          },
-          "changes": [
-            {
-              "target": { "type": "worksheet", "id": "ws-1011" },
-              "area": "date",
-              "labelKey": "transcript.newWorksheet",
-              "before": "",
-              "after": "14.12.2026",
-              "patch": {
-                "before": null,
-                "after": {
-                  "id": "ws-1011",
-                  "status": "open",
-                  "kind": "car",
-                  "clientId": "client-8",
-                  "vehicle": "VW Golf 7",
-                  "date": "2026-12-14",
-                  "kilometers": "",
-                  "hours": "",
-                  "comments": "",
-                  "damages": [],
-                  "lines": {
-                    "wheelChange": { "planned": true, "done": false, "note": "", "values": { "season": "winter" } },
-                    "labourOther": { "planned": true, "done": false, "note": "", "values": { "text": { "en": "Front brake noise → check", "fr": "Bruit au freinage AV → contrôler" } } }
-                  }
-                }
-              }
-            }
-          ]
-        }
-      ]
-    }
-  },
-  {
-    "id": "newClient",
-    "answers": "jacquet",
-    "said": {
-      "en": "Neither, it's a new client: Julien Jacquet, their son.",
-      "fr": "Aucun des deux, c'est un nouveau client : Julien Jacquet, leur fils."
-    },
-    "reply": {
-      "text": {
-        "en": "New client Julien Jacquet with his VW Golf 7, and his worksheet for Monday 14 December: winter wheels, and the front brake noise to check.",
-        "fr": "Nouveau client Julien Jacquet avec sa VW Golf 7, et sa fiche du lundi 14.12 : roues d'hiver, et le bruit au freinage AV à contrôler."
-      },
-      "changes": [
-        {
-          "target": { "type": "client", "id": "client-9" },
-          "area": "name",
-          "labelKey": "transcript.newClient",
-          "before": "",
-          "after": "Julien Jacquet · VW Golf 7",
           "patch": {
-            "before": null,
             "after": {
-              "id": "client-9",
-              "name": "Julien Jacquet",
-              "address": { "street": "", "postcode": "", "city": "" },
-              "rateId": "standard",
-              "vehicles": [
-                {
-                  "id": "vehicle-10",
-                  "name": "VW Golf 7",
-                  "plate": "",
-                  "kind": "car",
-                  "registrationImage": null,
-                  "registrationNote": ""
-                }
-              ]
+              "planned": true,
+              "values": {},
+              "note": "15/43"
             }
           }
         },
         {
-          "target": { "type": "worksheet", "id": "ws-1009" },
-          "area": "date",
-          "labelKey": "transcript.newWorksheet",
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1007"
+          },
+          "area": "line:battery",
+          "labelKey": "template.parts.battery",
           "before": "",
-          "after": "14.12.2026",
+          "after": "",
+          "statusAfter": "planned",
           "patch": {
-            "before": null,
             "after": {
-              "id": "ws-1009",
-              "status": "open",
-              "kind": "car",
-              "clientId": "client-9",
-              "vehicle": "VW Golf 7",
-              "date": "2026-12-14",
-              "kilometers": "",
-              "hours": "",
-              "comments": "",
-              "damages": [],
-              "lines": {
-                "wheelChange": { "planned": true, "done": false, "note": "", "values": { "season": "winter" } },
-                "labourOther": { "planned": true, "done": false, "note": "", "values": { "text": { "en": "Front brake noise → check", "fr": "Bruit au freinage AV → contrôler" } } }
+              "planned": true,
+              "values": {}
+            }
+          }
+        },
+        {
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1007"
+          },
+          "area": "line:brakes",
+          "labelKey": "template.labour.brakes",
+          "before": "",
+          "after": {
+            "en": "Front",
+            "fr": "Avant"
+          },
+          "statusAfter": "planned",
+          "patch": {
+            "after": {
+              "planned": true,
+              "values": {
+                "axle": [
+                  "front"
+                ]
               }
             }
           }
-        }
-      ]
-    }
-  },
-  {
-    "id": "where",
-    "worksheetId": "ws-1006",
-    "said": {
-      "en": "Back on the Kia. Where was I?",
-      "fr": "Je reprends la Kia. Où j'en étais ?"
-    },
-    "reply": {
-      "text": {
-        "en": "Hours started again. On Fabrice's Kia, the oil change is done; the front wheels are on, the rear ones are still to do, and the tyre pressure needs checking. Still planned: air and cabin filters, brake fluid, washer fluid and the rear brakes.",
-        "fr": "Heures relancées. Sur la Kia de Fabrice, la vidange est faite ; les roues avant sont montées, il reste l'arrière, et la pression est à contrôler. Encore prévu : filtres à air et habitacle, liquide de frein, lave-glace et freins AR."
-      },
-      "changes": [
+        },
         {
-          "target": { "type": "worksheet", "id": "ws-1006" },
-          "area": "hours",
-          "labelKey": "worksheet.hours",
-          "before": "{{hours}}",
-          "after": "{{hoursLine}}• {{now}} →",
-          "patch": { "after": { "hours": "{{hoursLine}}• {{now}} →" } }
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1007"
+          },
+          "area": "comments",
+          "labelKey": "worksheet.comments",
+          "before": "",
+          "after": {
+            "en": "• Rust on the screws",
+            "fr": "• Rouille sur la visserie"
+          },
+          "patch": {
+            "after": {
+              "comments": {
+                "en": "• Rust on the screws",
+                "fr": "• Rouille sur la visserie"
+              }
+            }
+          }
+        },
+        {
+          "target": {
+            "type": "shopping-list",
+            "id": "sl-5"
+          },
+          "area": "item:sl-5",
+          "labelKey": "shoppingList.item",
+          "before": "",
+          "after": {
+            "en": "1 × Chain kit 520 15/43 · Ducati Monster 937 – Corentin Despont",
+            "fr": "1 × Kit chaîne 520 15/43 · Ducati Monster 937 – Corentin Despont"
+          },
+          "patch": {
+            "before": null,
+            "after": {
+              "id": "sl-5",
+              "label": {
+                "en": "Chain kit 520 15/43",
+                "fr": "Kit chaîne 520 15/43"
+              },
+              "quantity": 1,
+              "addedAt": "{{nowIso}}",
+              "clientId": "client-2",
+              "vehicleId": "vehicle-2",
+              "ordered": false
+            }
+          }
+        },
+        {
+          "target": {
+            "type": "shopping-list",
+            "id": "sl-13"
+          },
+          "area": "item:sl-13",
+          "labelKey": "shoppingList.item",
+          "before": "",
+          "after": {
+            "en": "1 × Battery · Ducati Monster 937 – Corentin Despont",
+            "fr": "1 × Batterie · Ducati Monster 937 – Corentin Despont"
+          },
+          "patch": {
+            "before": null,
+            "after": {
+              "id": "sl-13",
+              "label": {
+                "en": "Battery",
+                "fr": "Batterie"
+              },
+              "quantity": 1,
+              "addedAt": "{{nowIso}}",
+              "clientId": "client-2",
+              "vehicleId": "vehicle-2",
+              "ordered": false
+            }
+          }
+        },
+        {
+          "target": {
+            "type": "shopping-list",
+            "id": "sl-14"
+          },
+          "area": "item:sl-14",
+          "labelKey": "shoppingList.item",
+          "before": "",
+          "after": {
+            "en": "1 × Brake pads (front) · Ducati Monster 937 – Corentin Despont",
+            "fr": "1 × Plaquettes de frein (avant) · Ducati Monster 937 – Corentin Despont"
+          },
+          "patch": {
+            "before": null,
+            "after": {
+              "id": "sl-14",
+              "label": {
+                "en": "Brake pads (front)",
+                "fr": "Plaquettes de frein (avant)"
+              },
+              "quantity": 1,
+              "addedAt": "{{nowIso}}",
+              "clientId": "client-2",
+              "vehicleId": "vehicle-2",
+              "ordered": false
+            }
+          }
         }
       ],
-      "show": { "target": { "type": "worksheet", "id": "ws-1006" }, "area": "line:wheelChange" }
-    }
-  },
-  {
-    "id": "wheelsDone",
-    "worksheetId": "ws-1006",
-    "said": {
-      "en": "Wheels done, tyre pressure checked.",
-      "fr": "Roues finies, pression contrôlée."
-    },
-    "reply": {
-      "text": {
-        "en": "Wheel change marked as done on Fabrice's Kia worksheet, and its note updated.",
-        "fr": "Pose des roues cochée « Fait » sur la fiche de la Kia de Fabrice, et sa note mise à jour."
-      },
-      "changes": [
-        {
-          "target": { "type": "worksheet", "id": "ws-1006" },
-          "area": "line:wheelChange",
-          "labelKey": "template.labour.wheelChange",
-          "before": { "en": "Front on, rear still to do · tyre pressure to check", "fr": "AV montées, reste AR · pression à contrôler" },
-          "after": { "en": "Tyre pressure checked", "fr": "Pression contrôlée" },
-          "statusBefore": "planned",
-          "statusAfter": "done",
-          "patch": { "after": { "done": true, "note": { "en": "Tyre pressure checked", "fr": "Pression contrôlée" } } }
-        }
-      ]
+      "show": {
+        "target": {
+          "type": "worksheet",
+          "id": "ws-1007"
+        },
+        "area": "line:chainKit"
+      }
     }
   },
   {
     "id": "cabinFilter",
     "worksheetId": "ws-1006",
+    "silent": true,
     "said": {
-      "en": "I'm missing the cabin filter for the Kia, add it to the shopping list.",
-      "fr": "Il me manque le filtre habitacle de la Kia, mets-le aux achats."
+      "en": "Pollen filter changed.",
+      "fr": "Filtre d'habitacle changé."
     },
     "reply": {
       "text": {
-        "en": "Cabin air filter for Fabrice's Kia added to the shopping list.",
-        "fr": "Filtre habitacle pour la Kia de Fabrice ajouté à la liste d'achats."
+        "en": "“Pollen filter”: do you mean the cabin air filter?",
+        "fr": "« Filtre d'habitacle » : c'est le filtre à pollen ?"
       },
-      "changes": [
+      "problem": true,
+      "options": [
         {
-          "target": { "type": "shopping-list", "id": "sl-15" },
-          "area": "item:sl-15",
-          "labelKey": "shoppingList.item",
-          "before": "",
-          "after": { "en": "1 × Cabin air filter · Kia Ceed 1.5 T-GDi – Fabrice Favre", "fr": "1 × Filtre habitacle · Kia Ceed 1.5 T-GDi – Fabrice Favre" },
-          "patch": {
-            "before": null,
-            "after": {
-              "id": "sl-15",
-              "label": { "en": "Cabin air filter", "fr": "Filtre habitacle" },
-              "quantity": 1,
-              "addedAt": "{{nowIso}}",
-              "clientId": "client-1",
-              "vehicleId": "vehicle-1",
-              "ordered": false
+          "label": {
+            "en": "Yes, cabin air filter",
+            "fr": "Oui, filtre à pollen"
+          },
+          "reply": {
+            "en": "Cabin air filter marked as done on Fabrice's Kia worksheet. “Pollen filter” is saved as a synonym.",
+            "fr": "Filtre à pollen coché « Fait » sur la fiche de la Kia de Fabrice. « Filtre d'habitacle » est enregistré comme synonyme."
+          },
+          "changes": [
+            {
+              "target": {
+                "type": "worksheet",
+                "id": "ws-1006"
+              },
+              "area": "line:cabinAirFilter",
+              "labelKey": "template.parts.cabinAirFilter",
+              "before": "",
+              "after": "",
+              "statusBefore": "planned",
+              "statusAfter": "done",
+              "patch": {
+                "before": {
+                  "done": false
+                },
+                "after": {
+                  "done": true
+                }
+              }
             }
-          }
+          ]
+        },
+        {
+          "label": {
+            "en": "No, air filter",
+            "fr": "Non, filtre à air"
+          },
+          "reply": {
+            "en": "Air filter marked as done on Fabrice's Kia worksheet.",
+            "fr": "Filtre à air coché « Fait » sur la fiche de la Kia de Fabrice."
+          },
+          "changes": [
+            {
+              "target": {
+                "type": "worksheet",
+                "id": "ws-1006"
+              },
+              "area": "line:airFilter",
+              "labelKey": "template.parts.airFilter",
+              "before": "",
+              "after": "",
+              "statusBefore": "planned",
+              "statusAfter": "done",
+              "patch": {
+                "before": {
+                  "done": false
+                },
+                "after": {
+                  "done": true
+                }
+              }
+            }
+          ]
         }
       ]
     }

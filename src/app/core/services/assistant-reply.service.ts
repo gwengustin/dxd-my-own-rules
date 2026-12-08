@@ -38,27 +38,34 @@ export class AssistantReplyService {
 
   /**
    * The answer `id` written in place of its dots: its changes applied (their previous values read
-   * from the data first), read aloud, then `show` (default: the last change) shown on its page
+   * from the data first), read aloud (unless `speak` is false: silent demo), then `show` (default:
+   * the last change) shown on its page, joined to the card of its change when it is one of them
    */
   async deliver(
     id: string,
     answer: Omit<TranscriptMessage, 'id' | 'timestamp'>,
     show?: { target: TranscriptTarget; area: string },
+    { speak = true }: { speak?: boolean } = {},
   ): Promise<void> {
     const message = this.transcript.withDataLanguage({ ...answer, id, timestamp: nowIso() });
     const changes = (message.changes ?? []).map((change) => this.rollback.capture(change));
     for (const change of changes) this.rollback.reapply(change);
     this.transcript.replace(id, { ...message, ...(changes.length ? { changes } : {}) });
-    this.voice.speak(message.text);
+    if (speak) this.voice.speak(message.text);
 
     const last = changes.at(-1);
     const shown = show ?? (last ? { target: last.target, area: last.area } : null);
     if (!shown) return;
+    const index = changes.findIndex(
+      (change) =>
+        change.target.type === shown.target.type && change.target.id === shown.target.id && change.area === shown.area,
+    );
     // Its card rendered first, to join the element to it
     await wait(50);
-    const card = show
-      ? undefined
-      : (this.document.querySelector<HTMLElement>(`[data-change="${id}/${changes.length - 1}"] .change`) ?? undefined);
+    const card =
+      index < 0
+        ? undefined
+        : (this.document.querySelector<HTMLElement>(`[data-change="${id}/${index}"] .change`) ?? undefined);
     await this.highlight.show(shown.target, shown.area, card);
   }
 }

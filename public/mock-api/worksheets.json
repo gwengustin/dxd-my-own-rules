@@ -6,11 +6,11 @@
     "clientId": "client-1",
     "vehicle": "Kia Ceed 1.5 T-GDi",
     "date": "2026-12-11",
-    "kilometers": "",
+    "kilometers": "119'850",
     "hours": "",
     "comments": {
-      "en": "• Oil level at minimum before the oil change!\n• 225/45 R17 summer tyres → storage\n• Rear brakes → inspection",
-      "fr": "• Niv. d'huile au mini avant la vidange !\n• 225/45 R17 été → saison\n• Frein AR → expertise"
+      "en": "• Oil level at minimum before the oil change!\n• Rear brakes → inspection",
+      "fr": "• Niv. d'huile au mini avant la vidange !\n• Frein AR → expertise"
     },
     "damages": [],
     "lines": {
@@ -139,10 +139,7 @@
     "date": "2026-12-10",
     "kilometers": "29'640",
     "hours": "",
-    "comments": {
-      "en": "• Rust on the screws",
-      "fr": "• Rouille sur la visserie"
-    },
+    "comments": "",
     "damages": [],
     "lines": {
       "service": {
@@ -152,16 +149,6 @@
         "values": {
           "km": "30'000",
           "size": "big"
-        }
-      },
-      "brakes": {
-        "planned": true,
-        "done": false,
-        "note": "",
-        "values": {
-          "axle": [
-            "front"
-          ]
         }
       },
       "drainPlugWasher": {
@@ -175,40 +162,6 @@
         "done": false,
         "note": "",
         "values": {}
-      },
-      "chainKit": {
-        "planned": true,
-        "done": false,
-        "note": "15/43",
-        "values": {}
-      },
-      "battery": {
-        "planned": true,
-        "done": false,
-        "note": "",
-        "values": {}
-      },
-      "partsOther": {
-        "planned": true,
-        "done": false,
-        "note": "",
-        "values": {
-          "text": {
-            "en": "Rear wheel bushing 55/12",
-            "fr": "Douille roue AR 55/12"
-          }
-        }
-      },
-      "partsOther~2": {
-        "planned": true,
-        "done": false,
-        "note": "",
-        "values": {
-          "text": {
-            "en": "Crash bars / frame sliders?",
-            "fr": "Crash bar / tampons ?"
-          }
-        }
       },
       "engineOil": {
         "planned": true,

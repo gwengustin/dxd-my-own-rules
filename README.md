@@ -107,7 +107,7 @@ The **Speak** button of the *Vocal notes* panel works in three ways:
 
 | Where | What it does |
 | --- | --- |
-| `?demo` in the address | **Scripted demo**: each press (or **Page Down** / right arrow on a presentation remote) plays the next step of `public/mock-api/demo-script.json`, read aloud in the language of the app. After the last step, the demo ends by itself and the button switches to live voice. |
+| `?demo` in the address | **Scripted demo**: each press (or **Page Down** / right arrow on a presentation remote) plays the next step of `public/mock-api/demo-script.json`, read aloud in the language of the app (a `silent` step: what is said written at once, its answer not read aloud). After the last step, the demo ends by itself and the button switches to live voice. |
 | On this computer (`npm start`, localhost) | **Live voice**: the browser writes down what is said (Chrome or Edge), Claude understands it: it fills in the open worksheets (hours, kilometres, comments, lines planned / done, notes, quantities), creates worksheets and clients, adds to the shopping list, opens a page, or answers the question. Each change can be rolled back. |
 | Online (GitHub Pages) | **Prototype message**: the assistant explains that it is a prototype and, as an example, marks a planned line of an open worksheet as done. |
 

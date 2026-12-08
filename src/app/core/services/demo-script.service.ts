@@ -12,6 +12,7 @@ import {
 } from '../models/transcript.model';
 import { nowIso } from '../utils/dates';
 import { DEMO_MODE, endDemoMode } from '../utils/demo-mode';
+import { skipMinutes } from '../utils/demo-clock';
 import { AssistantReplyService, THINK_MS, wait } from './assistant-reply.service';
 import { TranscriptService } from './transcript.service';
 import { UserService } from './user.service';
@@ -24,8 +25,11 @@ import { LanguageService } from './language.service';
  * - {{now}}: the time, to the nearest 5 minutes ("14:05", "14h05" in French), never before a time
  *   already written;
  *   {{nowUp}}: the same, at least 5 minutes after the last time written (the end of a period);
+ *   {{fiveMinutesAgo}}: 5 minutes before {{now}} ("I started five minutes ago"), never before a time
+ *   already written;
  * - {{hours}}: the hours of the step's worksheet; {{hoursLine}}: the same with a line break after
  *   them, or nothing when empty (to add a line);
+ * - {{comments}}, {{commentsLine}}: the same for the comments of the worksheet;
  * - {{nowIso}}: the date and time (yyyy-MM-ddTHH:mm:ss).
  * What is said and answered is shown in the language of the moment; the values of the changes
  * ({ "en": …, "fr": … }) are written in the language of the data (see ApiService).
@@ -37,6 +41,17 @@ interface DemoStep {
   worksheetId?: string;
   /** The question of an earlier step it answers (its id) */
   answers?: string;
+  /**
+   * Silent demo: what is said written at once (no listening), the answer shown after a short pause
+   * and not read aloud (its changes applied and shown as usual)
+   */
+  silent?: boolean;
+  /**
+   * Minutes of work since the step before ("an hour later"): the clock of the app moved forward
+   * before the step is played, so that the hours of the worksheet look real. The first step moves
+   * it back by all of them first: once they are played, the app is on the real time again
+   */
+  later?: number;
   reply: {
     text: LocalizedText;
     /**
@@ -53,6 +68,8 @@ interface DemoStep {
 
 /** Pace of the words of the presenter, about the speed at which they are said */
 const WORD_MS = 330;
+/** A silent step: a short pause before its answer, instead of the "thinking" of the others */
+const SILENT_THINK_MS = 500;
 const FIVE_MINUTES = 5 * 60_000;
 
 /**
@@ -60,7 +77,8 @@ const FIVE_MINUTES = 5 * 60_000;
  * transcript (or the "next" button of a presentation remote: Page Down or the right arrow) plays the next step of
  * `demo-script.json`. The panel opens, listens (waves on the grid, ListeningGrid) for about the time
  * it takes to say the sentence (a second press: at once), writes it, then the answer
- * (AssistantReplyService). Reloading the page starts the demo again from its data. Only with
+ * (AssistantReplyService). A silent step (`silent`) writes what is said at once and does not read
+ * its answer aloud. Reloading the page starts the demo again from its data. Only with
  * `?demo` in the address (DEMO_MODE), and until its last step: then (and without `?demo`) the
  * button listens for real (LiveVoiceService) and the keys of the remote are left to the page.
  */
@@ -119,6 +137,10 @@ export class DemoScriptService {
     this.playing.set(true);
     this.transcript.open.set(true);
     try {
+      // The first step: the clock moved back by the time all the steps skip, so that it ends on the
+      // real time (people trying the app after the demo write the real hours)
+      if (step === this.steps()[0]) skipMinutes(-this.steps().reduce((sum, each) => sum + (each.later ?? 0), 0));
+      if (step.later) skipMinutes(step.later);
       const vars = this.vars(step);
       await this.hear(step, vars);
       await this.answer(step, vars);
@@ -136,11 +158,13 @@ export class DemoScriptService {
   /** What is said: listened to for about the time it takes to say it, then written at once */
   private async hear(step: DemoStep, vars: Record<string, string>): Promise<void> {
     const said = resolve(step.said, vars);
-    const words = this.transcript.localized(said).split(' ').length;
-    this.allWords = false;
-    this.listening.set(true);
-    for (let count = 0; count < words && !this.allWords; count++) await wait(WORD_MS);
-    this.listening.set(false);
+    if (!step.silent) {
+      const words = this.transcript.localized(said).split(' ').length;
+      this.allWords = false;
+      this.listening.set(true);
+      for (let count = 0; count < words && !this.allWords; count++) await wait(WORD_MS);
+      this.listening.set(false);
+    }
     this.transcript.add({
       id: `demo-${step.id}`,
       userId: this.users.currentUser()?.id ?? 'user-1',
@@ -151,10 +175,10 @@ export class DemoScriptService {
     });
   }
 
-  /** The answer: its changes applied, read aloud, then shown on its page */
+  /** The answer: its changes applied, read aloud (not a silent step), then shown on its page */
   private async answer(step: DemoStep, vars: Record<string, string>): Promise<void> {
     const id = this.replies.pending(`demo-${step.id}-reply`, step.worksheetId);
-    await wait(THINK_MS);
+    await wait(step.silent ? SILENT_THINK_MS : THINK_MS);
     const reply = resolve(step.reply, vars);
     await this.replies.deliver(
       id,
@@ -165,6 +189,7 @@ export class DemoScriptService {
         ...(reply.problem ? { problem: true, options: reply.options } : {}),
       },
       reply.show,
+      { speak: !step.silent },
     );
   }
 
@@ -173,16 +198,23 @@ export class DemoScriptService {
     const nearest = Math.round(Date.now() / FIVE_MINUTES) * FIVE_MINUTES;
     const now = Math.max(nearest, this.lastTime);
     const nowUp = Math.max(nearest, this.lastTime + FIVE_MINUTES);
+    const fiveMinutesAgo = Math.max(nearest - FIVE_MINUTES, this.lastTime);
     const script = JSON.stringify(step);
     if (script.includes('{{nowUp}}')) this.lastTime = nowUp;
     else if (script.includes('{{now}}')) this.lastTime = now;
-    const hours = this.worksheets.getById(step.worksheetId ?? null)?.hours ?? '';
+    else if (script.includes('{{fiveMinutesAgo}}')) this.lastTime = fiveMinutesAgo;
+    const worksheet = this.worksheets.getById(step.worksheetId ?? null);
+    const hours = worksheet?.hours ?? '';
+    const comments = worksheet?.comments ?? '';
     const french = this.language.active() === 'fr';
     return {
       now: clock(new Date(now), french),
       nowUp: clock(new Date(nowUp), french),
       hours,
       hoursLine: hours ? `${hours}\n` : '',
+      fiveMinutesAgo: clock(new Date(fiveMinutesAgo), french),
+      comments,
+      commentsLine: comments ? `${comments}\n` : '',
       nowIso: nowIso(),
     };
   }
