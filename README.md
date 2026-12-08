@@ -78,15 +78,15 @@ The user stories ("As a user, I want…") and their state at V0.4.
 | 27 | UX | to click the scroll bar easily, so that I don't have to learn a new way of using a trackpad | Must | Done V0.3 |
 | 28 | FEAT | to see the hours written on the worksheet when I prepare the invoice, so that I can set the labour time without going back to the worksheet | Must | Done V0.4 |
 | 29 | UX | to understand that the cards on the side are the vehicles currently in my workshop, so that I can have an overview of the open work | Should | Done V0.4 |
-| 30 | UX | the postpone pop-up not to be skipped when I double-click on "Create the invoice", so that I don't lose the items I didn't do | Should | Planned |
+| 30 | UX | the postpone pop-up not to be skipped when I double-click on "Create the invoice", so that I don't lose the items I didn't do | Should | Done V0.5 |
 | 31 | UX | to see the state of the page (loading, failed), so that I know what is happening when the network is weak | Must | Backlog |
 | 32 | FEAT | to flag problematic customers (cash payment only), so that I see a warning as soon as I open their worksheet | Must | Done V0.4 |
 | 33 | FEAT | to add images to a worksheet, so that I keep job photos with the vehicle instead of on my phone | Must | Backlog |
 | 34 | FEAT | to create a price quote from a worksheet, so that I don't have to send a photo of the worksheet | Must | Backlog |
 | 35 | FEAT | to see my suppliers (with links) on the shopping list page, so that I can order directly on their website | Could | Done V0.5 |
-| 36 | FEAT | a compact invoice PDF, so that most invoices fit on one page | Should | Backlog |
+| 36 | FEAT | a compact invoice PDF, so that most invoices fit on one page | Should | Done V0.5 |
 | 37 | FEAT | to export my invoiced amounts to Excel for a chosen period, so that I can do my accounting and see my yearly figures | Must | Backlog |
-| 38 | UX | the transcript to understand what I am talking about even when I use a synonym or mechanics' slang, so that my voice notes end up on the right line | Must | Backlog |
+| 38 | UX | the transcript to understand what I am talking about even when I use a synonym or mechanics' slang, so that my voice notes end up on the right line | Must | Done V0.5 |
 | 39 | UX | a grab icon on each line of the worksheet settings, so that I know I can drag the lines to reorder them | Could | Backlog |
 | 40 | FEAT | to postpone an item directly from the worksheet, not only from the pop-up, so that I can plan it for the next visit as soon as I know I won't do it | Could | Backlog |
 
