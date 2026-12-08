@@ -112,12 +112,17 @@ The **Speak** button of the *Vocal notes* panel works in three ways:
 | Online (GitHub Pages) | **Prototype message**: the assistant explains that it is a prototype and, as an example, marks a planned line of an open worksheet as done. |
 
 `?demo` is kept for the tab (reload = the demo starts again from its data); `?demo=off` ends it.
+`?demo=end` opens the app as it is at the end of the presentation: every step played at once
+(nothing listened to, read aloud or shown; the pollen filter question answered "Yes"), then the
+demo ends and **Speak** works as above (live voice on this computer, the prototype message online).
 
 **Links** (after `npm start`):
 
 - On the day of the presentation: http://localhost:4200/?demo
 - To rehearse before then (the data is dated for 11 December 2026): http://localhost:4200/?demo&date=2026-12-11
   (`?date` is kept for the tab too; `?date=` without a day goes back to the real date)
+- The state at the end of the presentation, to try the app from there: http://localhost:4200/?demo=end
+  (before 11 December 2026: http://localhost:4200/?demo=end&date=2026-12-11)
 
 **Live voice setup**: Claude is called through the proxy of the dev server (`proxy.conf.mjs`),
 in one of two ways (the terminal of `npm start` says which):

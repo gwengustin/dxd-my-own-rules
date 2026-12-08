@@ -40,18 +40,20 @@ export class AssistantReplyService {
    * The answer `id` written in place of its dots: its changes applied (their previous values read
    * from the data first), read aloud (unless `speak` is false: silent demo), then `show` (default:
    * the last change) shown on its page, joined to the card of its change when it is one of them
+   * (unless `highlight` is false: the demo played to its end at once)
    */
   async deliver(
     id: string,
     answer: Omit<TranscriptMessage, 'id' | 'timestamp'>,
     show?: { target: TranscriptTarget; area: string },
-    { speak = true }: { speak?: boolean } = {},
+    { speak = true, highlight = true }: { speak?: boolean; highlight?: boolean } = {},
   ): Promise<void> {
     const message = this.transcript.withDataLanguage({ ...answer, id, timestamp: nowIso() });
     const changes = (message.changes ?? []).map((change) => this.rollback.capture(change));
     for (const change of changes) this.rollback.reapply(change);
     this.transcript.replace(id, { ...message, ...(changes.length ? { changes } : {}) });
     if (speak) this.voice.speak(message.text);
+    if (!highlight) return;
 
     const last = changes.at(-1);
     const shown = show ?? (last ? { target: last.target, area: last.area } : null);

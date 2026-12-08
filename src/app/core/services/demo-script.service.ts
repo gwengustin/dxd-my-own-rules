@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
 import { ApiService } from '../api/api.service';
@@ -11,9 +11,10 @@ import {
   TranscriptTarget,
 } from '../models/transcript.model';
 import { nowIso } from '../utils/dates';
-import { DEMO_MODE, endDemoMode } from '../utils/demo-mode';
+import { DEMO_MODE, DEMO_TO_END, endDemoMode } from '../utils/demo-mode';
 import { skipMinutes } from '../utils/demo-clock';
 import { AssistantReplyService, THINK_MS, wait } from './assistant-reply.service';
+import { ShoppingListService } from './shopping-list.service';
 import { TranscriptService } from './transcript.service';
 import { UserService } from './user.service';
 import { WorksheetStore } from './worksheet.store';
@@ -81,6 +82,8 @@ const FIVE_MINUTES = 5 * 60_000;
  * its answer aloud. Reloading the page starts the demo again from its data. Only with
  * `?demo` in the address (DEMO_MODE), and until its last step: then (and without `?demo`) the
  * button listens for real (LiveVoiceService) and the keys of the remote are left to the page.
+ * `?demo=end` (DEMO_TO_END): all the steps played at once, once the data is loaded, to try the app
+ * from the state at the end of the presentation.
  */
 @Injectable({ providedIn: 'root' })
 export class DemoScriptService {
@@ -89,6 +92,7 @@ export class DemoScriptService {
   private readonly transcript = inject(TranscriptService);
   private readonly replies = inject(AssistantReplyService);
   private readonly worksheets = inject(WorksheetStore);
+  private readonly shoppingList = inject(ShoppingListService);
   private readonly users = inject(UserService);
   private readonly language = inject(LanguageService);
 
@@ -109,11 +113,21 @@ export class DemoScriptService {
 
   /** Pressed again while listening: what was said written at once */
   private allWords = false;
+  /** The steps played at once (`?demo=end`): no listening, no pauses, nothing read aloud or shown */
+  private atOnce = false;
   /** The last time written in the hours ({{now}}, {{nowUp}}): the next ones never before it */
   private lastTime = 0;
 
   constructor() {
     if (!DEMO_MODE) return;
+    // `?demo=end`: once the steps and the data they change are loaded
+    if (DEMO_TO_END) {
+      const ready = effect(() => {
+        if (!this.steps().length || !this.worksheets.loaded() || !this.shoppingList.loaded()) return;
+        ready.destroy();
+        untracked(() => void this.playToEnd());
+      });
+    }
     this.document.addEventListener('keydown', (event) => {
       if (!this.active() || !isRemoteNext(event)) return;
       event.preventDefault();
@@ -131,6 +145,18 @@ export class DemoScriptService {
     if (!step || this.playing()) return;
     this.index.update((index) => index + 1);
     void this.play(step);
+  }
+
+  /** All the steps at once, a question answered by its first answer (as at the presentation) */
+  private async playToEnd(): Promise<void> {
+    this.atOnce = true;
+    for (const step of this.steps()) {
+      this.index.update((index) => index + 1);
+      await this.play(step);
+      const reply = this.transcript.messages().find((message) => message.id === `demo-${step.id}-reply`);
+      if (reply?.options?.length) this.transcript.choose(reply, 0);
+    }
+    this.atOnce = false;
   }
 
   private async play(step: DemoStep): Promise<void> {
@@ -158,7 +184,7 @@ export class DemoScriptService {
   /** What is said: listened to for about the time it takes to say it, then written at once */
   private async hear(step: DemoStep, vars: Record<string, string>): Promise<void> {
     const said = resolve(step.said, vars);
-    if (!step.silent) {
+    if (!step.silent && !this.atOnce) {
       const words = this.transcript.localized(said).split(' ').length;
       this.allWords = false;
       this.listening.set(true);
@@ -178,7 +204,7 @@ export class DemoScriptService {
   /** The answer: its changes applied, read aloud (not a silent step), then shown on its page */
   private async answer(step: DemoStep, vars: Record<string, string>): Promise<void> {
     const id = this.replies.pending(`demo-${step.id}-reply`, step.worksheetId);
-    await wait(step.silent ? SILENT_THINK_MS : THINK_MS);
+    if (!this.atOnce) await wait(step.silent ? SILENT_THINK_MS : THINK_MS);
     const reply = resolve(step.reply, vars);
     await this.replies.deliver(
       id,
@@ -189,7 +215,7 @@ export class DemoScriptService {
         ...(reply.problem ? { problem: true, options: reply.options } : {}),
       },
       reply.show,
-      { speak: !step.silent },
+      { speak: !step.silent && !this.atOnce, highlight: !this.atOnce },
     );
   }
 
