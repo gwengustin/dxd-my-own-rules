@@ -139,7 +139,9 @@ A grey link (FluidLinkService) joins the **selected item** to **where it is show
 - **Shape**: as high as where both ends face each other, rounding into their edges (quarter circles
   of one cell where an end goes on above or under it).
 - **Not facing** (the selected item lower than the end of the other one): into a framed element,
-  an S through the space between the two columns, into its side; into a band, across under the
+  an S through the space between the two columns, into its side (columns close together: the
+  part going down against the column of the item, its inside along the round corner of the pill
+  under the item, never a pinch between two curves); into a band, across under the
   band, then up into its end (the band seems to go on down to the item). An S goes across each
   end along its height (a line and a change card); an end more than twice as high as the other
   one is entered by a part as thin as the one going down, on the side of the other end (the top

@@ -429,15 +429,15 @@ export class FluidLinkService {
     const from = scrolling(link.clips[0])?.getBoundingClientRect().right ?? l.right;
     const to = scrolling(link.clips[1])?.getBoundingClientRect().left ?? r.left;
     const width = BEND_WIDTH * cell;
-    // Columns close together (no room for a cell on each side): the part going down or up in the
-    // middle of the space between them, as thin as elsewhere (the whole space when narrower: a cell
-    // apart, the settings)
+    // Columns close together (no room for a cell on each side): the part going down or up against
+    // the left end, as thin as elsewhere (the whole space when narrower: a cell apart, the
+    // settings). In the middle, less than a cell from the left end, its hollow inside would pinch
+    // the round corner of the pill under that end (the next card): against it, it follows that corner
     const gap = r.left - l.right;
     if (gap < 2 * cell + width) {
       if (gap < cell / 2) return null;
       const thin = Math.min(width, gap);
-      const centre = (l.right + r.left) / 2;
-      return { left, right, x1: centre - thin / 2, x2: centre + thin / 2 };
+      return { left, right, x1: l.right, x2: l.right + thin };
     }
     let middle = from <= to + 1 ? (from + to) / 2 : (l.right + r.left) / 2;
     middle = Math.min(Math.max(middle, l.right + cell + width / 2), r.left - cell / 2 - width / 2);
@@ -713,8 +713,15 @@ function bendPath(shape: Shape, bend: Bend, pL: number, pR: number, cell: number
     // Whole: one outline, round outside, hollow inside where it turns
     const outerTop = Math.min(cell, width, Math.max(0, (c.top - a.top) / 2));
     const innerTop = Math.min(cell, Math.max(0, c.top - a.top - outerTop), endX - x2);
-    const outerBottom = Math.min(cell, width, Math.max(0, (c.bottom - a.bottom) / 2));
-    const innerBottom = Math.min(cell, Math.max(0, c.bottom - a.bottom - outerBottom), x1 - startX);
+    // The part going down against the left end (columns close together, see Link.bend): the hollow
+    // inside is the round corner of the end, so the pill under it (the next card, cut out of the
+    // link) covers it: the grey fills the corner of that pill along its curve, no pinch between two
+    // curves. It comes first, the round outside takes what is left
+    const against = x1 - l.right < 0.5;
+    const span = Math.max(0, c.bottom - a.bottom);
+    const corner = Math.min(l.radii[up ? 1 : 2], span);
+    const outerBottom = Math.min(cell, width, against ? span - corner : span / 2);
+    const innerBottom = against ? corner : Math.min(cell, Math.max(0, span - outerBottom), x1 - startX);
     shapes = [
       [
         [startX, a.top],
