@@ -126,7 +126,7 @@
                   @if (problem) {
                     <div class="message__answers">
                       @for (option of message.options ?? []; track $index) {
-                        <button type="button" class="button" (click)="transcript.choose(message, $index)">
+                        <button type="button" class="button" (click)="choose(message, $index)">
                           {{ transcript.localized(option.label) }}
                         </button>
                       }

@@ -122,6 +122,31 @@ export class TranscriptPanel {
     );
   }
 
+  /**
+   * An answer chosen with its button: what was then done comes under the question, scrolled into
+   * view (its bottom at the bottom of the panel) when it goes below it. Not past the top of the
+   * answer: what was asked stays in view
+   */
+  protected choose(message: TranscriptMessage, index: number): void {
+    this.transcript.choose(message, index);
+    afterNextRender(
+      () => {
+        const scroller = this.scroller()?.nativeElement;
+        const answer = scroller?.querySelector<HTMLElement>(
+          `.message:not(.message--user)[data-message="${CSS.escape(message.id)}"]`,
+        );
+        if (!scroller || !answer) return;
+        const view = scroller.getBoundingClientRect();
+        const box = answer.getBoundingClientRect();
+        const below = box.bottom - view.bottom;
+        if (below <= 0) return;
+        const offset = Math.min(below, box.top - view.top);
+        scroller.scrollTo({ top: scroller.scrollTop + offset, behavior: 'smooth' });
+      },
+      { injector: this.injector },
+    );
+  }
+
   /** Opens the changed element, joined to the card of the change */
   protected show(change: TranscriptChange, card: HTMLElement): void {
     this.highlight.show(change.target, change.area, card);
