@@ -491,9 +491,9 @@
       "show": {
         "target": {
           "type": "shopping-list",
-          "id": "sl-5"
+          "id": "sl-13"
         },
-        "area": "item:sl-5"
+        "area": "item:sl-13"
       }
     }
   }
