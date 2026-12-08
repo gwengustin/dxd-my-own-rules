@@ -90,7 +90,8 @@ const FIVE_MINUTES = 5 * 60_000;
  * `?demo` in the address (DEMO_MODE), and until its last step: then (and without `?demo`) the
  * button listens for real (LiveVoiceService), the "next" key of the remote too (in that tab; without
  * `?demo`, the keys are left to the page). A question still open when "next" is pressed: its first
- * answer is chosen, the next press plays the next step.
+ * answer is chosen, the next press plays the next step; unless the next step answers it by voice
+ * (`answers`: listened to, written, then its answer, as any step).
  * `?demo=end` (DEMO_TO_END): all the steps played at once, once the data is loaded, to try the app
  * from the state at the end of the presentation.
  */
@@ -176,9 +177,13 @@ export class DemoScriptService {
     this.atOnce = false;
   }
 
-  /** The question of a step still open (not answered, not marked as read): its first answer chosen */
+  /**
+   * The question of a step still open (not answered, not marked as read): its first answer chosen.
+   * Not when a step of the script answers it by voice (`answers`): that step is played instead
+   */
   private answerFirst(step: DemoStep | undefined): boolean {
-    const reply = step && this.transcript.messages().find((message) => message.id === `demo-${step.id}-reply`);
+    if (!step || this.steps().some((each) => each.answers === step.id)) return false;
+    const reply = this.transcript.messages().find((message) => message.id === `demo-${step.id}-reply`);
     if (!reply?.options?.length || !this.transcript.isProblem(reply)) return false;
     this.transcript.choose(reply, 0);
     return true;

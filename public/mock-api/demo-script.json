@@ -365,6 +365,43 @@
     }
   },
   {
+    "id": "kiaFilter",
+    "worksheetId": "ws-1006",
+    "answers": "kiaDone",
+    "said": {
+      "en": "The cabin air filter.",
+      "fr": "Le filtre à pollen."
+    },
+    "reply": {
+      "text": {
+        "en": "Cabin air filter marked as done. “Pollen filter” is saved as a synonym.",
+        "fr": "Filtre à pollen coché « Fait ». « Filtre d'habitacle » est enregistré comme synonyme."
+      },
+      "changes": [
+        {
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1006"
+          },
+          "area": "line:cabinAirFilter",
+          "labelKey": "template.parts.cabinAirFilter",
+          "before": "",
+          "after": "",
+          "statusBefore": "planned",
+          "statusAfter": "done",
+          "patch": {
+            "before": {
+              "done": false
+            },
+            "after": {
+              "done": true
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
     "id": "ducati",
     "worksheetId": "ws-1007",
     "silent": true,
