@@ -2,7 +2,12 @@ import { DOCUMENT } from '@angular/common';
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranscriptTarget } from '../models/transcript.model';
-import { scrollAreaBy, scrollIntoArea, scrollableParent } from '../../shared/scroll-into-area';
+import {
+  scrollAreaBy,
+  scrollIntoArea,
+  scrollWholeIntoArea,
+  scrollableParent,
+} from '../../shared/scroll-into-area';
 import { FluidLinkService } from './fluid-link.service';
 
 const HIGHLIGHT_CLASS = 'is-highlighted';
@@ -50,6 +55,10 @@ export class HighlightService {
       scrollIntoArea(element, { block: 'center', smooth: true });
       return;
     }
+    // The card cut by the transcript (scrolled, or at its bottom): brought whole into it first, or
+    // the link could not join it
+    await scrollWholeIntoArea(from);
+    if (request !== this.request) return;
     await this.align(element, from);
     if (request === this.request && element.classList.contains(HIGHLIGHT_CLASS)) {
       // The link gone (the worksheet or the transcript scrolled), the element is no longer shown
@@ -62,8 +71,9 @@ export class HighlightService {
 
   /**
    * The element level with the card it is shown from, as far as its area scrolls (the card stays
-   * where it is: under what was said). Still higher or lower (the kilometres at the top of the
-   * worksheet): the link goes in an S (FluidLinkService, `bend`)
+   * where it is: under what was said; only brought whole into the transcript when it was cut).
+   * Still higher or lower (the kilometres at the top of the worksheet): the link goes in an S
+   * (FluidLinkService, `bend`)
    */
   private async align(element: HTMLElement, card: HTMLElement): Promise<void> {
     const middle = (el: HTMLElement) => {

@@ -102,9 +102,11 @@
   }
 }
 
-// The last message can be scrolled above the button (its height and a gap)
+// The last message can be scrolled above the button (its height and a gap); a card brought into
+// view stops above it too (scroll-padding, read by scrollWholeIntoArea)
 .panel__scroll {
   padding-bottom: calc(var(--control-height) + var(--space-200));
+  scroll-padding-bottom: calc(var(--control-height) + var(--space-200));
 }
 
 // The button itself (.speak) is global (styles.scss), shown on the design system page too

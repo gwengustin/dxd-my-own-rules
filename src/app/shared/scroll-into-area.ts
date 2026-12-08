@@ -38,6 +38,27 @@ export function scrollAreaBy(area: HTMLElement, delta: number): Promise<void> {
   });
 }
 
+/**
+ * Brings `element` whole into the area that scrolls it, `margin` px from its edges (and clear of
+ * what covers them: the area's scroll-padding, e.g. the button to speak over the transcript), as
+ * little as possible (its top first when it is taller than the area), smoothly; resolves once it
+ * has stopped (at once when it is whole already)
+ */
+export function scrollWholeIntoArea(element: HTMLElement, margin = 16): Promise<void> {
+  const area = scrollableParent(element);
+  if (!area) return Promise.resolve();
+  const style = getComputedStyle(area);
+  const top = area.getBoundingClientRect().top + margin + (parseFloat(style.scrollPaddingTop) || 0);
+  const bottom =
+    area.getBoundingClientRect().bottom - margin - (parseFloat(style.scrollPaddingBottom) || 0);
+  const rect = element.getBoundingClientRect();
+  if (rect.top < top) return scrollAreaBy(area, rect.top - top);
+  if (rect.bottom > bottom) {
+    return scrollAreaBy(area, Math.min(rect.bottom - bottom, rect.top - top));
+  }
+  return Promise.resolve();
+}
+
 export function scrollableParent(element: HTMLElement): HTMLElement | null {
   for (let parent = element.parentElement; parent; parent = parent.parentElement) {
     const overflow = getComputedStyle(parent).overflowY;
