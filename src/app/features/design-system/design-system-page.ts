@@ -77,8 +77,8 @@ const TYPE_COLUMNS = [
  * The palette: the neutrals, then one row per status colour (red, yellow / green, blue, two by
  * two), its shades from the lightest; one colour per swatch, with every token that is that colour
  * (a flag is also the solid fill or the text of its status). `inks`: a colour used as a ground
- * shows "Aa" in each text colour put on it (light green: black on the lines, dark green on the
- * chips)
+ * shows "Aa" in each text colour put on it (light green and blue: black on the lines, the
+ * colour on the chips)
  */
 const PALETTE: { id: string; tokens: string[]; inks?: string[] }[][] = [
   [
@@ -92,30 +92,44 @@ const PALETTE: { id: string; tokens: string[]; inks?: string[] }[][] = [
   [
     { id: 'redLighter', tokens: ['--color-red-lighter'], inks: ['var(--color-black)'] },
     { id: 'red', tokens: ['--color-red-flag'], inks: ['var(--color-white)'] },
-    { id: 'darkRed', tokens: ['--color-red-dark'], inks: ['var(--color-white)'] },
   ],
   [
     { id: 'yellowLighter', tokens: ['--color-yellow-lighter'], inks: ['var(--color-black)'] },
     { id: 'yellow', tokens: ['--color-yellow-flag'], inks: ['var(--color-black)'] },
-    { id: 'darkYellow', tokens: ['--color-yellow-dark'] },
   ],
   [
     {
       id: 'greenLighter',
       tokens: ['--color-green-lighter'],
-      inks: ['var(--color-black)', 'var(--color-green-dark)'],
+      inks: ['var(--color-black)', 'var(--color-green-flag)'],
     },
     { id: 'green', tokens: ['--color-green-flag'] },
-    { id: 'darkGreen', tokens: ['--color-green-dark'] },
   ],
   [
-    { id: 'blueLighter', tokens: ['--color-blue-lighter'], inks: ['var(--color-blue-flag)'] },
+    {
+      id: 'blueLighter',
+      tokens: ['--color-blue-lighter'],
+      inks: ['var(--color-black)', 'var(--color-blue-flag)'],
+    },
     { id: 'blue', tokens: ['--color-blue-flag'] },
   ],
 ];
 
+/** The hover of a colour (the red buttons): mixed with --hover-darken of black */
+const RED_HOVER =
+  'color-mix(in srgb, var(--color-red-flag), var(--color-black) var(--hover-darken))';
+
 /** The effects: what they do to a ground (no text on it), the token they use */
 const EFFECTS: { id: string; tokens: string[]; sample: Record<string, string> }[] = [
+  {
+    // The red button, then its hover
+    id: 'hover',
+    tokens: ['--hover-darken'],
+    sample: {
+      background: `linear-gradient(to right, var(--color-red-flag) 50%, ${RED_HOVER} 50%)`,
+      'border-color': 'transparent',
+    },
+  },
   {
     id: 'disabled',
     tokens: ['--opacity-disabled'],
@@ -488,6 +502,11 @@ export class DesignSystemPage {
   protected chipStyle(token: DesignToken): Record<string, string> {
     if (token.name === '--opacity-disabled') {
       return { background: 'var(--color-black)', opacity: `var(${token.name})` };
+    }
+    if (token.name === '--hover-darken') {
+      return {
+        background: `color-mix(in srgb, var(--color-white), var(--color-black) var(${token.name}))`,
+      };
     }
     return { background: `var(${token.name})` };
   }

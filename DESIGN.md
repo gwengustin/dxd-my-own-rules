@@ -37,19 +37,18 @@ Sources: tokens in `src/styles/_tokens.scss`, shared styles in `src/styles.scss`
   also the ground of the dark pills and buttons (main menu, main actions); `--color-grey` for
   placeholders and the borders of fields and lines.
 - `--color-grey-light`: the ground under a group of pills, title tabs, grey buttons and chips, the
-  **selected item** and the **grey link** joining it. `--color-grey-lighter`: hover of white
-  elements, read-only fields.
+  **selected item** and the **grey link** joining it. `--color-grey-lighter`: read-only fields.
+  Their hover: see States.
 - Status colours say whose turn it is: yellow the garage acts (planned, to bill, the button to
   speak while listening), red a problem or overdue, blue waiting for the client, green finished.
 - Small marks (chips, count badges, dots, damage marks, the button to speak): solid when the garage
   has to act (to bill, overdue, items to order), light otherwise (awaiting payment, paid), their
-  text then in the colour (blue, dark green).
+  text then in the colour (blue, green: dark enough to be read on their light ground).
 - Large surfaces (lines, change cards, warnings, the bubble of an answer not applied): always
-  light, black text; an icon in the dark shade of the colour (warning, planned / done check).
+  light, black text and icons: the ground alone carries the colour.
 - They are named like the neutrals, by their shade: `--color-<colour>-flag` the colour of the
-  flag (red: also the border of an answer not applied); `-lighter` 20% of it (grounds); `-dark`
-  a darker shade (yellow icons and green text, so they stay readable; the hover of the red
-  buttons).
+  flag (red: also the border of an answer not applied); `-lighter` 20% of it (grounds; 15% for
+  green, so its text stays readable on it).
 
 ## Typography
 
@@ -64,7 +63,7 @@ Sources: tokens in `src/styles/_tokens.scss`, shared styles in `src/styles.scss`
 
 | State | Look |
 | --- | --- |
-| Hover | `--color-grey-lighter` on white elements; one step darker on grey and dark ones |
+| Hover | the ground one step darker: a neutral takes the next shade (white → `--color-grey-lighter`, grey light → `--color-grey`, grey dark → `--color-black`); a colour is mixed with `--hover-darken` of black (the red buttons) |
 | Hover of a box (checkbox, radio) in a line, a row or an item of a dialog | a grey pill one cell high behind the box and its text (`choice.round-hover`), like the round buttons of the line |
 | Selected (an item shown or edited elsewhere) | grey (`--color-grey-light`), its line grey too, no outline; joined to where it is shown by a grey link |
 | Current choice among a few (segmented control, menu of choices) | dark (segmented) / grey and bold (menu) |

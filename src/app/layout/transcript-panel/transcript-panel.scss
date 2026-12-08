@@ -54,13 +54,13 @@
   }
 }
 
-// The red badge beside the title: goes to the oldest answer to check (darker red on hover)
+// The red badge beside the title: goes to the oldest answer to check (one step darker on hover: --hover-darken)
 .next-problem {
   transition: background-color var(--transition-fast);
 
   &:hover,
   &:focus-visible {
-    background: var(--color-red-dark);
+    background: color-mix(in srgb, var(--color-red-flag), var(--color-black) var(--hover-darken));
   }
 }
 

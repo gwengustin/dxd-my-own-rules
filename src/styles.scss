@@ -640,10 +640,10 @@ button {
     background: var(--color-red-flag);
     color: var(--color-white);
 
-    // Darker red, mixed from the error colour
+    // One step darker (--hover-darken)
     &:hover:not(:disabled),
     &.is-hover {
-      background: var(--color-red-dark);
+      background: color-mix(in srgb, var(--color-red-flag), var(--color-black) var(--hover-darken));
     }
   }
 }
@@ -1137,14 +1137,14 @@ html .is-highlighted {
 
 // Small yellow dot before a name: the garage has something to do about it (a client who pays
 // cash: to collect when the vehicle is picked up), on the worksheet and in the list of clients.
-// Ringed with the dark yellow, so it shows on white
+// Ringed with black, so it shows on white
 .flag-dot {
   flex: none;
   width: var(--dot-size);
   height: var(--dot-size);
   border-radius: var(--radius-circle);
   background: var(--color-yellow-flag);
-  box-shadow: inset 0 0 0 var(--stroke-border) var(--color-yellow-dark);
+  box-shadow: inset 0 0 0 var(--stroke-border) var(--color-black);
 }
 
 // Red notification badge: something needs an answer (transcript)
@@ -1603,10 +1603,6 @@ $scrollbar-arrow-ground-hover: '%23cfcfcf'; // --color-grey-light, as the thumb 
 
 .notice--warning {
   background: var(--color-yellow-lighter);
-
-  app-icon {
-    color: var(--color-yellow-dark);
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -1615,7 +1611,8 @@ $scrollbar-arrow-ground-hover: '%23cfcfcf'; // --color-grey-light, as the thumb 
 
 // The colour says whose turn it is: warm = the garage acts (yellow: to bill; red: overdue, to
 // remind), blue = waiting for the client (awaiting payment), green = finished (paid), grey =
-// neutral. Solid when the garage has to act, light when it has nothing to do. Filled pills
+// neutral. Solid when the garage has to act, light when it has nothing to do (text in the
+// colour). Filled pills
 // without border, like the secondary controls. The count badges (.count-badge) take the same
 // tones.
 .status-chip {
@@ -1655,7 +1652,7 @@ $scrollbar-arrow-ground-hover: '%23cfcfcf'; // --color-grey-light, as the thumb 
 .status-chip--paid,
 .status-chip--done {
   background: var(--color-green-lighter);
-  color: var(--color-green-dark);
+  color: var(--color-green-flag);
 }
 
 // ---------------------------------------------------------------------------

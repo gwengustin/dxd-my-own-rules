@@ -85,19 +85,11 @@
   text-decoration: line-through;
 }
 
-// Planned / Done of a line: a check in the colour of the status
+// Planned / Done of a line: a black check (the card takes the colour of the status)
 .status {
   display: inline-flex;
   align-items: center;
   gap: var(--space-050);
-
-  app-icon {
-    color: var(--color-yellow-dark);
-  }
-
-  &--done app-icon {
-    color: var(--color-green-dark);
-  }
 }
 
 // The card takes the background of the line in the worksheet once changed (planned / done)

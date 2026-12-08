@@ -19,41 +19,39 @@
     in srgb,
     var(--color-grey-light) 45%,
     var(--color-white)
-  ); // hover of white elements, read-only fields
+  ); // read-only fields
   --color-grey-light: #cfcfcf; // grey ground under a group of pills, grey buttons, selected item, border of cards, scrollbar thumb
   --color-grey: #9e9e9e; // border of fields and lines, placeholders, labels inside a field
   --color-grey-dark: #3a3a3a; // secondary text (dates, counts, hints); ground of the dark pills and buttons (main menu, main actions)
-  --color-black: #000000; // text, icons, outlines, focus ring; hover of the dark buttons
+  --color-black: #000000; // text, icons, outlines, focus ring
 
   // ---- Colors: status -----------------------------------------------------
   // The colours of racing flags, and the colour says whose turn it is: yellow = the garage acts
   // (planned line, invoice to bill), blue = waiting for the client (invoice awaiting payment),
   // green = finished (done line, paid invoice, ordered item), red = problems (overdue invoice,
   // damage marks). Named like the neutrals, by their shade, from the lightest; their roles in the
-  // comments (and DESIGN.md): -flag the colour of the flag, -lighter 20% of it (grounds), -dark
-  // a darker shade (text and icons, so they stay readable; a hover).
+  // comments (and DESIGN.md): -flag the colour of the flag, -lighter 20% of it (grounds; 15% for
+  // green, so a green that is not too dark stays readable on it).
   --color-yellow-lighter: color-mix(
     in srgb,
     var(--color-yellow-flag) 20%,
     var(--color-white)
   ); // ground: planned line, warning
   --color-yellow-flag: #ffd100; // solid: the garage acts (to bill, cash payment, listening)
-  --color-yellow-dark: #7a5c00; // yellow icons (warning, planned check), ring of the yellow dot
 
   --color-green-lighter: color-mix(
     in srgb,
-    var(--color-green-flag) 20%,
+    var(--color-green-flag) 15%,
     var(--color-white)
-  ); // ground: done line, paid
-  --color-green-flag: #00a651; // base of the green ground: finished, paid
-  --color-green-dark: #006b31; // green text and icons: paid chip, done check
+  ); // ground: done line, paid, ordered
+  --color-green-flag: #00783a; // text of the light green chips (paid, ordered), base of their ground
 
   --color-blue-lighter: color-mix(
     in srgb,
     var(--color-blue-flag) 20%,
     var(--color-white)
   ); // ground: waiting for the client
-  --color-blue-flag: #1d5bbf; // blue text and base of its ground: waiting for the client
+  --color-blue-flag: #1d5bbf; // text of the light blue chip (awaiting payment), base of its ground
 
   --color-red-lighter: color-mix(
     in srgb,
@@ -61,7 +59,6 @@
     var(--color-white)
   ); // ground: an answer not applied
   --color-red-flag: #c4271b; // solid: overdue, notifications, delete button; damage marks; border of an answer not applied
-  --color-red-dark: #9d1f16; // hover of the red buttons
 
   // Scrollbars: wide enough to be grabbed with the mouse, thumb on a transparent track,
   // arrow buttons at both ends
@@ -110,6 +107,9 @@
   --stroke-border: 1px;
   --stroke-strong: 2px; // focus ring, selection, highlight, drop area (dashed)
   --opacity-disabled: 0.5;
+  // Hover: the ground one step darker. A neutral takes the next shade (white → grey-lighter, grey
+  // light → grey, grey dark → black); a colour is mixed with this much black (the red buttons)
+  --hover-darken: 20%;
 
   // ---- Sizes --------------------------------------------------------------
   // One size per use (see the Icons section of the design system page)

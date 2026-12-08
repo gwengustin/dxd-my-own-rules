@@ -19,7 +19,7 @@ const GROUP_PATTERNS: [TokenGroup, RegExp][] = [
   ['typography', /^--(font|line-height)-/],
   ['radius', /^--radius-/],
   ['spacing', /^--space-/],
-  ['effects', /^--(stroke|opacity|shadow|overlay)-/],
+  ['effects', /^--(stroke|opacity|hover|shadow|overlay)-/],
   ['layers', /^--z-/],
 ];
 
