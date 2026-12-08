@@ -637,13 +637,13 @@ button {
 
   // Destructive action (delete)
   &--danger {
-    background: var(--color-error);
+    background: var(--color-red-flag);
     color: var(--color-white);
 
     // Darker red, mixed from the error colour
     &:hover:not(:disabled),
     &.is-hover {
-      background: var(--color-error-hover);
+      background: var(--color-red-dark);
     }
   }
 }
@@ -943,8 +943,8 @@ button {
 .vehicle-row {
   display: flex;
   align-items: flex-end;
-  background: linear-gradient(var(--color-grey-light), var(--color-grey-light)) right var(--cell-size)
-    bottom / var(--control-height) var(--cell-size) no-repeat;
+  background: linear-gradient(var(--color-grey-light), var(--color-grey-light)) right
+    var(--cell-size) bottom / var(--control-height) var(--cell-size) no-repeat;
 
   // Not shown, or archived: dimmed
   &--hidden .list-row__main *,
@@ -1143,8 +1143,8 @@ html .is-highlighted {
   width: var(--dot-size);
   height: var(--dot-size);
   border-radius: var(--radius-circle);
-  background: var(--color-info-line);
-  box-shadow: inset 0 0 0 var(--stroke-border) var(--color-info);
+  background: var(--color-yellow-flag);
+  box-shadow: inset 0 0 0 var(--stroke-border) var(--color-yellow-dark);
 }
 
 // Red notification badge: something needs an answer (transcript)
@@ -1157,7 +1157,7 @@ html .is-highlighted {
   padding: 0 var(--space-100);
   // Round (a pill for a longer number)
   border-radius: calc(var(--badge-size) / 2);
-  background: var(--color-error);
+  background: var(--color-red-flag);
   color: var(--color-white);
   font-size: var(--font-size-small);
   font-weight: var(--font-weight-strong);
@@ -1166,7 +1166,7 @@ html .is-highlighted {
 
   // Things the garage has to do (items to order): solid yellow, like the invoices to bill
   &--to-do {
-    background: var(--color-info-line);
+    background: var(--color-yellow-flag);
     color: var(--color-black);
   }
 }
@@ -1361,7 +1361,11 @@ $scrollbar-arrow-ground-hover: '%23cfcfcf'; // --color-grey-light, as the thumb 
 
       &:hover,
       &:active {
-        background-image: scrollbar-arrow($rotation, $scrollbar-arrow-color-hover, $scrollbar-arrow-ground-hover);
+        background-image: scrollbar-arrow(
+          $rotation,
+          $scrollbar-arrow-color-hover,
+          $scrollbar-arrow-ground-hover
+        );
       }
     }
   }
@@ -1598,10 +1602,10 @@ $scrollbar-arrow-ground-hover: '%23cfcfcf'; // --color-grey-light, as the thumb 
 }
 
 .notice--warning {
-  background: var(--color-info-bg);
+  background: var(--color-yellow-lighter);
 
   app-icon {
-    color: var(--color-info);
+    color: var(--color-yellow-dark);
   }
 }
 
@@ -1631,27 +1635,27 @@ $scrollbar-arrow-ground-hover: '%23cfcfcf'; // --color-grey-light, as the thumb 
 
 .status-chip--open,
 .count-badge--open {
-  background: var(--color-info-line);
+  background: var(--color-yellow-flag);
   color: var(--color-black);
 }
 
 .status-chip--sent,
 .count-badge--sent {
-  background: var(--color-sent-bg);
-  color: var(--color-sent);
+  background: var(--color-blue-lighter);
+  color: var(--color-blue-flag);
 }
 
 .status-chip--overdue,
 .count-badge--overdue {
-  background: var(--color-error);
+  background: var(--color-red-flag);
   color: var(--color-white);
 }
 
 // Finished: a paid invoice, an ordered item
 .status-chip--paid,
 .status-chip--done {
-  background: var(--color-success-bg);
-  color: var(--color-success);
+  background: var(--color-green-lighter);
+  color: var(--color-green-dark);
 }
 
 // ---------------------------------------------------------------------------
@@ -1769,7 +1773,7 @@ $scrollbar-arrow-ground-hover: '%23cfcfcf'; // --color-grey-light, as the thumb 
 // ListeningGrid); the same yellow on hover (not the black of the primary buttons)
 .speak--listening,
 .speak--listening:hover:not(:disabled) {
-  --speak-color: var(--color-info-line);
+  --speak-color: var(--color-yellow-flag);
 
   color: var(--color-black);
 }
@@ -1889,10 +1893,11 @@ $scrollbar-arrow-ground-hover: '%23cfcfcf'; // --color-grey-light, as the thumb 
   }
 }
 
-// Answer the assistant could not apply: a light red bubble, to be checked (Ok button)
+// Answer the assistant could not apply: a light red bubble ringed with the red, to be checked (Ok
+// button)
 .message--problem {
-  --bubble-fill: var(--color-error-bg);
-  --bubble-line: var(--color-error-line);
+  --bubble-fill: var(--color-red-lighter);
+  --bubble-line: var(--color-red-flag);
 }
 
 .message__no-action {

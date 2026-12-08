@@ -38,11 +38,11 @@
 }
 
 :host(.line--planned) {
-  --line-bg: var(--color-info-bg);
+  --line-bg: var(--color-yellow-lighter);
 }
 
 :host(.line--done) {
-  --line-bg: var(--color-success-bg);
+  --line-bg: var(--color-green-lighter);
 }
 
 // Colour changed by a click (TaskLine.revealFromPress): a circle of the new colour grows from

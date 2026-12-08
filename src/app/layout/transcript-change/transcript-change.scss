@@ -92,21 +92,21 @@
   gap: var(--space-050);
 
   app-icon {
-    color: var(--color-info);
+    color: var(--color-yellow-dark);
   }
 
   &--done app-icon {
-    color: var(--color-success);
+    color: var(--color-green-dark);
   }
 }
 
 // The card takes the background of the line in the worksheet once changed (planned / done)
 .change--planned {
-  background: var(--color-info-bg);
+  background: var(--color-yellow-lighter);
 }
 
 .change--done {
-  background: var(--color-success-bg);
+  background: var(--color-green-lighter);
 }
 
 .change__after {

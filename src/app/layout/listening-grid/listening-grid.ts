@@ -142,7 +142,7 @@ export class ListeningGrid {
     }
 
     // The yellow of the listening button (a canvas cannot use var(): the token read, no fallback)
-    const color = style.getPropertyValue('--color-info-line').trim();
+    const color = style.getPropertyValue('--color-yellow-flag').trim();
     context.fillStyle = color;
     context.strokeStyle = color;
     context.lineCap = 'round';

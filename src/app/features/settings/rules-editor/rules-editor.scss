@@ -209,10 +209,10 @@
 
   &--checked,
   &--checked:hover {
-    background: var(--color-info-bg);
+    background: var(--color-yellow-lighter);
   }
 
   &--checked.plan-line--done {
-    background: var(--color-success-bg);
+    background: var(--color-green-lighter);
   }
 }

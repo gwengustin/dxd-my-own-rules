@@ -39,9 +39,17 @@ Sources: tokens in `src/styles/_tokens.scss`, shared styles in `src/styles.scss`
 - `--color-grey-light`: the ground under a group of pills, title tabs, grey buttons and chips, the
   **selected item** and the **grey link** joining it. `--color-grey-lighter`: hover of white
   elements, read-only fields.
-- Status colours say whose turn it is: yellow (`info`) the garage acts (planned, to bill, the
-  button to speak while listening), red (`error`) a problem or overdue, blue (`sent`) waiting for
-  the client, green (`success`) finished. Solid when the garage has to act, light otherwise.
+- Status colours say whose turn it is: yellow the garage acts (planned, to bill, the button to
+  speak while listening), red a problem or overdue, blue waiting for the client, green finished.
+- Small marks (chips, count badges, dots, damage marks, the button to speak): solid when the garage
+  has to act (to bill, overdue, items to order), light otherwise (awaiting payment, paid), their
+  text then in the colour (blue, dark green).
+- Large surfaces (lines, change cards, warnings, the bubble of an answer not applied): always
+  light, black text; an icon in the dark shade of the colour (warning, planned / done check).
+- They are named like the neutrals, by their shade: `--color-<colour>-flag` the colour of the
+  flag (red: also the border of an answer not applied); `-lighter` 20% of it (grounds); `-dark`
+  a darker shade (yellow icons and green text, so they stay readable; the hover of the red
+  buttons).
 
 ## Typography
 

@@ -166,6 +166,20 @@ $page-max-width: 1400px;
 // ---- Colors ---------------------------------------------------------------------
 
 // The palette: one card per colour, a row for the neutrals, a row for the flags
+// The neutrals across, then the status colours two by two (red, yellow / green, blue)
+.palette-rows {
+  display: grid;
+  gap: var(--space-400);
+
+  @include bp.area-from(bp.$width-sm, ds) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    .palette:first-child {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
 .palette {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(calc(5 * var(--cell-size)), 1fr));
@@ -182,19 +196,25 @@ $page-max-width: 1400px;
   min-width: 0;
 }
 
-// The colour itself, a pill one control high (a ground: "Aa" on it); its border shows the white on
-// the white page
+// The colour itself, a pill one control high (a ground: "Aa" on it), without border; only the
+// white has one, to show on the white page
 .palette__sample {
   display: grid;
   place-content: center;
+  // Several text colours on the same ground: side by side
+  grid-auto-flow: column;
+  gap: var(--space-200);
   height: var(--control-height);
   font-family: var(--font-heading);
   margin-bottom: var(--space-100);
-  border: var(--stroke-border) solid var(--color-grey);
   border-radius: var(--radius-200);
 }
 
-// Colours put together: two columns
+.palette__sample--white {
+  box-shadow: inset 0 0 0 var(--stroke-border) var(--color-grey);
+}
+
+// The effects: two columns
 .color-examples {
   display: grid;
   gap: var(--space-400);
@@ -204,7 +224,7 @@ $page-max-width: 1400px;
   }
 }
 
-// An example: its sample on the left; its name, each token (square, name, value), its use
+// An effect: its sample on the left; its name, its token (square, name, value), its use
 .swatch {
   display: flex;
   align-items: flex-start;

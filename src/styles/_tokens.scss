@@ -29,33 +29,39 @@
   // The colours of racing flags, and the colour says whose turn it is: yellow = the garage acts
   // (planned line, invoice to bill), blue = waiting for the client (invoice awaiting payment),
   // green = finished (done line, paid invoice, ordered item), red = problems (overdue invoice,
-  // damage marks). The flags for the grounds and solid fills, darker shades of them for text and
-  // icons so they stay readable. Light grounds: 20% of the flag; borders: 32%.
-  --flag-yellow: #ffd100;
-  --flag-green: #00a651;
-  --flag-blue: #1d5bbf;
-  --flag-red: #c4271b;
-
-  --color-info: #7a5c00;
-  --color-info-bg: color-mix(in srgb, var(--flag-yellow) 20%, var(--color-white));
-  --color-info-line: var(--flag-yellow); // solid: the garage acts (to bill, cash payment)
-
-  --color-sent: var(--flag-blue);
-  --color-sent-bg: color-mix(in srgb, var(--flag-blue) 20%, var(--color-white));
-  --color-sent-line: color-mix(in srgb, var(--flag-blue) 32%, var(--color-white));
-
-  --color-success: #006b31;
-  --color-success-bg: color-mix(in srgb, var(--flag-green) 20%, var(--color-white));
-  --color-success-line: var(--flag-green);
-
-  --color-error: var(--flag-red);
-  --color-error-bg: color-mix(in srgb, var(--flag-red) 20%, var(--color-white));
-  --color-error-line: color-mix(in srgb, var(--flag-red) 32%, var(--color-white));
-  --color-error-hover: color-mix(
+  // damage marks). Named like the neutrals, by their shade, from the lightest; their roles in the
+  // comments (and DESIGN.md): -flag the colour of the flag, -lighter 20% of it (grounds), -dark
+  // a darker shade (text and icons, so they stay readable; a hover).
+  --color-yellow-lighter: color-mix(
     in srgb,
-    var(--color-error) 80%,
-    var(--color-black)
-  ); // hover of the red buttons
+    var(--color-yellow-flag) 20%,
+    var(--color-white)
+  ); // ground: planned line, warning
+  --color-yellow-flag: #ffd100; // solid: the garage acts (to bill, cash payment, listening)
+  --color-yellow-dark: #7a5c00; // yellow icons (warning, planned check), ring of the yellow dot
+
+  --color-green-lighter: color-mix(
+    in srgb,
+    var(--color-green-flag) 20%,
+    var(--color-white)
+  ); // ground: done line, paid
+  --color-green-flag: #00a651; // base of the green ground: finished, paid
+  --color-green-dark: #006b31; // green text and icons: paid chip, done check
+
+  --color-blue-lighter: color-mix(
+    in srgb,
+    var(--color-blue-flag) 20%,
+    var(--color-white)
+  ); // ground: waiting for the client
+  --color-blue-flag: #1d5bbf; // blue text and base of its ground: waiting for the client
+
+  --color-red-lighter: color-mix(
+    in srgb,
+    var(--color-red-flag) 20%,
+    var(--color-white)
+  ); // ground: an answer not applied
+  --color-red-flag: #c4271b; // solid: overdue, notifications, delete button; damage marks; border of an answer not applied
+  --color-red-dark: #9d1f16; // hover of the red buttons
 
   // Scrollbars: wide enough to be grabbed with the mouse, thumb on a transparent track,
   // arrow buttons at both ends

@@ -26,7 +26,12 @@ import { TaskLine } from '../worksheet/task-line/task-line';
 import { ListeningGrid } from '../../layout/listening-grid/listening-grid';
 import { emptyLineState, LineState } from '../../core/models/worksheet.model';
 import { TemplateLine } from '../../core/models/worksheet-template.model';
-import { FluidLinkService, LinkBox, LinkEnd, LinkOptions } from '../../core/services/fluid-link.service';
+import {
+  FluidLinkService,
+  LinkBox,
+  LinkEnd,
+  LinkOptions,
+} from '../../core/services/fluid-link.service';
 
 /**
  * The grey links shown (FluidLinkService): into the band of a page without a frame, the same with
@@ -40,76 +45,90 @@ const TYPE_COLUMNS = [
   {
     font: '--font-heading',
     styles: [
-      { key: 'heading', cls: 'text-heading', size: '--font-size-heading', lineHeight: '--line-height-heading' },
-      { key: 'subheading', cls: 'text-subheading', size: '--font-size-subheading', lineHeight: '--line-height-heading' },
+      {
+        key: 'heading',
+        cls: 'text-heading',
+        size: '--font-size-heading',
+        lineHeight: '--line-height-heading',
+      },
+      {
+        key: 'subheading',
+        cls: 'text-subheading',
+        size: '--font-size-subheading',
+        lineHeight: '--line-height-heading',
+      },
     ],
   },
   {
     font: '--font-body',
     styles: [
       { key: 'body', cls: '', size: '--font-size-medium', lineHeight: '--line-height-body' },
-      { key: 'small', cls: 'text-small', size: '--font-size-small', lineHeight: '--line-height-body' },
+      {
+        key: 'small',
+        cls: 'text-small',
+        size: '--font-size-small',
+        lineHeight: '--line-height-body',
+      },
     ],
   },
 ];
 
 /**
- * The palette: one colour per swatch, with every token that is that colour (a flag is also the
- * solid fill or the text of its status). `ink`: a
- * colour used as a ground shows "Aa" in the text colour put on it
+ * The palette: the neutrals, then one row per status colour (red, yellow / green, blue, two by
+ * two), its shades from the lightest; one colour per swatch, with every token that is that colour
+ * (a flag is also the solid fill or the text of its status). `inks`: a colour used as a ground
+ * shows "Aa" in each text colour put on it (light green: black on the lines, dark green on the
+ * chips)
  */
-const PALETTE: { id: string; tokens: string[]; ink?: string }[][] = [
+const PALETTE: { id: string; tokens: string[]; inks?: string[] }[][] = [
   [
-    { id: 'white', tokens: ['--color-white'], ink: 'var(--color-black)' },
-    { id: 'greyLighter', tokens: ['--color-grey-lighter'], ink: 'var(--color-black)' },
-    { id: 'greyLight', tokens: ['--color-grey-light'], ink: 'var(--color-black)' },
+    { id: 'white', tokens: ['--color-white'], inks: ['var(--color-black)'] },
+    { id: 'greyLighter', tokens: ['--color-grey-lighter'], inks: ['var(--color-black)'] },
+    { id: 'greyLight', tokens: ['--color-grey-light'], inks: ['var(--color-black)'] },
     { id: 'grey', tokens: ['--color-grey'] },
-    { id: 'greyDark', tokens: ['--color-grey-dark'], ink: 'var(--color-white)' },
-    { id: 'black', tokens: ['--color-black'], ink: 'var(--color-white)' },
+    { id: 'greyDark', tokens: ['--color-grey-dark'], inks: ['var(--color-white)'] },
+    { id: 'black', tokens: ['--color-black'], inks: ['var(--color-white)'] },
   ],
   [
-    { id: 'yellow', tokens: ['--flag-yellow', '--color-info-line'], ink: 'var(--color-black)' },
-    { id: 'darkYellow', tokens: ['--color-info'] },
-    { id: 'green', tokens: ['--flag-green', '--color-success-line'] },
-    { id: 'darkGreen', tokens: ['--color-success'] },
-    { id: 'blue', tokens: ['--flag-blue', '--color-sent'] },
-    { id: 'red', tokens: ['--flag-red', '--color-error'], ink: 'var(--color-white)' },
-    { id: 'redHover', tokens: ['--color-error-hover'], ink: 'var(--color-white)' },
+    { id: 'redLighter', tokens: ['--color-red-lighter'], inks: ['var(--color-black)'] },
+    { id: 'red', tokens: ['--color-red-flag'], inks: ['var(--color-white)'] },
+    { id: 'darkRed', tokens: ['--color-red-dark'], inks: ['var(--color-white)'] },
+  ],
+  [
+    { id: 'yellowLighter', tokens: ['--color-yellow-lighter'], inks: ['var(--color-black)'] },
+    { id: 'yellow', tokens: ['--color-yellow-flag'], inks: ['var(--color-black)'] },
+    { id: 'darkYellow', tokens: ['--color-yellow-dark'] },
+  ],
+  [
+    {
+      id: 'greenLighter',
+      tokens: ['--color-green-lighter'],
+      inks: ['var(--color-black)', 'var(--color-green-dark)'],
+    },
+    { id: 'green', tokens: ['--color-green-flag'] },
+    { id: 'darkGreen', tokens: ['--color-green-dark'] },
+  ],
+  [
+    { id: 'blueLighter', tokens: ['--color-blue-lighter'], inks: ['var(--color-blue-flag)'] },
+    { id: 'blue', tokens: ['--color-blue-flag'] },
   ],
 ];
 
-/**
- * Examples: colours put together, the statuses (ground, border, text), then the effects. The sample
- * uses exactly the tokens listed under it
- */
-const COLOR_EXAMPLES: { id: string; tokens: string[]; sample: Record<string, string> }[] = [
-  ...['info', 'sent', 'success', 'error'].map((id) => ({
-    id,
-    tokens: [`--color-${id}-bg`, `--color-${id}-line`, `--color-${id}`],
-    sample: {
-      background: `var(--color-${id}-bg)`,
-      'border-color': `var(--color-${id}-line)`,
-      color: `var(--color-${id})`,
-    },
-  })),
+/** The effects: what they do to a ground (no text on it), the token they use */
+const EFFECTS: { id: string; tokens: string[]; sample: Record<string, string> }[] = [
   {
     id: 'disabled',
     tokens: ['--opacity-disabled'],
     sample: {
       background: 'var(--color-grey-dark)',
       'border-color': 'var(--color-grey-dark)',
-      color: 'var(--color-white)',
       opacity: 'var(--opacity-disabled)',
     },
   },
   {
     id: 'backdrop',
     tokens: ['--overlay-backdrop'],
-    sample: {
-      background: 'var(--overlay-backdrop)',
-      'border-color': 'transparent',
-      color: 'var(--color-white)',
-    },
+    sample: { background: 'var(--overlay-backdrop)', 'border-color': 'transparent' },
   },
 ];
 
@@ -133,6 +152,7 @@ const ICON_GROUPS: { id: string; icons: IconName[] }[] = [
     id: 'actions',
     icons: [
       'plus-circle',
+      'plus',
       'note',
       'edit',
       'delete',
@@ -218,7 +238,9 @@ export class DesignSystemPage {
     ...ICON_GROUPS,
     {
       id: 'other',
-      icons: ICON_NAMES.filter((n) => !DEV_ICONS.includes(n) && !ICON_GROUPS.some((g) => g.icons.includes(n))),
+      icons: ICON_NAMES.filter(
+        (n) => !DEV_ICONS.includes(n) && !ICON_GROUPS.some((g) => g.icons.includes(n)),
+      ),
     },
   ].filter((group) => group.icons.length > 0);
 
@@ -247,11 +269,26 @@ export class DesignSystemPage {
     // Validate (vocal notes) and Load more only, always with an icon
     { key: 'subtle', cls: 'button-subtle', lead: 'mark-read' },
     // The main action of a place, alone (open the invoice of a worksheet)
-    { key: 'iconPrimary', cls: 'icon-button icon-button--primary', icon: 'invoice', iconSize: 'large' },
+    {
+      key: 'iconPrimary',
+      cls: 'icon-button icon-button--primary',
+      icon: 'invoice',
+      iconSize: 'large',
+    },
     // Next to a search (sort, date) or a field, in the header (history, undo / redo), and to delete
-    { key: 'iconSecondary', cls: 'icon-button icon-button--secondary', icon: 'sort', iconSize: 'medium' },
+    {
+      key: 'iconSecondary',
+      cls: 'icon-button icon-button--secondary',
+      icon: 'sort',
+      iconSize: 'medium',
+    },
     // One cell, inside a line (note / delete, menu of a vehicle, rollback)
-    { key: 'iconInline', cls: 'icon-button icon-button--inline', icon: 'delete', iconSize: 'medium' },
+    {
+      key: 'iconInline',
+      cls: 'icon-button icon-button--inline',
+      icon: 'delete',
+      iconSize: 'medium',
+    },
   ];
   /** The button to speak, then listening: the liquid around it, still */
   protected readonly speakStates = ['normal', 'listening'] as const;
@@ -302,9 +339,23 @@ export class DesignSystemPage {
     const target = { type: 'worksheet' as const, id: worksheet.id };
     return [
       { target, area: '', labelKey: 'worksheet.kilometers', before: "61'000", after: "61'240" },
-      { target, area: '', labelKey: lineKey, before: '', after: '', statusBefore: 'planned', statusAfter: 'done' },
+      {
+        target,
+        area: '',
+        labelKey: lineKey,
+        before: '',
+        after: '',
+        statusBefore: 'planned',
+        statusAfter: 'done',
+      },
       // Only something added: + what was added
-      { target, area: 'date', labelKey: 'transcript.newWorksheet', before: '', after: '11.12.2026' },
+      {
+        target,
+        area: 'date',
+        labelKey: 'transcript.newWorksheet',
+        before: '',
+        after: '11.12.2026',
+      },
     ];
   });
 
@@ -315,7 +366,8 @@ export class DesignSystemPage {
     // The scenes of the grey links joined again when their elements are rendered again (the old
     // ones gone from the page, their links went with them). Not for the links drawn in their layers
     const rendered = new MutationObserver((records) => {
-      if (records.some((record) => !(record.target as Element).closest?.('.fluid-link-layer'))) this.joinLinkScenes();
+      if (records.some((record) => !(record.target as Element).closest?.('.fluid-link-layer')))
+        this.joinLinkScenes();
     });
     afterNextRender(() => {
       this.placeMenuTab();
@@ -371,17 +423,21 @@ export class DesignSystemPage {
       const right: LinkEnd = end.classList.contains('link-scene__band')
         ? { element: end, box: () => bandBox(end) }
         : { element: end };
-      this.links.connect(`ds-link-${scene}`, left, right, { ...options[scene], follow: true, layer });
+      this.links.connect(`ds-link-${scene}`, left, right, {
+        ...options[scene],
+        follow: true,
+        layer,
+      });
     }
   }
 
-  /** The palette (one colour per swatch), then examples of colours put together */
+  /** The palette (one row per colour), then the effects */
   protected readonly palette = PALETTE.map((row) =>
     row.map((colour) => ({ ...colour, tokens: this.byName(colour.tokens) })),
   );
-  protected readonly colorExamples = COLOR_EXAMPLES.map((example) => ({
-    ...example,
-    tokens: this.byName(example.tokens),
+  protected readonly effects = EFFECTS.map((effect) => ({
+    ...effect,
+    tokens: this.byName(effect.tokens),
   }));
 
   /** Text styles in two columns, each under its font */
@@ -400,22 +456,29 @@ export class DesignSystemPage {
   }
 
   /**
-   * Value of a token, readable: a mixed colour `color-mix(in srgb, var(--flag-yellow) 20%,
-   * var(--color-white))` gives "= 20% --flag-yellow + 80% --color-white"; one cell of the grid
-   * gives "1 cell (32px)"; another token gives "= --flag-blue #1d5bbf"; any other value is
+   * Value of a token, readable: a mixed colour `color-mix(in srgb, var(--color-blue-flag) 20%,
+   * var(--color-white))` gives "= 20% --color-blue-flag + 80% --color-white"; one cell of the grid
+   * gives "1 cell (32px)"; another token gives "= --color-black #000000"; any other value is
    * returned as is
    */
   protected readable(token: DesignToken): string {
     const value = this.ds.value(token);
-    const mix = /^color-mix\(\s*in \w+,\s*var\((--[\w-]+)\)\s+([\d.]+)%,\s*var\((--[\w-]+)\)\s*\)$/.exec(value);
+    const mix =
+      /^color-mix\(\s*in \w+,\s*var\((--[\w-]+)\)\s+([\d.]+)%,\s*var\((--[\w-]+)\)\s*\)$/.exec(
+        value,
+      );
     if (mix) {
       const [, first, percent, second] = mix;
       return `= ${percent}% ${first} + ${100 - Number(percent)}% ${second}`;
     }
     const alias = /^var\(\s*(--[\w-]+)\s*\)$/.exec(value)?.[1];
     if (alias === '--cell-size') {
-      const px = Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue(alias)));
-      return this.translate.instant('designSystem.oneCell', { px: Number.isFinite(px) ? `${px}px` : '' });
+      const px = Math.round(
+        parseFloat(getComputedStyle(document.documentElement).getPropertyValue(alias)),
+      );
+      return this.translate.instant('designSystem.oneCell', {
+        px: Number.isFinite(px) ? `${px}px` : '',
+      });
     }
     if (alias) return `= ${alias} ${this.valueOf(alias)}`;
     return value;
@@ -434,7 +497,6 @@ export class DesignSystemPage {
     return names.flatMap((name) => this.tokens.filter((t) => t.name === name));
   }
 
-
   /** Current value of a token, by name */
   protected valueOf(name: string): string {
     const token = this.tokens.find((t) => t.name === name);
@@ -450,5 +512,11 @@ export class DesignSystemPage {
 function bandBox(band: HTMLElement): LinkBox {
   const rect = band.getBoundingClientRect();
   const cell = parseFloat(getComputedStyle(band).getPropertyValue('--cell-size'));
-  return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, radii: [cell, 0, 0, cell] };
+  return {
+    left: rect.left,
+    top: rect.top,
+    right: rect.right,
+    bottom: rect.bottom,
+    radii: [cell, 0, 0, cell],
+  };
 }
