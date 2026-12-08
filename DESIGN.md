@@ -126,10 +126,11 @@ A grey link (FluidLinkService) joins the **selected item** to **where it is show
   of one cell where an end goes on above or under it).
 - **Not facing** (the selected item lower than the end of the other one): into a framed element,
   an S through the space between the two columns, into its side; into a band, across under the
-  band, then up into its end (the band seems to go on down to the item). An S leaves the smaller
-  end (the item) along its height and enters the other one by a part as thin as the one going
-  down, on the side of the item (the top of an invoice taller than the window), like the elbow
-  rising into a band: never a grey block as high as the whole element.
+  band, then up into its end (the band seems to go on down to the item). An S goes across each
+  end along its height (a line and a change card); an end more than twice as high as the other
+  one is entered by a part as thin as the one going down, on the side of the other end (the top
+  of an invoice taller than the window), like the elbow rising into a band: never a grey block as
+  high as the whole element.
 - **Over or under**: it passes under what is between its ends (fields, titles: cut out), but over
   the damage diagram and its legend (`data-link-over`), a picture it would otherwise cut in two.
 - **Motion**: grows from both ends, pinches to break, goes with a panel that slides out.

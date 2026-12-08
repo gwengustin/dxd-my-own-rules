@@ -50,7 +50,8 @@ export interface LinkOptions {
    * Not facing each other (one end higher than the other, neither can move: the kilometres at the
    * top of the worksheet, the last card of the transcript): the link goes in an S, across from the
    * left end, down (or up) between their panels, then across into the right end: along the height
-   * of the smaller end, into the other one by a part as thin as the one going down (see `bend`)
+   * of each end, an end much taller than the other one entered by a part as thin as the one going
+   * down (see `bend`)
    */
   bend?: boolean;
   /** Called once when the link, joined, lets go (it breaks, or an end leaves the page) */
@@ -126,7 +127,8 @@ interface Shape {
   low: { top: number; bottom: number } | null;
   /**
    * Not facing each other (link option `bend`): the heights of the parts going across from each
-   * end (where it shows: the smaller end along its height, the other one thin), and the part going down or up between them (from x1 to x2)
+   * end (where it shows: along its height, an end much taller than the other one thin), and the
+   * part going down or up between them (from x1 to x2)
    */
   bend: Bend | null;
 }
@@ -161,6 +163,11 @@ const PENDING_TIMEOUT = 10000;
 const MIN_FACING = 0.5;
 /** The part of an S going down or up between the panels: its width, in cells (as wide as a band) */
 const BEND_WIDTH = 1;
+/**
+ * An end of an S more than this many times as high as the other one (where they show) is entered
+ * thin (see `bend`); ends closer in height are both gone across along their height
+ */
+const TALL_END = 2;
 /** Points along the neck */
 const SAMPLES = 48;
 
@@ -404,14 +411,19 @@ export class FluidLinkService {
     const leftShown = { top: Math.max(l.top, leftRange[0]), bottom: Math.min(l.bottom, leftRange[1]) };
     const rightShown = { top: Math.max(r.top, rightRange[0]), bottom: Math.min(r.bottom, rightRange[1]) };
     if (leftShown.bottom - leftShown.top < cell || rightShown.bottom - rightShown.top < cell) return null;
-    // The smaller end (the card) gone across from along its height; the other one (an invoice
-    // taller than the window) entered by a part as thin as the one going down, on the side of the
-    // smaller end: never a grey block as high as a tall end
+    // Each end gone across along its height (a line and a card, close in height); an end much
+    // taller than the other one (an invoice taller than the window) entered by a part as thin as
+    // the one going down, on the side of the other end: never a grey block as high as a tall end
     const leftHeight = leftShown.bottom - leftShown.top;
     const rightHeight = rightShown.bottom - rightShown.top;
     const thin = Math.min(leftHeight, rightHeight, BEND_WIDTH * cell);
-    const left = leftHeight <= rightHeight ? leftShown : facingPart(leftShown, rightShown, thin);
-    const right = leftHeight <= rightHeight ? facingPart(rightShown, leftShown, thin) : rightShown;
+    const tall = (height: number, other: number) => height > TALL_END * other;
+    const left = tall(leftHeight, rightHeight)
+      ? facingPart(leftShown, rightShown, thin)
+      : leftShown;
+    const right = tall(rightHeight, leftHeight)
+      ? facingPart(rightShown, leftShown, thin)
+      : rightShown;
     // Between the panels (the edge of the area that scrolls, of each end), else between the ends
     const scrolling = (clips: HTMLElement[]) => clips.find((clip) => /auto|scroll/.test(getComputedStyle(clip).overflowY));
     const from = scrolling(link.clips[0])?.getBoundingClientRect().right ?? l.right;
@@ -677,8 +689,8 @@ function elbow(shape: Shape, pL: number, pR: number, cell: number): string {
 
 /**
  * The S (link option `bend`): across from the left end to the part going down (or up) between the
- * panels, then across into the right end: along the height of the smaller end (where it shows),
- * into the other one by a part as thin as the one going down. Round
+ * panels, then across into the right end: along the height of each end (where it shows), an end
+ * much taller than the other one by a part as thin as the one going down. Round
  * outside where it turns (one cell at most), hollow inside (quarter circles of one cell at most).
  * Each end grows its part (`pL` / `pR` of its growth) with a round tip, from inside the end; they
  * meet halfway along the S, then it is whole. Worked out going down, turned upside down to go up
