@@ -396,35 +396,12 @@ $page-max-width: 1400px;
   }
 }
 
-// Two kinds of lines or cards side by side, one column each (one under the other when narrow)
-.lines-columns {
-  display: grid;
-  gap: var(--space-800) var(--space-400);
-
-  @include bp.area-from(bp.$width-sm, ds) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  // Cards of the side panels as wide as in a panel, the other column on the rest of the width
-  &--panel {
-    @include bp.area-from(bp.$width-sm, ds) {
-      grid-template-columns: var(--panel-width) minmax(0, 1fr);
-    }
-  }
-}
-
-.lines-column {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-200);
-  min-width: 0;
-}
-
-// Cards of the side panels: one under the other, as in a panel
+// Cards of the side panels: one under the other, as in a panel (at most as wide as one)
 .side-cards {
   display: flex;
   flex-direction: column;
   gap: var(--space-200);
+  max-width: var(--panel-width);
 }
 
 // Transcript: the messages on the background colour, as in the panel

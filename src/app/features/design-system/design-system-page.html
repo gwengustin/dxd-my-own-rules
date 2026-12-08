@@ -366,7 +366,7 @@
           <label class="field">
             <span class="field__label">{{ 'worksheet.kilometers' | translate }}</span>
             <app-clearable>
-              <input class="input" type="text" value="61'240" />
+              <input class="input" type="text" value="61'240" #clearTarget />
             </app-clearable>
           </label>
         </div>
@@ -389,6 +389,25 @@
               (input)="noteText.set($any($event.target).value)"
             ></textarea>
           </app-hideable-field>
+        </div>
+        <!-- A file (photo of the registration document): dropped on it, or chosen by a click -->
+        <div class="spec spec--wide">
+          <span class="spec__name">
+            <span class="text-strong">{{ 'designSystem.samples.dropZone' | translate }}</span>
+          </span>
+          <div class="drop-samples">
+            @for (over of [false, true]; track over) {
+              <div class="state-sample">
+                <span class="text-small text-secondary">{{
+                  'designSystem.states.' + (over ? 'fileOver' : 'normal') | translate
+                }}</span>
+                <span class="drop-zone" [class.drop-zone--over]="over">
+                  <app-icon name="upload" size="xlarge" />
+                  <span>{{ 'registration.upload' | translate }}</span>
+                </span>
+              </div>
+            }
+          </div>
         </div>
       </section>
 
@@ -604,254 +623,209 @@
         </ng-template>
       </section>
 
-      <!-- Lines and cards: cards of the side panels (as wide as in a panel), lines to check (the
-           real TaskLine, in a group that opens / closes) on the rest of the width -->
-      <section class="tile tile--12" aria-labelledby="ds-lines">
-        <h2 class="tile__title" id="ds-lines">
-          {{ 'designSystem.components.linesAndCards' | translate }}
+      <!-- Cards of the side panels, as wide as in a panel -->
+      <section class="tile tile--4" aria-labelledby="ds-side-cards">
+        <h2 class="tile__title" id="ds-side-cards">
+          {{ 'designSystem.components.sideCards' | translate }}
         </h2>
-        <div class="lines-columns lines-columns--panel">
-          <div class="lines-column">
-            <span class="spec__name">
-              <span class="text-strong">{{ 'designSystem.components.sideCards' | translate }}</span>
-              <span class="usage">{{ 'designSystem.samples.sideCardsUsage' | translate }}</span>
-            </span>
-            <div class="side-cards">
-              @for (state of sideCardStates; track state) {
-                <div class="state-sample">
-                  <span class="text-small text-secondary">{{
-                    'designSystem.states.' + state | translate
-                  }}</span>
-                  <div
-                    class="side-card"
-                    [class.is-hover]="state === 'hover'"
-                    [class.side-card--selected]="state === 'selected'"
-                  >
-                    <app-vehicle-logo vehicle="Bus" kind="car" />
-                    <span class="side-card__body">
-                      <span class="side-card__head"
-                        ><span class="side-card__title">Bus - Matthieu Berclaz</span></span
-                      >
-                      <span class="side-card__meta"
-                        ><span class="side-card__date">24.11.2026</span></span
-                      >
-                    </span>
-                  </div>
-                </div>
-              }
-              <div class="state-sample">
-                <span class="text-small text-secondary">{{
-                  'designSystem.states.count' | translate
-                }}</span>
-                <div class="side-card">
-                  <app-icon name="person" size="xlarge" />
-                  <!-- Client: the yellow dot when it pays cash; its town only when there are no counts -->
-                  <span class="side-card__body">
-                    <span class="side-card__head">
-                      <span
-                        class="flag-dot"
-                        role="img"
-                        [attr.aria-label]="'worksheet.cashPayment' | translate"
-                      ></span>
-                      <span class="side-card__title">Matthieu Berclaz</span>
-                    </span>
-                    <span class="side-card__meta">
-                      <span class="count-badge"><app-icon name="tool" size="small" /> 1</span>
-                      <span class="count-badge count-badge--overdue"
-                        ><app-icon name="send" size="small" /> 1</span
-                      >
-                    </span>
-                  </span>
-                </div>
-              </div>
-              <div class="state-sample">
-                <span class="text-small text-secondary">{{
-                  'designSystem.states.withChip' | translate
-                }}</span>
-                <div class="side-card">
-                  <app-vehicle-logo vehicle="Bus" kind="car" />
-                  <!-- Invoice: vehicle - client, then its date and its status (number only in the search) -->
-                  <span class="side-card__body">
-                    <span class="side-card__head"
-                      ><span class="side-card__title">Bus - Matthieu Berclaz</span></span
-                    >
-                    <span class="side-card__meta">
-                      <span class="side-card__date">24.10.2026</span>
-                      <span class="status-chip status-chip--overdue">{{
-                        'invoice.status.overdue' | translate
-                      }}</span>
-                    </span>
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="lines-column">
-            <span class="spec__name">
-              <span class="text-strong">{{ 'designSystem.components.lines' | translate }}</span>
-              <span class="usage">{{ 'designSystem.samples.linesUsage' | translate }}</span>
-              <span class="usage">{{ 'designSystem.samples.groupsUsage' | translate }}</span>
-            </span>
-            <div class="task-lines">
-              <section class="row-group">
-                <div class="row-group__head">
-                  <h3 class="row-group__title">
-                    <button
-                      type="button"
-                      class="title-tab-toggle"
-                      [attr.aria-expanded]="linesOpen()"
-                      (click)="linesOpen.set(!linesOpen())"
-                    >
-                      <span class="title-tab">{{
-                        'designSystem.samples.groupTitle' | translate
-                      }}</span>
-                      <span class="title-tab__chevron"><app-icon name="chevron-down" /></span>
-                    </button>
-                  </h3>
-                </div>
-                <div class="row-group__rows" [hidden]="!linesOpen()">
-                  @for (sample of lineSamples; track sample.line.id) {
-                    <app-task-line [line]="sample.line" [state]="sample.state" inert />
-                  }
-                </div>
-              </section>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Rows: vehicle rows (client page) and link rows (under a plain title), one column each -->
-      <section class="tile tile--8" aria-labelledby="ds-rows">
-        <h2 class="tile__title" id="ds-rows">{{ 'designSystem.components.rows' | translate }}</h2>
-        <div class="lines-columns">
-          <div class="lines-column">
-            <span class="spec__name">
-              <span class="text-strong">{{
-                'designSystem.components.vehicleTiles' | translate
-              }}</span>
-              <span class="usage">{{ 'designSystem.samples.vehicleTilesUsage' | translate }}</span>
-            </span>
-            <div class="vehicle-samples">
-              @for (state of vehicleStates; track state) {
-                <div class="state-sample">
-                  <span class="text-small text-secondary">{{
-                    'designSystem.states.' + state | translate
-                  }}</span>
-                  <app-vehicle-row
-                    [vehicle]="sampleVehicle"
-                    [checked]="state !== 'hidden'"
-                    [hover]="state === 'hover'"
-                  />
-                </div>
-              }
-              <div class="state-sample">
-                <span class="text-small text-secondary">{{
-                  'designSystem.states.add' | translate
-                }}</span>
-                <button type="button" class="button button--outlined">
-                  <app-icon name="plus-circle" />
-                  {{ 'clients.addVehicle' | translate }}
-                </button>
-              </div>
-            </div>
-          </div>
-          <div class="lines-column">
-            <span class="spec__name">
-              <span class="text-strong">{{ 'designSystem.components.listRows' | translate }}</span>
-              <span class="usage">{{ 'designSystem.samples.listRowsUsage' | translate }}</span>
-            </span>
-            <!-- A plain title (global .group-title): the group does not open / close, so no grey tab -->
-            <div class="row-group">
-              <div class="row-group__head">
-                <h3 class="row-group__title">
-                  <span class="group-title">{{ 'clients.invoices' | translate }}</span>
-                </h3>
-              </div>
-              <div class="row-group__rows">
-                <div class="list-row">
-                  <app-vehicle-logo vehicle="Bus" kind="car" />
-                  <span class="list-row__main">
-                    <span class="text-strong">{{
-                      'invoice.number' | translate: { number: 42 }
-                    }}</span>
-                    <span class="text-secondary">Bus · 24.11.2026</span>
-                  </span>
-                  <span class="status-chip status-chip--open">{{
-                    'invoice.status.open' | translate
-                  }}</span>
-                </div>
-              </div>
-            </div>
-            @for (state of rowStates; track state) {
-              <div class="state-sample">
-                <span class="text-small text-secondary">{{
-                  'designSystem.states.' + state | translate
-                }}</span>
-                <div class="list-row" [class.is-hover]="state === 'hover'">
-                  <app-vehicle-logo vehicle="Bus" kind="car" [lifted]="true" />
-                  <span class="list-row__main">
-                    <span class="text-strong">Bus</span>
-                    <span class="text-secondary">24.11.2026</span>
-                  </span>
-                  <app-icon name="chevron-right" />
-                </div>
-              </div>
-            }
+        <p class="usage">{{ 'designSystem.samples.sideCardsUsage' | translate }}</p>
+        <div class="side-cards">
+          @for (state of sideCardStates; track state) {
             <div class="state-sample">
               <span class="text-small text-secondary">{{
-                'designSystem.states.withStatus' | translate
+                'designSystem.states.' + state | translate
               }}</span>
-              <div class="list-row">
+              <div
+                class="side-card"
+                [class.is-hover]="state === 'hover'"
+                [class.side-card--selected]="state === 'selected'"
+              >
                 <app-vehicle-logo vehicle="Bus" kind="car" />
-                <span class="list-row__main">
-                  <span class="text-strong">{{
-                    'invoice.number' | translate: { number: 42 }
-                  }}</span>
-                  <span class="text-secondary">Bus · 24.11.2026</span>
+                <span class="side-card__body">
+                  <span class="side-card__head"
+                    ><span class="side-card__title">Bus - Matthieu Berclaz</span></span
+                  >
+                  <span class="side-card__meta"
+                    ><span class="side-card__date">24.11.2026</span></span
+                  >
                 </span>
-                <span class="list-row__side">
-                  <span class="status-chip status-chip--open">{{
-                    'invoice.status.open' | translate
-                  }}</span>
-                  <span class="list-row__amount">CHF 1'250.00</span>
-                </span>
-                <app-icon name="chevron-right" />
               </div>
+            </div>
+          }
+          <div class="state-sample">
+            <span class="text-small text-secondary">{{
+              'designSystem.states.count' | translate
+            }}</span>
+            <div class="side-card">
+              <app-icon name="person" size="xlarge" />
+              <!-- Client: the yellow dot when it pays cash; its town only when there are no counts -->
+              <span class="side-card__body">
+                <span class="side-card__head">
+                  <span
+                    class="flag-dot"
+                    role="img"
+                    [attr.aria-label]="'worksheet.cashPayment' | translate"
+                  ></span>
+                  <span class="side-card__title">Matthieu Berclaz</span>
+                </span>
+                <span class="side-card__meta">
+                  <span class="count-badge"><app-icon name="tool" size="small" /> 1</span>
+                  <span class="count-badge count-badge--overdue"
+                    ><app-icon name="send" size="small" /> 1</span
+                  >
+                </span>
+              </span>
+            </div>
+          </div>
+          <div class="state-sample">
+            <span class="text-small text-secondary">{{
+              'designSystem.states.withChip' | translate
+            }}</span>
+            <div class="side-card">
+              <app-vehicle-logo vehicle="Bus" kind="car" />
+              <!-- Invoice: vehicle - client, then its date and its status (number only in the search) -->
+              <span class="side-card__body">
+                <span class="side-card__head"
+                  ><span class="side-card__title">Bus - Matthieu Berclaz</span></span
+                >
+                <span class="side-card__meta">
+                  <span class="side-card__date">24.10.2026</span>
+                  <span class="status-chip status-chip--overdue">{{
+                    'invoice.status.overdue' | translate
+                  }}</span>
+                </span>
+              </span>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Dialog (shown in place instead of floating) -->
-      <section class="tile tile--4" aria-labelledby="ds-dialog">
-        <h2 class="tile__title" id="ds-dialog">
-          {{ 'designSystem.components.dialog' | translate }}
+      <!-- Lines to check: the real TaskLine, in a group that opens / closes -->
+      <section class="tile tile--8" aria-labelledby="ds-lines">
+        <h2 class="tile__title" id="ds-lines">
+          {{ 'designSystem.components.lines' | translate }}
         </h2>
-        <div class="dialog-sample">
-          <div class="dialog in-place">
-            <div class="dialog__box">
-              <h3 class="text-heading">{{ 'designSystem.samples.dialogTitle' | translate }}</h3>
-              <div class="dialog__body">
-                <p>{{ 'designSystem.samples.dialogText' | translate }}</p>
-              </div>
-              <div class="dialog__actions">
-                <span class="dialog__count text-secondary">{{
-                  'designSystem.samples.dialogCount' | translate
-                }}</span>
-                <button type="button" class="button">
-                  {{ 'designSystem.samples.cancel' | translate }}
+        <p class="usage">{{ 'designSystem.samples.linesUsage' | translate }}</p>
+        <p class="usage">{{ 'designSystem.samples.groupsUsage' | translate }}</p>
+        <div class="task-lines">
+          <section class="row-group">
+            <div class="row-group__head">
+              <h3 class="row-group__title">
+                <button
+                  type="button"
+                  class="title-tab-toggle"
+                  [attr.aria-expanded]="linesOpen()"
+                  (click)="linesOpen.set(!linesOpen())"
+                >
+                  <span class="title-tab">{{ 'designSystem.samples.groupTitle' | translate }}</span>
+                  <span class="title-tab__chevron"><app-icon name="chevron-down" /></span>
                 </button>
-                <button type="button" class="button button--primary">
-                  {{ 'designSystem.samples.confirm' | translate }}
-                </button>
-              </div>
+              </h3>
             </div>
+            <div class="row-group__rows" [hidden]="!linesOpen()">
+              @for (sample of lineSamples; track sample.line.id) {
+                <app-task-line [line]="sample.line" [state]="sample.state" inert />
+              }
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Vehicle rows (client page) -->
+      <section class="tile tile--6" aria-labelledby="ds-vehicle-rows">
+        <h2 class="tile__title" id="ds-vehicle-rows">
+          {{ 'designSystem.components.vehicleTiles' | translate }}
+        </h2>
+        <p class="usage">{{ 'designSystem.samples.vehicleTilesUsage' | translate }}</p>
+        <div class="vehicle-samples">
+          @for (state of vehicleStates; track state) {
+            <div class="state-sample">
+              <span class="text-small text-secondary">{{
+                'designSystem.states.' + state | translate
+              }}</span>
+              <app-vehicle-row
+                [vehicle]="sampleVehicle"
+                [checked]="state !== 'hidden'"
+                [hover]="state === 'hover'"
+              />
+            </div>
+          }
+          <div class="state-sample">
+            <span class="text-small text-secondary">{{
+              'designSystem.states.add' | translate
+            }}</span>
+            <button type="button" class="button button--outlined vehicles-add">
+              <app-icon name="plus-circle" />
+              {{ 'clients.addVehicle' | translate }}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Link rows, under a plain title -->
+      <section class="tile tile--6" aria-labelledby="ds-link-rows">
+        <h2 class="tile__title" id="ds-link-rows">
+          {{ 'designSystem.components.listRows' | translate }}
+        </h2>
+        <p class="usage">{{ 'designSystem.samples.listRowsUsage' | translate }}</p>
+        <!-- A plain title (global .group-title): the group does not open / close, so no grey tab -->
+        <div class="row-group">
+          <div class="row-group__head">
+            <h3 class="row-group__title">
+              <span class="group-title">{{ 'clients.invoices' | translate }}</span>
+            </h3>
+          </div>
+          <div class="row-group__rows">
+            <div class="list-row">
+              <app-vehicle-logo vehicle="Bus" kind="car" />
+              <span class="list-row__main">
+                <span class="text-strong">{{ 'invoice.number' | translate: { number: 42 } }}</span>
+                <span class="text-secondary">Bus · 24.11.2026</span>
+              </span>
+              <span class="status-chip status-chip--open">{{
+                'invoice.status.open' | translate
+              }}</span>
+            </div>
+          </div>
+        </div>
+        @for (state of rowStates; track state) {
+          <div class="state-sample">
+            <span class="text-small text-secondary">{{
+              'designSystem.states.' + state | translate
+            }}</span>
+            <div class="list-row" [class.is-hover]="state === 'hover'">
+              <app-vehicle-logo vehicle="Bus" kind="car" [lifted]="true" />
+              <span class="list-row__main">
+                <span class="text-strong">Bus</span>
+                <span class="text-secondary">24.11.2026</span>
+              </span>
+              <app-icon name="chevron-right" />
+            </div>
+          </div>
+        }
+        <div class="state-sample">
+          <span class="text-small text-secondary">{{
+            'designSystem.states.withStatus' | translate
+          }}</span>
+          <div class="list-row">
+            <app-vehicle-logo vehicle="Bus" kind="car" />
+            <span class="list-row__main">
+              <span class="text-strong">{{ 'invoice.number' | translate: { number: 42 } }}</span>
+              <span class="text-secondary">Bus · 24.11.2026</span>
+            </span>
+            <span class="list-row__side">
+              <span class="status-chip status-chip--open">{{
+                'invoice.status.open' | translate
+              }}</span>
+              <span class="list-row__amount">CHF 1'250.00</span>
+            </span>
+            <app-icon name="chevron-right" />
           </div>
         </div>
       </section>
 
       <!-- Transcript: what was said, the answer and its changes, an answer not applied -->
-      <section class="tile tile--8" aria-labelledby="ds-transcript">
+      <section class="tile tile--6" aria-labelledby="ds-transcript">
         <h2 class="tile__title" id="ds-transcript">
           {{ 'designSystem.components.transcript' | translate }}
         </h2>
@@ -897,26 +871,61 @@
         </div>
       </section>
 
-      <!-- Notices (grey, yellow warning) and the drop zone of a file -->
-      <section class="tile tile--4" aria-labelledby="ds-notices">
-        <h2 class="tile__title" id="ds-notices">
-          {{ 'designSystem.components.notices' | translate }}
+      <!-- Dialogs (shown in place instead of floating) and notices: the confirmation of a deletion
+           (its warning, the red button), a dialog with a count; then a notice on a page -->
+      <section class="tile tile--6" aria-labelledby="ds-dialog">
+        <h2 class="tile__title" id="ds-dialog">
+          {{ 'designSystem.components.dialog' | translate }}
         </h2>
+        <span class="text-small text-secondary">{{
+          'designSystem.samples.dialogDelete' | translate
+        }}</span>
+        <div class="dialog-sample">
+          <div class="dialog in-place">
+            <div class="dialog__box">
+              <h3 class="text-heading">{{ 'clients.deleteTitle' | translate }}</h3>
+              <p class="dialog__body">
+                {{ 'clients.deleteMessage' | translate: { name: 'Matthieu Berclaz' } }}
+              </p>
+              <p class="notice notice--warning">
+                <app-icon name="warning" />
+                <span>{{ 'designSystem.samples.noticeWarning' | translate }}</span>
+              </p>
+              <div class="dialog__actions">
+                <button type="button" class="button">{{ 'common.cancel' | translate }}</button>
+                <button type="button" class="button button--danger">
+                  {{ 'clients.delete' | translate }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="usage">{{ 'designSystem.samples.noticeWarningUsage' | translate }}</p>
+        <span class="text-small text-secondary">{{ 'designSystem.states.count' | translate }}</span>
+        <div class="dialog-sample">
+          <div class="dialog in-place">
+            <div class="dialog__box">
+              <h3 class="text-heading">{{ 'designSystem.samples.dialogTitle' | translate }}</h3>
+              <div class="dialog__body">
+                <p>{{ 'designSystem.samples.dialogText' | translate }}</p>
+              </div>
+              <div class="dialog__actions">
+                <span class="dialog__count text-secondary">{{
+                  'designSystem.samples.dialogCount' | translate
+                }}</span>
+                <button type="button" class="button">
+                  {{ 'designSystem.samples.cancel' | translate }}
+                </button>
+                <button type="button" class="button button--primary">
+                  {{ 'designSystem.samples.confirm' | translate }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <hr class="tile__rule" />
         <p class="notice" role="status">{{ 'clients.archivedNotice' | translate }}</p>
         <p class="usage">{{ 'designSystem.samples.noticeUsage' | translate }}</p>
-        <p class="notice notice--warning">
-          <app-icon name="warning" />
-          <span>{{ 'designSystem.samples.noticeWarning' | translate }}</span>
-        </p>
-        <p class="usage">{{ 'designSystem.samples.noticeWarningUsage' | translate }}</p>
-        <div class="drop-samples">
-          @for (over of [false, true]; track over) {
-            <span class="drop-zone" [class.drop-zone--over]="over">
-              <app-icon name="upload" size="xlarge" />
-              <span>{{ 'registration.upload' | translate }}</span>
-            </span>
-          }
-        </div>
       </section>
 
       <!-- Grey links: real fluid links (FluidLinkService), drawn in each scene (its own layer) -->

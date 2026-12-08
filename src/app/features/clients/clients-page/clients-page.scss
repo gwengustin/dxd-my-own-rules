@@ -187,12 +187,7 @@
   gap: var(--space-800);
 }
 
-// "Add a vehicle": under the vehicles, as wide as them (row and round button). Over the band
-// (its border stays whole)
-.vehicles-add {
-  position: relative;
-  width: 100%;
-}
+// "Add a vehicle": global .vehicles-add (styles.scss), shown on the design system page too
 
 // No worksheet / invoice: under the title
 .block__empty {

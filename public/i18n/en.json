@@ -476,7 +476,7 @@
       "buttons": "Buttons",
       "lines": "Lines to check",
       "menu": "Menu",
-      "dialog": "Dialog",
+      "dialog": "Dialogs & notices",
       "fields": "Fields",
       "choices": "Choices",
       "chips": "Chips",
@@ -485,11 +485,8 @@
       "sideCards": "Side panel cards",
       "transcript": "Vocal notes",
       "dropdown": "Menu of choices",
-      "notices": "Notices & drop zone",
       "links": "Grey links",
-      "speak": "Button to speak",
-      "linesAndCards": "Lines and cards",
-      "rows": "Rows"
+      "speak": "Button to speak"
     },
     "samples": {
       "heading": "Heading",
@@ -504,6 +501,7 @@
       "subtle": "Subtle",
       "placeholder": "Placeholder",
       "select": "Select",
+      "dropZone": "Drop zone (file)",
       "selectAlone": "Select without a label",
       "option": "Option {{number}}",
       "date": "Date",
@@ -516,6 +514,7 @@
       "lineTodo": "To do / to order",
       "linePlanned": "Planned",
       "lineDone": "Done / ordered",
+      "dialogDelete": "Confirm a deletion",
       "dialogTitle": "Dialog title",
       "dialogText": "Text of the dialog.",
       "dialogCount": "2 selected",
@@ -614,7 +613,8 @@
       "add": "Add",
       "withStatus": "With amount and status",
       "withChip": "With a status",
-      "listening": "Listening"
+      "listening": "Listening",
+      "fileOver": "File over it"
     },
     "iconNames": {
       "back": "Go back",

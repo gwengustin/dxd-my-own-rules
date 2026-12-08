@@ -1003,6 +1003,13 @@ button {
   }
 }
 
+// "Add a vehicle": under the vehicles, as wide as them (row and round button). Over the band of
+// the clients page (its border stays whole)
+.vehicles-add {
+  position: relative;
+  width: 100%;
+}
+
 // One item of a side panel (worksheet, invoice, client): a pill as high as a control, stacked
 // on the next one; logo or icon, title, second line, date, counts or a status chip. `.is-hover`
 // gives the hover look (design system page)

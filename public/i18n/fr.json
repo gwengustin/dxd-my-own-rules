@@ -468,7 +468,7 @@
       "buttons": "Boutons",
       "lines": "Lignes à cocher",
       "menu": "Menu",
-      "dialog": "Boîte de dialogue",
+      "dialog": "Boîtes de dialogue et avis",
       "fields": "Champs",
       "choices": "Choix",
       "chips": "Puces",
@@ -477,11 +477,8 @@
       "sideCards": "Cartes des panneaux latéraux",
       "transcript": "Notes vocales",
       "dropdown": "Menu de choix",
-      "notices": "Avis et zone de dépôt",
       "links": "Liens gris",
-      "speak": "Bouton pour parler",
-      "linesAndCards": "Lignes et cartes",
-      "rows": "Lignes"
+      "speak": "Bouton pour parler"
     },
     "samples": {
       "heading": "Titre",
@@ -496,6 +493,7 @@
       "subtle": "Discret",
       "placeholder": "Texte d'exemple",
       "select": "Liste",
+      "dropZone": "Zone de dépôt (fichier)",
       "selectAlone": "Liste sans libellé",
       "option": "Option {{number}}",
       "date": "Date",
@@ -508,6 +506,7 @@
       "lineTodo": "À faire / à commander",
       "linePlanned": "Planifiée",
       "lineDone": "Faite / commandée",
+      "dialogDelete": "Confirmer une suppression",
       "dialogTitle": "Titre de la boîte",
       "dialogText": "Texte de la boîte de dialogue.",
       "dialogCount": "2 sélectionnés",
@@ -606,7 +605,8 @@
       "add": "Ajouter",
       "withStatus": "Avec montant et statut",
       "withChip": "Avec un statut",
-      "listening": "À l’écoute"
+      "listening": "À l’écoute",
+      "fileOver": "Fichier au-dessus"
     },
     "iconNames": {
       "back": "Retour",
