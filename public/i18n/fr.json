@@ -570,6 +570,7 @@
       "line-height-single": "Contrôles sur une ligne : boutons, champs, puces.",
       "line-height-body": "Texte courant et zones de texte.",
       "line-height-heading": "Titres.",
+      "line-height-print": "La facture sur papier (PDF) : lignes serrées.",
       "space-050": "Dans les puces et les badges.",
       "space-100": "Une icône et son texte.",
       "space-200": "Éléments groupés ; marge des contrôles.",

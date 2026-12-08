@@ -16,11 +16,13 @@
     padding: var(--space-400);
   }
 
-  // On paper: no frame, the page margins are enough; the status is for the app only
+  // On paper: no frame, the page margins are enough; the status is for the app only. Compact, like
+  // a printed invoice: tighter lines, its parts closer
   @media print {
     max-width: none;
     padding: 0;
     border: 0;
+    line-height: var(--line-height-print);
   }
 }
 
@@ -63,7 +65,7 @@
   .pages__content {
     display: flex;
     flex-direction: column;
-    gap: var(--space-800);
+    gap: var(--space-400);
   }
 
   .pages__footer-space {
@@ -125,6 +127,10 @@
   gap: var(--space-200) var(--space-400);
   margin: 0;
 
+  @media print {
+    row-gap: 0;
+  }
+
   > div {
     display: contents;
   }
@@ -162,6 +168,11 @@
   td {
     padding: var(--space-100) var(--space-200);
     vertical-align: baseline;
+
+    // On paper, the lines follow each other closely
+    @media print {
+      padding-block: var(--space-050);
+    }
   }
 
   th {
@@ -214,6 +225,10 @@
   display: block;
   width: 100%;
   margin-top: var(--space-100);
+
+  @media print {
+    margin-top: 0;
+  }
 }
 
 .items__note-text {
@@ -267,8 +282,9 @@
   margin-left: auto;
   min-width: min(100%, var(--invoice-totals-width));
 
-  // On paper, net / VAT / total stay on the same page
+  // On paper, net / VAT / total stay on the same page, close together
   @media print {
+    row-gap: var(--space-100);
     break-inside: avoid;
   }
 

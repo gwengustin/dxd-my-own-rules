@@ -578,6 +578,7 @@
       "line-height-single": "Controls on one line: buttons, fields, chips.",
       "line-height-body": "Body text and text areas.",
       "line-height-heading": "Titles.",
+      "line-height-print": "The invoice on paper (PDF): compact lines.",
       "space-050": "Inside chips and badges.",
       "space-100": "An icon and its text.",
       "space-200": "Grouped elements; padding of controls.",

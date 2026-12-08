@@ -60,6 +60,8 @@ Sources: tokens in `src/styles/_tokens.scss`, shared styles in `src/styles.scss`
   title.
 - Bold (`--font-weight-strong`, `.text-strong`) only stresses something inside the content: the
   current choice, the title of a line, a total.
+- On paper (the invoice as PDF) the sheet is compact, like a printed invoice: `--line-height-print`,
+  lines of a table two pixels apart, its parts one `--space-400` apart. The screen keeps its room.
 
 ## States
 

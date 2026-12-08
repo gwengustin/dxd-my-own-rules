@@ -83,6 +83,7 @@
   --line-height-single: 1;
   --line-height-body: 1.375; // 22px at 16px: whole pixels, so heights add up exactly on the grid
   --line-height-heading: 1.2;
+  --line-height-print: 1.2; // the invoice on paper: compact, like a printed invoice
 
   // ---- Spacing scale ------------------------------------------------------
   // Five steps, chosen by how close the things are
