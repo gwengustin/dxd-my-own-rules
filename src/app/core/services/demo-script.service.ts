@@ -66,6 +66,8 @@ interface DemoStep {
      * the changes above, when chosen. Their patch.before is given (not read from the data)
      */
     problem?: boolean;
+    /** The question asked, shown apart from the text, just above its answers */
+    question?: LocalizedText;
     options?: TranscriptOption[];
     /** Shown once answered (default: the last change, joined to its card) */
     show?: { target: TranscriptTarget; area: string };
@@ -235,7 +237,7 @@ export class DemoScriptService {
         text: reply.text,
         ...(step.worksheetId ? { worksheetId: step.worksheetId } : {}),
         ...(reply.changes?.length ? { changes: reply.changes } : {}),
-        ...(reply.problem ? { problem: true, options: reply.options } : {}),
+        ...(reply.problem ? { problem: true, question: reply.question, options: reply.options } : {}),
       },
       reply.show,
       { speak: !step.silent && !this.atOnce, highlight: !this.atOnce },

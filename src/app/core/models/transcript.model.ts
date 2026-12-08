@@ -70,6 +70,11 @@ export interface TranscriptMessage {
   changes?: TranscriptChange[];
   /** Assistant replies: the request could not be applied (e.g. which vehicle?); to be answered */
   problem?: boolean;
+  /**
+   * Assistant replies not applied: the question, apart from what was done (`text`), shown under the
+   * changes, just above its answers
+   */
+  question?: LocalizedText;
   /** Assistant replies not applied: the two most likely answers, to choose with a button */
   options?: TranscriptOption[];
   /** User messages: the question of the assistant they answer (said right after it) */

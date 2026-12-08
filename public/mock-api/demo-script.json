@@ -171,8 +171,12 @@
     },
     "reply": {
       "text": {
-        "en": "Wheel change, engine oil, oil filter and drain plug washer marked as done on Fabrice's Kia worksheet. “Pollen filter”: which one do you mean?",
-        "fr": "Pose des roues, huile moteur, filtre à huile et joint de bouchon cochés « Fait » sur la fiche de la Kia de Fabrice. « Filtre d'habitacle » : lequel ?"
+        "en": "Wheel change, engine oil, oil filter and drain plug washer marked as done on Fabrice's Kia worksheet.",
+        "fr": "Pose des roues, huile moteur, filtre à huile et joint de bouchon cochés « Fait » sur la fiche de la Kia de Fabrice."
+      },
+      "question": {
+        "en": "“Pollen filter”: which one do you mean?",
+        "fr": "« Filtre d'habitacle » : lequel ?"
       },
       "changes": [
         {

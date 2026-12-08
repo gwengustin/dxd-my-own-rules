@@ -121,6 +121,10 @@
                   @for (change of message.changes ?? []; track $index) {
                     <app-transcript-change [attr.data-change]="message.id + '/' + $index" [change]="change" (show)="show(change, $event)" />
                   }
+                  <!-- The question, apart from what was done, just above its answers -->
+                  @if (message.question) {
+                    <p class="message__question">{{ transcript.localized(message.question) }}</p>
+                  }
                   <!-- Not understood (all or part of it, after what was done): the most likely
                        answers (what they change is applied), or just marked as read -->
                   @if (problem) {
