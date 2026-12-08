@@ -49,8 +49,8 @@ export interface LinkOptions {
   /**
    * Not facing each other (one end higher than the other, neither can move: the kilometres at the
    * top of the worksheet, the last card of the transcript): the link goes in an S, across from the
-   * left end as high as it, down (or up) between their panels, then across into the right end as
-   * high as it (see `bend`)
+   * left end, down (or up) between their panels, then across into the right end: along the height
+   * of the smaller end, into the other one by a part as thin as the one going down (see `bend`)
    */
   bend?: boolean;
   /** Called once when the link, joined, lets go (it breaks, or an end leaves the page) */
@@ -126,7 +126,7 @@ interface Shape {
   low: { top: number; bottom: number } | null;
   /**
    * Not facing each other (link option `bend`): the heights of the parts going across from each
-   * end (where it shows), and the part going down or up between them (from x1 to x2)
+   * end (where it shows: the smaller end along its height, the other one thin), and the part going down or up between them (from x1 to x2)
    */
   bend: Bend | null;
 }
@@ -159,6 +159,8 @@ const PENDING_TIMEOUT = 10000;
  * by a thread. With an elbow, the elbow is taken under one cell (see `low`)
  */
 const MIN_FACING = 0.5;
+/** The part of an S going down or up between the panels: its width, in cells (as wide as a band) */
+const BEND_WIDTH = 1;
 /** Points along the neck */
 const SAMPLES = 48;
 
@@ -384,8 +386,8 @@ export class FluidLinkService {
   /**
    * The S (link option `bend`): not facing each other over half a cell, each end showing over a
    * cell at least; the part going down or up between their panels (in the middle of the space
-   * between them, a cell and a quarter wide), a cell at least from each end. Ends closer than that
-   * (two columns a cell apart): the whole space between them
+   * between them, a cell wide like a band), a cell at least from each end. Ends closer than that:
+   * in the middle of the space between them, as wide (the whole space when it is narrower)
    */
   private bend(
     link: Link,
@@ -397,18 +399,31 @@ export class FluidLinkService {
   ): Bend | null {
     const cell = cellSize();
     if (!link.bend || facing >= MIN_FACING * cell) return null;
-    const left = { top: Math.max(l.top, leftRange[0]), bottom: Math.min(l.bottom, leftRange[1]) };
-    const right = { top: Math.max(r.top, rightRange[0]), bottom: Math.min(r.bottom, rightRange[1]) };
-    if (left.bottom - left.top < cell || right.bottom - right.top < cell) return null;
+    const leftShown = { top: Math.max(l.top, leftRange[0]), bottom: Math.min(l.bottom, leftRange[1]) };
+    const rightShown = { top: Math.max(r.top, rightRange[0]), bottom: Math.min(r.bottom, rightRange[1]) };
+    if (leftShown.bottom - leftShown.top < cell || rightShown.bottom - rightShown.top < cell) return null;
+    // The smaller end (the card) gone across from along its height; the other one (an invoice
+    // taller than the window) entered by a part as thin as the one going down, on the side of the
+    // smaller end: never a grey block as high as a tall end
+    const leftHeight = leftShown.bottom - leftShown.top;
+    const rightHeight = rightShown.bottom - rightShown.top;
+    const thin = Math.min(leftHeight, rightHeight, BEND_WIDTH * cell);
+    const left = leftHeight <= rightHeight ? leftShown : facingPart(leftShown, rightShown, thin);
+    const right = leftHeight <= rightHeight ? facingPart(rightShown, leftShown, thin) : rightShown;
     // Between the panels (the edge of the area that scrolls, of each end), else between the ends
     const scrolling = (clips: HTMLElement[]) => clips.find((clip) => /auto|scroll/.test(getComputedStyle(clip).overflowY));
     const from = scrolling(link.clips[0])?.getBoundingClientRect().right ?? l.right;
     const to = scrolling(link.clips[1])?.getBoundingClientRect().left ?? r.left;
-    const width = 1.25 * cell;
-    // Columns close together (a cell apart, the settings): the part going down or up fills the
-    // space between them
-    if (r.left - l.right < 2 * cell + width) {
-      return r.left - l.right >= cell / 2 ? { left, right, x1: l.right, x2: r.left } : null;
+    const width = BEND_WIDTH * cell;
+    // Columns close together (no room for a cell on each side): the part going down or up in the
+    // middle of the space between them, as thin as elsewhere (the whole space when narrower: a cell
+    // apart, the settings)
+    const gap = r.left - l.right;
+    if (gap < 2 * cell + width) {
+      if (gap < cell / 2) return null;
+      const thin = Math.min(width, gap);
+      const centre = (l.right + r.left) / 2;
+      return { left, right, x1: centre - thin / 2, x2: centre + thin / 2 };
     }
     let middle = from <= to + 1 ? (from + to) / 2 : (l.right + r.left) / 2;
     middle = Math.min(Math.max(middle, l.right + cell + width / 2), r.left - cell / 2 - width / 2);
@@ -659,8 +674,9 @@ function elbow(shape: Shape, pL: number, pR: number, cell: number): string {
 }
 
 /**
- * The S (link option `bend`): across from the left end, as high as it shows, to the part going
- * down (or up) between the panels, then across into the right end, as high as it shows. Round
+ * The S (link option `bend`): across from the left end to the part going down (or up) between the
+ * panels, then across into the right end: along the height of the smaller end (where it shows),
+ * into the other one by a part as thin as the one going down. Round
  * outside where it turns (one cell at most), hollow inside (quarter circles of one cell at most).
  * Each end grows its part (`pL` / `pR` of its growth) with a round tip, from inside the end; they
  * meet halfway along the S, then it is whole. Worked out going down, turned upside down to go up
@@ -998,4 +1014,18 @@ function easeInOut(t: number): number {
 
 function cellSize(): number {
   return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cell-size')) || 32;
+}
+
+/**
+ * The part of an end (where it shows) that the S goes across from: `height` high, at its top when
+ * the other end is higher, else at its bottom
+ */
+function facingPart(
+  end: { top: number; bottom: number },
+  other: { top: number; bottom: number },
+  height: number,
+): { top: number; bottom: number } {
+  return other.top + other.bottom < end.top + end.bottom
+    ? { top: end.top, bottom: end.top + height }
+    : { top: end.bottom - height, bottom: end.bottom };
 }
