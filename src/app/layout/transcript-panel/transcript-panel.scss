@@ -64,21 +64,6 @@
   }
 }
 
-// The answer to check reached from the badge: its bubble swells twice, to be found at once
-.message--shown .message__body {
-  animation: message-shown 400ms ease-in-out 2;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-
-@keyframes message-shown {
-  50% {
-    transform: scale(1.03);
-  }
-}
-
 // Messages (.message…): global, shown in the design system page (styles.scss)
 
 .empty-day {

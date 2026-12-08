@@ -93,10 +93,6 @@ export class TranscriptPanel {
 
   protected readonly query = signal('');
 
-  /** Answer to check just reached from the red badge (its bubble swells) */
-  protected readonly shownProblem = signal<string | null>(null);
-  private shownTimer = 0;
-
   /**
    * Red badge: scrolls to the oldest answer to check, what was said above it at the top of the
    * panel (as when speaking). Shown even if a search, a chosen day or the history limit hid it;
@@ -121,11 +117,6 @@ export class TranscriptPanel {
           : answer;
         const offset = said.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
         scroller.scrollTo({ top: scroller.scrollTop + offset, behavior: 'smooth' });
-        // Again if clicked twice: the animation starts over
-        this.shownProblem.set(null);
-        requestAnimationFrame(() => this.shownProblem.set(oldest.id));
-        clearTimeout(this.shownTimer);
-        this.shownTimer = window.setTimeout(() => this.shownProblem.set(null), 1200);
       },
       { injector: this.injector },
     );
