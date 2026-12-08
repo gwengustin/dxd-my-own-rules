@@ -1,5 +1,5 @@
 /**
- * The scripted demo of the vocal notes (DemoScriptService), for the presentation only: `?demo` in
+ * The scripted demo of the voice notes (DemoScriptService), for the presentation only: `?demo` in
  * the address plays the steps of `demo-script.json` with the button to speak and the presentation
  * remote; without it, what is said is listened to (LiveVoiceService), so that people trying the
  * app are not given the sentences of the demo. Kept for the tab (sessionStorage), the pages opened

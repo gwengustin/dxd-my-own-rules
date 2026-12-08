@@ -79,7 +79,7 @@ const SILENT_THINK_MS = 500;
 const FIVE_MINUTES = 5 * 60_000;
 
 /**
- * Scripted demo of the vocal notes, for presentations: each press of the microphone button of the
+ * Scripted demo of the voice notes, for presentations: each press of the microphone button of the
  * transcript (or the "next" button of a presentation remote: Page Down or the right arrow) plays the next step of
  * `demo-script.json`. The panel opens, listens (waves on the grid, ListeningGrid) for about the time
  * it takes to say the sentence (a second press: at once), writes it, then the answer

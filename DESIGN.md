@@ -73,7 +73,7 @@ Sources: tokens in `src/styles/_tokens.scss`, shared styles in `src/styles.scss`
 | Current choice among a few (segmented control, menu of choices) | dark (segmented) / grey and bold (menu) |
 | Current page (main menu) | white tab over the dark menu, its foot joined to the page |
 | Keyboard focus | `--stroke-strong` ring; on a pill sharing its line, that line strong instead |
-| Shown from a vocal note change | dark strong border (`.is-highlighted`) |
+| Shown from a voice note change | dark strong border (`.is-highlighted`) |
 | Disabled (a button or a box that cannot be used) | `--opacity-disabled` |
 | Read-only field (a disabled field) | `--color-grey-lighter` ground, its value stays readable; never faded |
 | Field to fill in (a price still 0 on an invoice) | `--color-yellow-lighter` ground (`.input--to-fill`): the garage acts |
@@ -89,7 +89,7 @@ Sources: tokens in `src/styles/_tokens.scss`, shared styles in `src/styles.scss`
 | Confirm a deletion | Red `button--danger`, **only** in the confirmation dialog |
 | Add an item (worksheet, client, vehicle, field, option, rule, line) | Outlined `button button--outlined` with `plus-circle` |
 | Insert a line between two lines (settings) | the small `+` on the edge between them: the only other way to add |
-| Validate (vocal notes), Load more, remove an option of a field (settings) | Subtle `button-subtle`, with an icon, or alone as an icon `icon-button`; nothing else |
+| Validate (voice notes), Load more, remove an option of a field (settings) | Subtle `button-subtle`, with an icon, or alone as an icon `icon-button`; nothing else |
 | An action inside a line | `icon-button icon-button--inline` (one cell) |
 | An action inside a field (clear, arrow of a list, hide) | `field-button` |
 
@@ -149,12 +149,12 @@ A grey link (FluidLinkService) joins the **selected item** to **where it is show
 | Settings: lines | line of the preview | its editor (framed), which stays in view while the preview scrolls |
 | Settings: rules | card of the rule (the list stays in view) | the rule (framed) |
 
-**Change card** (an answer of the vocal notes): the old value struck through → the new one; when
+**Change card** (an answer of the voice notes): the old value struck through → the new one; when
 something is only added (a value where there was none, lines added to a text), `+` and only what
 was added, nothing struck through and no "empty"; a line planned or done from nothing, only its
 status with its check (no `+`).
 
-**Vocal note change** (a family of its own, not a selection): the change card and the element it
+**Voice note change** (a family of its own, not a selection): the change card and the element it
 changed, which gets a dark strong border; the link goes in an S and breaks at the next click, or
 as soon as one of them moves.
 

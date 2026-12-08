@@ -38,7 +38,7 @@ Goal: **avoid forgetting work and speed up invoicing**, by speaking instead of t
 6. **Improve**, with the feedback of the teachers and of people discovering the app:
    - **Side panels**: the vehicles in the workshop as cards, joined to their page by a "fluid link"
      (US 29).
-   - **Vocal notes panel**: each change leads to its element; when not sure, the assistant asks
+   - **Voice notes panel**: each change leads to its element; when not sure, the assistant asks
      with two answers to choose.
    - **UI**: a "metaball" look on a grid of cells; color only where it means something (racing
      flags: whose turn it is). Components on the page `/design-system`.
@@ -103,7 +103,7 @@ must stay relative (no leading `/`): the site is served from a sub-path.
 
 ### Voice notes: the demo and live voice
 
-The **Speak** button of the *Vocal notes* panel works in three ways:
+The **Speak** button of the *Voice notes* panel works in three ways:
 
 | Where | What it does |
 | --- | --- |
