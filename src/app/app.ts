@@ -22,6 +22,6 @@ export class App {
   /** The layout grid fitted to the window width, from the start */
   private readonly grid = inject(GridService);
 
-  /** Scripted demo of the vocal notes: the "next" button of a presentation remote on every page */
+  /** Scripted demo of the voice notes: the "next" button of a presentation remote on every page */
   private readonly demo = inject(DemoScriptService);
 }

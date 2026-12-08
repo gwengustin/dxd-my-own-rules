@@ -38,7 +38,7 @@ Goal: **avoid forgetting work and speed up invoicing**, by speaking instead of t
 6. **Improve**, with the feedback of the teachers and of people discovering the app:
    - **Side panels**: the vehicles in the workshop as cards, joined to their page by a "fluid link"
      (US 29).
-   - **Vocal notes panel**: each change leads to its element; when not sure, the assistant asks
+   - **Voice notes panel**: each change leads to its element; when not sure, the assistant asks
      with two answers to choose.
    - **UI**: a "metaball" look on a grid of cells; color only where it means something (racing
      flags: whose turn it is). Components on the page `/design-system`.
@@ -103,17 +103,17 @@ must stay relative (no leading `/`): the site is served from a sub-path.
 
 ### Voice notes: the demo and live voice
 
-The **Speak** button of the *Vocal notes* panel works in three ways:
+The **Speak** button of the *Voice notes* panel works in three ways:
 
 | Where | What it does |
 | --- | --- |
-| `?demo` in the address | **Scripted demo**: each press (or **Page Down** / right arrow on a presentation remote) plays the next step of `public/mock-api/demo-script.json`, read aloud in the language of the app (a `silent` step: what is said written at once, its answer not read aloud). After the last step, the demo ends by itself and the button switches to live voice. |
+| `?demo` in the address | **Scripted demo**: each press (or **Page Down** / right arrow on a presentation remote) plays the next step of `public/mock-api/demo-script.json`, read aloud in the language of the app (a `silent` step: what is said written at once, its answer not read aloud; a step with `answers`: a question answered by voice, listened to like any step). After the last step, the demo ends by itself and the button switches to live voice. |
 | On this computer (`npm start`, localhost) | **Live voice**: the browser writes down what is said (Chrome or Edge), Claude understands it: it fills in the open worksheets (hours, kilometres, comments, lines planned / done, notes, quantities), creates worksheets and clients, adds to the shopping list, opens a page, or answers the question. Each change can be rolled back. |
 | Online (GitHub Pages) | **Prototype message**: the assistant explains that it is a prototype and, as an example, marks a planned line of an open worksheet as done. |
 
 `?demo` is kept for the tab (reload = the demo starts again from its data); `?demo=off` ends it.
 `?demo=end` opens the app as it is at the end of the presentation: every step played at once
-(nothing listened to, read aloud or shown; the pollen filter question answered "Cabin air filter"), then the
+(nothing listened to, read aloud or shown; the pollen filter question answered by voice, "The cabin air filter"), then the
 demo ends and **Speak** works as above (live voice on this computer, the prototype message online).
 
 **Links** (after `npm start`):

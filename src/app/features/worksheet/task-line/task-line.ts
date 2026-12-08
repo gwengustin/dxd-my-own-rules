@@ -117,7 +117,7 @@ export class TaskLine {
 
   constructor() {
     // A note shows its field: one already there when the worksheet is opened, one added from
-    // elsewhere (vocal notes, undo); emptied from elsewhere (rollback), the field closes, unless the
+    // elsewhere (voice notes, undo); emptied from elsewhere (rollback), the field closes, unless the
     // note is being typed in it
     effect(() => {
       const hasNote = this.state().note.trim() !== '';

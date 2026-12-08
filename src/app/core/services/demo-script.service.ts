@@ -66,6 +66,8 @@ interface DemoStep {
      * the changes above, when chosen. Their patch.before is given (not read from the data)
      */
     problem?: boolean;
+    /** The question asked, shown apart from the text, just above its answers */
+    question?: LocalizedText;
     options?: TranscriptOption[];
     /** Shown once answered (default: the last change, joined to its card) */
     show?: { target: TranscriptTarget; area: string };
@@ -79,7 +81,7 @@ const SILENT_THINK_MS = 500;
 const FIVE_MINUTES = 5 * 60_000;
 
 /**
- * Scripted demo of the vocal notes, for presentations: each press of the microphone button of the
+ * Scripted demo of the voice notes, for presentations: each press of the microphone button of the
  * transcript (or the "next" button of a presentation remote: Page Down or the right arrow) plays the next step of
  * `demo-script.json`. The panel opens, listens (waves on the grid, ListeningGrid) for about the time
  * it takes to say the sentence (a second press: at once), writes it, then the answer
@@ -88,7 +90,8 @@ const FIVE_MINUTES = 5 * 60_000;
  * `?demo` in the address (DEMO_MODE), and until its last step: then (and without `?demo`) the
  * button listens for real (LiveVoiceService), the "next" key of the remote too (in that tab; without
  * `?demo`, the keys are left to the page). A question still open when "next" is pressed: its first
- * answer is chosen, the next press plays the next step.
+ * answer is chosen, the next press plays the next step; unless the next step answers it by voice
+ * (`answers`: listened to, written, then its answer, as any step).
  * `?demo=end` (DEMO_TO_END): all the steps played at once, once the data is loaded, to try the app
  * from the state at the end of the presentation.
  */
@@ -174,9 +177,13 @@ export class DemoScriptService {
     this.atOnce = false;
   }
 
-  /** The question of a step still open (not answered, not marked as read): its first answer chosen */
+  /**
+   * The question of a step still open (not answered, not marked as read): its first answer chosen.
+   * Not when a step of the script answers it by voice (`answers`): that step is played instead
+   */
   private answerFirst(step: DemoStep | undefined): boolean {
-    const reply = step && this.transcript.messages().find((message) => message.id === `demo-${step.id}-reply`);
+    if (!step || this.steps().some((each) => each.answers === step.id)) return false;
+    const reply = this.transcript.messages().find((message) => message.id === `demo-${step.id}-reply`);
     if (!reply?.options?.length || !this.transcript.isProblem(reply)) return false;
     this.transcript.choose(reply, 0);
     return true;
@@ -235,7 +242,7 @@ export class DemoScriptService {
         text: reply.text,
         ...(step.worksheetId ? { worksheetId: step.worksheetId } : {}),
         ...(reply.changes?.length ? { changes: reply.changes } : {}),
-        ...(reply.problem ? { problem: true, options: reply.options } : {}),
+        ...(reply.problem ? { problem: true, question: reply.question, options: reply.options } : {}),
       },
       reply.show,
       { speak: !step.silent && !this.atOnce, highlight: !this.atOnce },

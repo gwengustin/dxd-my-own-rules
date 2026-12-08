@@ -122,6 +122,29 @@ export class TranscriptPanel {
     );
   }
 
+  /**
+   * An answer chosen with its button: what was then done comes under the question, scrolled into
+   * view (its bottom at the bottom of the panel) when it goes below it. Not past the top of the
+   * answer: what was asked stays in view
+   */
+  protected choose(message: TranscriptMessage, index: number): void {
+    this.transcript.choose(message, index);
+    afterNextRender(
+      () => {
+        const scroller = this.scroller()?.nativeElement;
+        const answer = scroller?.querySelector<HTMLElement>(
+          `.message:not(.message--user)[data-message="${CSS.escape(message.id)}"]`,
+        );
+        if (!scroller || !answer) return;
+        const below = answer.getBoundingClientRect().bottom - viewBottom(scroller);
+        if (below <= 0) return;
+        const offset = Math.min(below, answer.getBoundingClientRect().top - scroller.getBoundingClientRect().top);
+        scroller.scrollTo({ top: scroller.scrollTop + offset, behavior: 'smooth' });
+      },
+      { injector: this.injector },
+    );
+  }
+
   /** Opens the changed element, joined to the card of the change */
   protected show(change: TranscriptChange, card: HTMLElement): void {
     this.highlight.show(change.target, change.area, card);
@@ -213,14 +236,29 @@ export class TranscriptPanel {
     // A message said now, its answer: scrolled down to what was said (the grey bubble at the top of
     // the panel, its answer under it), not further (at once: a smooth scroll would break the link
     // of the change shown right after). Found by its id: messages of a later day (the data dated
-    // for the presentation, rehearsed before) may come after it
+    // for the presentation, rehearsed before) may come after it. An answer asking a question:
+    // further if needed, its question and its answers to choose above the button to speak
     afterRenderEffect(() => {
-      const saidId = this.transcript.live().filter((message) => message.userId).at(-1)?.id;
+      const live = this.transcript.live();
+      const saidId = live.filter((message) => message.userId).at(-1)?.id;
       if (!saidId) return;
       const scroller = this.scroller()?.nativeElement;
       const last = scroller?.querySelector<HTMLElement>(`[data-message="${CSS.escape(saidId)}"]`);
       if (!scroller || !last) return;
       scroller.scrollTop += last.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+      const reply = live.at(-1);
+      if (!reply || reply.userId || !this.transcript.isProblem(reply)) return;
+      const answer = scroller.querySelector<HTMLElement>(
+        `.message:not(.message--user)[data-message="${CSS.escape(reply.id)}"]`,
+      );
+      const below = answer ? answer.getBoundingClientRect().bottom - viewBottom(scroller) : 0;
+      if (below > 0) scroller.scrollTop += below;
     });
   }
+}
+
+/** Bottom of what is seen of the transcript: above the button to speak (its scroll padding) */
+function viewBottom(scroller: HTMLElement): number {
+  const padding = parseFloat(getComputedStyle(scroller).scrollPaddingBottom) || 0;
+  return scroller.getBoundingClientRect().bottom - padding;
 }

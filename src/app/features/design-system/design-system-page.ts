@@ -284,7 +284,7 @@ export class DesignSystemPage {
     // Adds an item: a worksheet, a client, a vehicle, a field, an option, a rule, a line (the + between
     // two lines of the settings is the only other way to add)
     { key: 'outlined', cls: 'button button--outlined', lead: 'plus-circle' },
-    // Validate (vocal notes) and Load more only, always with an icon
+    // Validate (voice notes) and Load more only, always with an icon
     { key: 'subtle', cls: 'button-subtle', lead: 'mark-read' },
     // The main action of a place, alone (open the invoice of a worksheet)
     {

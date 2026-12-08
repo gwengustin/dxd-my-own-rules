@@ -52,7 +52,10 @@ export class AssistantReplyService {
     const changes = (message.changes ?? []).map((change) => this.rollback.capture(change));
     for (const change of changes) this.rollback.reapply(change);
     this.transcript.replace(id, { ...message, ...(changes.length ? { changes } : {}) });
-    if (speak) this.voice.speak(message.text);
+    if (speak) {
+      const question = message.question ? ' ' + this.transcript.localized(message.question) : '';
+      this.voice.speak(this.transcript.text(message) + question);
+    }
     if (!highlight) return;
 
     const last = changes.at(-1);
