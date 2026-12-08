@@ -116,8 +116,8 @@
     },
     "reply": {
       "text": {
-        "en": "Hours started again. On Fabrice's Kia, the front right tyre pressure still needs checking again, the wheels are tightened. Then the 120,000 km service: oil change with oil filter and drain plug washer, air and cabin air filters, brake fluid and washer fluid, and cleaning the rear brakes.",
-        "fr": "Heures relancées. Sur la Kia de Fabrice, il reste à revérifier la pression du pneu avant droit, les roues sont serrées. Puis le service des 120'000 : vidange avec filtre à huile et joint de bouchon, filtres à air et à pollen, liquide de frein et lave-glace, et le nettoyage des freins AR."
+        "en": "Hours started again. On Fabrice's Kia, the front right tyre pressure still needs checking again. Then the service: oil change with oil filter and drain plug washer, air and cabin air filters, brake fluid and washer fluid, and cleaning the rear brakes.",
+        "fr": "Heures relancées. Sur la Kia de Fabrice, il reste à revérifier la pression du pneu avant droit. Puis le service : vidange avec filtre à huile et joint de bouchon, filtres à air et à pollen, liquide de frein et lave-glace, et le nettoyage des freins AR."
       },
       "changes": [
         {
@@ -148,8 +148,8 @@
     },
     "reply": {
       "text": {
-        "en": "5W/30, 4.2 litres: that is what went in at its last service, on 20 November 2025, with the oil filter 1566.",
-        "fr": "5W/30, 4,2 litres : c'est ce qui a été mis à son dernier service, le 20.11.2025, avec le filtre à huile 1566."
+        "en": "5W/30, 4.2 litres, as at its last service.",
+        "fr": "5W/30, 4,2 litres, à son dernier service."
       },
       "show": {
         "target": {
