@@ -204,17 +204,17 @@
     }
   },
   {
-    "id": "oilDone",
+    "id": "kiaDone",
     "worksheetId": "ws-1006",
     "silent": true,
     "said": {
-      "en": "Oil change done with 4.2 litres, oil filter and drain plug washer replaced.",
-      "fr": "Vidange faite avec 4,2 litres, filtre à huile et joint de bouchon changés."
+      "en": "Oil change done with 4.2 litres, oil filter and drain plug washer replaced, and the pollen filter too.",
+      "fr": "Vidange faite avec 4,2 litres, filtre à huile et joint de bouchon changés, et le filtre d'habitacle aussi."
     },
     "reply": {
       "text": {
-        "en": "Engine oil, oil filter and drain plug washer marked as done on Fabrice's Kia worksheet.",
-        "fr": "Huile moteur, filtre à huile et joint de bouchon cochés « Fait » sur la fiche de la Kia de Fabrice."
+        "en": "Engine oil, oil filter and drain plug washer marked as done on Fabrice's Kia worksheet. “Pollen filter”: which one do you mean?",
+        "fr": "Huile moteur, filtre à huile et joint de bouchon cochés « Fait » sur la fiche de la Kia de Fabrice. « Filtre d'habitacle » : lequel ?"
       },
       "changes": [
         {
@@ -268,6 +268,109 @@
               "done": true
             }
           }
+        }
+      ],
+      "problem": true,
+      "options": [
+        {
+          "label": {
+            "en": "Cabin air filter",
+            "fr": "Filtre à pollen"
+          },
+          "reply": {
+            "en": "Cabin air filter marked as done. “Pollen filter” is saved as a synonym.",
+            "fr": "Filtre à pollen coché « Fait ». « Filtre d'habitacle » est enregistré comme synonyme."
+          },
+          "changes": [
+            {
+              "target": {
+                "type": "worksheet",
+                "id": "ws-1006"
+              },
+              "area": "line:cabinAirFilter",
+              "labelKey": "template.parts.cabinAirFilter",
+              "before": "",
+              "after": "",
+              "statusBefore": "planned",
+              "statusAfter": "done",
+              "patch": {
+                "before": {
+                  "done": false
+                },
+                "after": {
+                  "done": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "label": {
+            "en": "Air filter",
+            "fr": "Filtre à air"
+          },
+          "reply": {
+            "en": "Air filter marked as done.",
+            "fr": "Filtre à air coché « Fait »."
+          },
+          "changes": [
+            {
+              "target": {
+                "type": "worksheet",
+                "id": "ws-1006"
+              },
+              "area": "line:airFilter",
+              "labelKey": "template.parts.airFilter",
+              "before": "",
+              "after": "",
+              "statusBefore": "planned",
+              "statusAfter": "done",
+              "patch": {
+                "before": {
+                  "done": false
+                },
+                "after": {
+                  "done": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "label": {
+            "en": "Something else",
+            "fr": "Autre chose"
+          },
+          "reply": {
+            "en": "Noted in the comments of Fabrice's Kia worksheet: pollen filter changed.",
+            "fr": "Noté dans les observations de la fiche de la Kia de Fabrice : filtre d'habitacle changé."
+          },
+          "changes": [
+            {
+              "target": {
+                "type": "worksheet",
+                "id": "ws-1006"
+              },
+              "area": "comments",
+              "labelKey": "worksheet.comments",
+              "before": "{{comments}}",
+              "after": {
+                "en": "{{commentsLine}}• Pollen filter changed",
+                "fr": "{{commentsLine}}• Filtre d'habitacle changé"
+              },
+              "patch": {
+                "before": {
+                  "comments": "{{comments}}"
+                },
+                "after": {
+                  "comments": {
+                    "en": "{{commentsLine}}• Pollen filter changed",
+                    "fr": "{{commentsLine}}• Filtre d'habitacle changé"
+                  }
+                }
+              }
+            }
+          ]
         }
       ]
     }
@@ -458,88 +561,6 @@
         },
         "area": "line:chainKit"
       }
-    }
-  },
-  {
-    "id": "cabinFilter",
-    "worksheetId": "ws-1006",
-    "silent": true,
-    "said": {
-      "en": "Pollen filter changed.",
-      "fr": "Filtre d'habitacle changé."
-    },
-    "reply": {
-      "text": {
-        "en": "“Pollen filter”: do you mean the cabin air filter?",
-        "fr": "« Filtre d'habitacle » : c'est le filtre à pollen ?"
-      },
-      "problem": true,
-      "options": [
-        {
-          "label": {
-            "en": "Yes, cabin air filter",
-            "fr": "Oui, filtre à pollen"
-          },
-          "reply": {
-            "en": "Cabin air filter marked as done on Fabrice's Kia worksheet. “Pollen filter” is saved as a synonym.",
-            "fr": "Filtre à pollen coché « Fait » sur la fiche de la Kia de Fabrice. « Filtre d'habitacle » est enregistré comme synonyme."
-          },
-          "changes": [
-            {
-              "target": {
-                "type": "worksheet",
-                "id": "ws-1006"
-              },
-              "area": "line:cabinAirFilter",
-              "labelKey": "template.parts.cabinAirFilter",
-              "before": "",
-              "after": "",
-              "statusBefore": "planned",
-              "statusAfter": "done",
-              "patch": {
-                "before": {
-                  "done": false
-                },
-                "after": {
-                  "done": true
-                }
-              }
-            }
-          ]
-        },
-        {
-          "label": {
-            "en": "No, air filter",
-            "fr": "Non, filtre à air"
-          },
-          "reply": {
-            "en": "Air filter marked as done on Fabrice's Kia worksheet.",
-            "fr": "Filtre à air coché « Fait » sur la fiche de la Kia de Fabrice."
-          },
-          "changes": [
-            {
-              "target": {
-                "type": "worksheet",
-                "id": "ws-1006"
-              },
-              "area": "line:airFilter",
-              "labelKey": "template.parts.airFilter",
-              "before": "",
-              "after": "",
-              "statusBefore": "planned",
-              "statusAfter": "done",
-              "patch": {
-                "before": {
-                  "done": false
-                },
-                "after": {
-                  "done": true
-                }
-              }
-            }
-          ]
-        }
-      ]
     }
   }
 ]

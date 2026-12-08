@@ -60,6 +60,10 @@ interface DemoStep {
      * (patch.before left out), or null for a worksheet, client or item created
      */
     changes?: TranscriptChange[];
+    /**
+     * A question (part of what was said not understood), with its answers to choose: applied after
+     * the changes above, when chosen. Their patch.before is given (not read from the data)
+     */
     problem?: boolean;
     options?: TranscriptOption[];
     /** Shown once answered (default: the last change, joined to its card) */

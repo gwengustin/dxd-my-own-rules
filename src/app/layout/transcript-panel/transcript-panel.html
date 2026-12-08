@@ -108,7 +108,8 @@
                       <span></span><span></span><span></span>
                     </p>
                   }
-                  @if (problem) {
+                  <!-- Nothing done (only a question, no changes): said above the answer -->
+                  @if (problem && !message.changes?.length) {
                     <p class="message__no-action text-small text-strong">
                       <app-icon name="close" />
                       {{ 'transcript.noAction' | translate }}
@@ -117,8 +118,12 @@
                   @if (!message.pending) {
                     <p>{{ transcript.text(message) }}</p>
                   }
-                  <!-- Not understood: the two most likely answers (what they change is applied), or
-                       just marked as read -->
+                  <!-- What was changed: click to open the worksheet / invoice on that element -->
+                  @for (change of message.changes ?? []; track $index) {
+                    <app-transcript-change [attr.data-change]="message.id + '/' + $index" [change]="change" (show)="show(change, $event)" />
+                  }
+                  <!-- Not understood (all or part of it, after what was done): the most likely
+                       answers (what they change is applied), or just marked as read -->
                   @if (problem) {
                     <div class="message__answers">
                       @for (option of message.options ?? []; track $index) {
@@ -131,10 +136,6 @@
                         {{ 'transcript.validate' | translate }}
                       </button>
                     </div>
-                  }
-                  <!-- What was changed: click to open the worksheet / invoice on that element -->
-                  @for (change of message.changes ?? []; track $index) {
-                    <app-transcript-change [attr.data-change]="message.id + '/' + $index" [change]="change" (show)="show(change, $event)" />
                   }
                   <!-- The answer chosen: what was then done -->
                   @if (choice) {

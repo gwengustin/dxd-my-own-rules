@@ -113,7 +113,7 @@ The **Speak** button of the *Vocal notes* panel works in three ways:
 
 `?demo` is kept for the tab (reload = the demo starts again from its data); `?demo=off` ends it.
 `?demo=end` opens the app as it is at the end of the presentation: every step played at once
-(nothing listened to, read aloud or shown; the pollen filter question answered "Yes"), then the
+(nothing listened to, read aloud or shown; the pollen filter question answered "Cabin air filter"), then the
 demo ends and **Speak** works as above (live voice on this computer, the prototype message online).
 
 **Links** (after `npm start`):
