@@ -55,6 +55,20 @@
   color: var(--color-grey-dark);
 }
 
+// Only something added: + beside what was added (wrapping in its own column), at its first line
+.change__values--added {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+
+  > app-icon {
+    flex: none;
+  }
+
+  .change__after {
+    min-width: 0;
+  }
+}
+
 // Previous value struck through, new value emphasised; multi-line values keep their lines
 .change__before,
 .change__after {

@@ -45,6 +45,7 @@ const MATERIAL_SYMBOLS = {
   menu: 'menu',
   mic: 'mic',
   voice: 'record_voice_over',
+  plus: 'add',
   'plus-circle': 'add_circle',
   'right-panel-close': 'menu_open',
   search: 'search',

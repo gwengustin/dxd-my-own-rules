@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { NgTemplateOutlet } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Icon } from '../../shared/icon/icon';
-import { TranscriptChange } from '../../core/models/transcript.model';
+import { LineStatus, TranscriptChange } from '../../core/models/transcript.model';
 import { WorksheetStore } from '../../core/services/worksheet.store';
 import { InvoiceStore } from '../../core/services/invoice.store';
 import { ClientService } from '../../core/services/client.service';
@@ -10,7 +10,8 @@ import { ChangeState, TranscriptRollbackService } from '../../core/services/tran
 
 /**
  * One change of an assistant answer in the transcript: the worksheet or invoice, the field or
- * line, previous → new value (Planned / Done with a check of the final status colour). The card
+ * line, previous → new value (Planned / Done with a check of the final status colour); only
+ * something added (a value where there was none, lines added to a text): + what was added. The card
  * takes the background of the line once changed; clicking it shows the changed element.
  * A small button in its bottom right corner rolls the change back, then applies it again.
  */
@@ -33,6 +34,19 @@ export class TranscriptChangeCard {
 
   /** Applied / rolled back… (null: no rollback button) */
   protected readonly state = computed<ChangeState | null>(() => this.rollback.state(this.change()));
+
+  /**
+   * Only something added: nothing before (a new item, client, worksheet, a line planned), or, the
+   * status not moving, a value where there was none (a note) or lines added after the text
+   * (comments, hours); what was added (its text, the new status), else null
+   */
+  protected readonly added = computed<{ text: string; status: LineStatus | null } | null>(() => {
+    const { before, after, statusBefore, statusAfter } = this.change();
+    if (!before && !statusBefore) return after || statusAfter ? { text: after, status: statusAfter ?? null } : null;
+    if (statusBefore !== statusAfter) return null;
+    if (!before) return after ? { text: after, status: null } : null;
+    return after.startsWith(`${before}\n`) ? { text: after.slice(before.length + 1), status: null } : null;
+  });
 
   /** Planned / Done shown by the card: the previous one once rolled back */
   protected readonly status = computed(() =>

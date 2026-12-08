@@ -303,6 +303,8 @@ export class DesignSystemPage {
     return [
       { target, area: '', labelKey: 'worksheet.kilometers', before: "61'000", after: "61'240" },
       { target, area: '', labelKey: lineKey, before: '', after: '', statusBefore: 'planned', statusAfter: 'done' },
+      // Only something added: + what was added
+      { target, area: 'date', labelKey: 'transcript.newWorksheet', before: '', after: '11.12.2026' },
     ];
   });
 

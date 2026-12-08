@@ -20,33 +20,48 @@
     <span class="change__target text-small">{{ target.key | translate: target.params }}</span>
   </span>
   <span class="change__field text-strong">{{ change().labelKey | translate }}</span>
-  <span class="change__values">
-    <span class="change__before" [attr.aria-label]="'transcript.before' | translate">
-      <ng-container
-        *ngTemplateOutlet="
-          value;
-          context: {
-            text: showText ? change().before : '',
-            status: showStatus ? change().statusBefore : null,
-            final: false
-          }
-        "
-      />
+  <!-- Only something added (nothing struck through, no "empty"): + what was added; a line planned
+       or done from nothing, only its status with its check -->
+  @if (added(); as addition) {
+    <span class="change__values change__values--added">
+      @if (!addition.status) {
+        <app-icon name="plus" aria-hidden="true" />
+      }
+      <span class="change__after" [attr.aria-label]="'transcript.added' | translate">
+        <ng-container
+          *ngTemplateOutlet="value; context: { text: addition.text, status: addition.status, final: true }"
+        />
+      </span>
     </span>
-    <app-icon name="chevron-right" aria-hidden="true" />
-    <span class="change__after" [attr.aria-label]="'transcript.after' | translate">
-      <ng-container
-        *ngTemplateOutlet="
-          value;
-          context: {
-            text: showText ? change().after : '',
-            status: showStatus ? change().statusAfter : null,
-            final: true
-          }
-        "
-      />
+  } @else {
+    <span class="change__values">
+      <span class="change__before" [attr.aria-label]="'transcript.before' | translate">
+        <ng-container
+          *ngTemplateOutlet="
+            value;
+            context: {
+              text: showText ? change().before : '',
+              status: showStatus ? change().statusBefore : null,
+              final: false
+            }
+          "
+        />
+      </span>
+      <app-icon name="chevron-right" aria-hidden="true" />
+      <span class="change__after" [attr.aria-label]="'transcript.after' | translate">
+        <ng-container
+          *ngTemplateOutlet="
+            value;
+            context: {
+              text: showText ? change().after : '',
+              status: showStatus ? change().statusAfter : null,
+              final: true
+            }
+          "
+        />
+      </span>
     </span>
-  </span>
+  }
 </button>
 
 <!-- Bottom right of the card (not inside it: a button cannot hold another one): rolls the change

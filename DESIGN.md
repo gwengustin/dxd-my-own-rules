@@ -136,6 +136,11 @@ A grey link (FluidLinkService) joins the **selected item** to **where it is show
 | Settings: lines | line of the preview | its editor (framed), which stays in view while the preview scrolls |
 | Settings: rules | card of the rule (the list stays in view) | the rule (framed) |
 
+**Change card** (an answer of the vocal notes): the old value struck through → the new one; when
+something is only added (a value where there was none, lines added to a text), `+` and only what
+was added, nothing struck through and no "empty"; a line planned or done from nothing, only its
+status with its check (no `+`).
+
 **Vocal note change** (a family of its own, not a selection): the change card and the element it
 changed, which gets a dark strong border; the link goes in an S and breaks at the next click, or
 as soon as one of them moves.
