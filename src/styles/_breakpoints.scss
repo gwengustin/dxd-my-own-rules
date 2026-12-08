@@ -8,6 +8,7 @@ $width-xs: 480px; // very narrow area: the parts of a row wrap
 $width-sm: 640px; // narrow (phone width): lines and tables stack, one tile per row
 $width-md: 900px; // medium: two columns become one
 $width-lg: 1200px; // desktop: the side panels sit next to the work area
+$width-xl: 1400px; // wide: seven cells at least on the left of the column of a page (page-column)
 
 $mobile-max: $width-sm - 1px; // phones
 $tablet-max: $width-lg - 1px; // tablets & small laptops: side panels overlay the work area

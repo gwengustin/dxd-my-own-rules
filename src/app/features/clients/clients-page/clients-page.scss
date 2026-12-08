@@ -1,17 +1,20 @@
 @use 'breakpoints' as bp;
 @use 'fillet';
+@use 'page-column';
 
 // The page is only a wrapper: the shared layout is the element that fills the screen
 :host {
   display: contents;
 }
 
-// The page: global .page-content (styles.scss), a cell on each side like the worksheet (room for
-// the band of the client); an archived client: its notice, then the client right under it
+// The page: global .page-content (styles.scss), its column placed like the worksheet (page-column:
+// on the grid, at the same place, room on its left for the band of the client); an archived
+// client: its notice, then the client right under it
 .page-content {
+  @include page-column.page-column;
   gap: var(--space-200);
-  max-width: calc(var(--page-max-width) + 2 * var(--space-800));
-  padding-inline: var(--space-800);
+  max-width: none;
+  margin-inline: 0;
 }
 
 // The client: its details, vehicles, worksheets and invoices, a cell apart. With the side panel

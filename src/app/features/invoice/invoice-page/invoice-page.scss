@@ -1,16 +1,20 @@
 @use 'breakpoints' as bp;
+@use 'page-column';
 
 // The page is only a wrapper: the shared layout is the element that fills the screen
 :host {
   display: contents;
 }
 
-// Its parts a cell apart, one cell above them, like the other pages (global .page-content)
+// Its parts a cell apart, one cell above them, like the other pages (global .page-content); the
+// invoice in the column of the page, at the same place as the worksheet and the client
+// (page-column)
 .content {
+  @include page-column.page-column;
   display: flex;
   flex-direction: column;
   gap: var(--space-800);
-  padding: var(--space-800) var(--space-400) var(--page-bottom-space);
+  padding-block: var(--space-800) var(--page-bottom-space);
 
   // On paper the page margins are enough (no blank page from the space under the content)
   @media print {
@@ -18,20 +22,15 @@
   }
 }
 
-// The invoice centred; on its left (while billing) the hours of the worksheet, at most six cells
-// wide, at the height of the labour lines, then held in the middle of the work area as the page
-// scrolls. Too narrow for that: above it
+// The invoice in the column of the page; on its left (while billing) the hours of the worksheet,
+// six cells wide, in the space on the left of the column (seven cells at least there), at the
+// height of the labour lines, then held in the middle of the work area as the page scrolls. Less
+// room on the left: above the invoice
 .sheet {
   display: grid;
-  // The left column takes at least the width of the hours (six cells) from the room on the right
-  // when the centred invoice leaves it less: the invoice then moves right
-  grid-template-columns:
-    minmax(
-      max(0px, min(6 * var(--cell-size), 100% - var(--page-max-width) - 2 * var(--space-400))),
-      1fr
-    )
-    minmax(0, var(--page-max-width))
-    minmax(0, 1fr);
+  // The column of the hours in the space on the left of the column of the page
+  grid-template-columns: calc(6 * var(--cell-size)) minmax(0, 1fr);
+  margin-left: calc(-6 * var(--cell-size) - var(--space-400));
   align-items: start;
   gap: var(--space-400);
 
@@ -40,15 +39,16 @@
     grid-row: 1;
   }
 
-  // Desktop width: about three cells left on each side of the invoice (28 cells)
-  @include bp.area-below(bp.$width-lg) {
+  @include bp.area-below(bp.$width-xl) {
     display: flex;
     flex-direction: column;
     align-items: stretch;
+    margin-left: 0;
   }
 
   @media print {
     display: block;
+    margin-left: 0;
   }
 }
 
@@ -72,7 +72,7 @@
   border: var(--stroke-border) solid var(--color-grey);
   border-radius: var(--radius-200);
 
-  @include bp.area-below(bp.$width-lg) {
+  @include bp.area-below(bp.$width-xl) {
     position: static;
     margin-top: 0;
     width: 100%;

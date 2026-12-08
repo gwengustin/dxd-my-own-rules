@@ -15,6 +15,10 @@ Sources: tokens in `src/styles/_tokens.scss`, shared styles in `src/styles.scss`
   with `appSnap` (SnapToGrid).
 - A control is two cells high (`--control-height`); a field inside a row, one cell
   (`--control-height-inline`).
+- The column of a page (worksheet, client, invoice) is placed by one mixin (`page-column`): at most
+  28 cells, in whole cells, centred with whole cells on its left. It starts at the same place on
+  every page; its grey band (worksheet, client) goes in the space on its left, and so do the hours
+  beside an invoice, when that space is seven cells at least (else above it).
 - Everything is a pill: rounded by one cell (`--radius-200`). Only small marks inside a control are
   square (`--radius-100`), only real circles are `--radius-circle`.
 - Pills that touch share one line (`shared-border` mixin): fields of a form, lines of a worksheet,
