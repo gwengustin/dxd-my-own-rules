@@ -11,11 +11,12 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Icon, IconName } from '../icon/icon';
 import { Clearable } from '../clearable/clearable';
 import { VehicleLogo } from '../vehicle-logo/vehicle-logo';
+import { SiteLogo } from '../site-logo/site-logo';
 import { Dropdown } from '../dropdown/dropdown';
 import { PanelResize } from '../panel-resize/panel-resize';
 import { SnapToGrid } from '../snap-to-grid/snap-to-grid';
@@ -52,6 +53,20 @@ export interface VehicleCard {
   chip?: { status: InvoiceShownStatus; labelKey: string };
   /** Also found by the search but not shown (e.g. the number of an invoice) */
   keywords?: string;
+  /**
+   * A website (a supplier): the card is a link opening it in a new tab, the logo of the site in
+   * front (unless `icon`); never selected
+   */
+  href?: string;
+  /** Its menu (the "⋮" button at its end, e.g. edit / delete a supplier): none when empty */
+  actions?: CardAction[];
+}
+
+/** An action of the menu of a card */
+export interface CardAction {
+  id: string;
+  icon: IconName;
+  labelKey: string;
 }
 
 export interface CardBadge {
@@ -79,11 +94,12 @@ export interface VehicleCardGroup {
 
 /**
  * Left side panel listing vehicle cards by group, with a search ("Left sidebar" component set
- * of the Figma file: Default / selected card / Closed). Used for worksheets and invoices.
+ * of the Figma file: Default / selected card / Closed). Used for worksheets, invoices, clients and
+ * the suppliers of the shopping list (cards that are links to their website).
  */
 @Component({
   selector: 'app-vehicle-sidebar',
-  imports: [TopLayer, DatePipe, TranslatePipe, Icon, Clearable, VehicleLogo, Dropdown, PanelResize, SnapToGrid],
+  imports: [TopLayer, DatePipe, NgTemplateOutlet, TranslatePipe, Icon, Clearable, VehicleLogo, SiteLogo, Dropdown, PanelResize, SnapToGrid],
   templateUrl: './vehicle-sidebar.html',
   styleUrl: './vehicle-sidebar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -113,7 +129,12 @@ export class VehicleSidebar {
   readonly sortOptions = input<SortOption[]>([]);
   readonly sort = model<string | null>(null);
 
+  /** Name of the "⋮" button of the cards that have a menu (e.g. "Actions of the supplier") */
+  readonly actionsKey = input('common.actions');
+
   readonly selectCard = output<string>();
+  /** An action chosen in the menu of a card */
+  readonly cardAction = output<{ cardId: string; action: string }>();
   readonly create = output<void>();
   readonly openChange = output<boolean>();
   /** The panel starts to slide out (closing): what is joined to it lets go and goes with it */

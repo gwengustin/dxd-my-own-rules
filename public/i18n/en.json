@@ -30,6 +30,8 @@
     "sortBy": "Sort by",
     "save": "Save",
     "loadMore": "Load more",
+    "actions": "Actions",
+    "openInNewTab": "Open in a new tab",
     "resizePanel": "Drag to resize the panel (double click: default width)"
   },
   "worksheets": {
@@ -399,6 +401,20 @@
     "preview": "Preview",
     "addLine": "Add a line here"
   },
+  "suppliers": {
+    "title": "Suppliers",
+    "search": "Search suppliers",
+    "empty": "No supplier",
+    "new": "New supplier",
+    "name": "Name",
+    "website": "Website",
+    "actions": "Actions of the supplier",
+    "edit": "Edit",
+    "editTitle": "Edit the supplier",
+    "delete": "Delete",
+    "deleteTitle": "Delete the supplier?",
+    "deleteMessage": "The supplier \"{{name}}\" will be deleted. You can still undo it (Ctrl+Z)."
+  },
   "shoppingList": {
     "toOrder": "To order",
     "ordered": "Ordered",
@@ -534,7 +550,7 @@
       "linesUsage": "Worksheets and shopping list.",
       "vehicleTilesUsage": "Checked: its worksheets and invoices are shown.",
       "listRowsUsage": "Under a plain title; a click opens the item.",
-      "sideCardsUsage": "Two lines: what it is, where it stands.",
+      "sideCardsUsage": "Two lines: what it is, where it stands. A supplier opens its site in a new tab, with its logo in colour; never selected. Its ⋮ menu: edit, delete.",
       "radioUsage": "One choice. In a line, clicking it again clears it.",
       "segmented": "Segmented control",
       "combobox": "List with suggestions",
@@ -593,7 +609,7 @@
       "icon-size-small": "In a field, a chip, a badge.",
       "icon-size-medium": "In a button, a menu, a link.",
       "icon-size-large": "Alone in a main button.",
-      "icon-size-xlarge": "Picture of an item: vehicle, client.",
+      "icon-size-xlarge": "Picture of an item: vehicle, client, supplier.",
       "field-button-size": "Button inside a field (clear, hide, delete) and arrow of a list.",
       "dropdown-max-height": "Long lists of choices scroll beyond this height (combobox, choices of a rule).",
       "panel-width": "Width of an open side panel (worksheets, voice notes).",
@@ -617,6 +633,7 @@
       "add": "Add",
       "withStatus": "With amount and status",
       "withChip": "With a status",
+      "link": "Link to a site",
       "listening": "Listening",
       "fileOver": "File over it"
     },
@@ -661,6 +678,7 @@
       "send": "Send the invoice",
       "settings": "Settings",
       "sort": "Sort",
+      "store": "Supplier whose logo cannot be loaded",
       "tool": "Worksheet",
       "transcript": "Voice notes",
       "upload": "Add a photo",

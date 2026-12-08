@@ -97,7 +97,17 @@ Sources: tokens in `src/styles/_tokens.scss`, shared styles in `src/styles.scss`
 
 Google Material Symbols (Outlined). One size per use: small inside a field, a chip or a badge
 (both icons of the date filter chip); medium in a button, a menu, a link, the chevrons; large alone
-in a main (black) icon button; extra large for the picture of an item (vehicle logo, client).
+in a main (black) icon button; extra large for the picture of an item (vehicle logo, client, the
+logo of a supplier's site). The logo of a site keeps its own colours, the only picture that is not
+in the text colour: it is how the mechanic recognises the site.
+
+## Side panel cards
+
+A card shows an item on the page, selected while it is shown (grey, joined by a grey link). A card
+that opens a website (a supplier on the shopping list) is a link instead: the site opens in a new
+tab, the card is never selected and has no grey link; the logo of the site in front, its address
+under the name. Its actions (edit, delete) are in a "⋮" menu of one cell at its end, like the menu
+of a vehicle row (`.side-card-item`: the button sits beside the link, never inside it).
 
 ## Menus
 

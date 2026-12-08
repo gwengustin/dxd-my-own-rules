@@ -1,4 +1,19 @@
-<app-panels-layout [withSidebar]="false">
+<app-panels-layout #layout>
+  <!-- The suppliers: a card opens its site in a new tab; its menu edits or deletes it -->
+  <app-vehicle-sidebar
+    sidebar
+    titleKey="suppliers.title"
+    searchKey="suppliers.search"
+    emptyKey="suppliers.empty"
+    newLabelKey="suppliers.new"
+    actionsKey="suppliers.actions"
+    [groups]="supplierCards()"
+    [open]="layout.sidebarOpen()"
+    (openChange)="layout.sidebarOpen.set($event)"
+    (create)="supplierDialog.set('new')"
+    (cardAction)="supplierAction($event)"
+  />
+
   <div class="page-content">
     <h1 class="visually-hidden">{{ 'nav.shoppingList' | translate }}</h1>
 
@@ -103,6 +118,26 @@
       (vehicleChange)="clients.updateVehicle(open.client.id, open.vehicle.id, $event)"
       (renamed)="worksheets.renameVehicle(open.client.id, $event.from, $event.to)"
       (closed)="openVehicle.set(null)"
+    />
+  }
+
+  @if (supplierDialog()) {
+    <app-supplier-dialog
+      [supplier]="editedSupplier()"
+      (saved)="saveSupplier($event)"
+      (closed)="supplierDialog.set(null)"
+    />
+  }
+
+  @if (supplierToDelete(); as supplier) {
+    <app-confirm-dialog
+      titleKey="suppliers.deleteTitle"
+      messageKey="suppliers.deleteMessage"
+      [params]="{ name: supplier.name }"
+      confirmKey="suppliers.delete"
+      [danger]="true"
+      (confirmed)="suppliers.remove(supplier.id); supplierToDelete.set(null)"
+      (cancelled)="supplierToDelete.set(null)"
     />
   }
 

@@ -14,6 +14,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { DesignToken, DesignTokensService } from '../../core/services/design-tokens.service';
 import { ICON_NAMES, Icon, IconName, IconSize } from '../../shared/icon/icon';
 import { VehicleLogo } from '../../shared/vehicle-logo/vehicle-logo';
+import { SiteLogo } from '../../shared/site-logo/site-logo';
 import { VehicleRow } from '../../shared/vehicle-row/vehicle-row';
 import { AutoGrow } from '../../shared/auto-grow/auto-grow';
 import { Combobox } from '../../shared/combobox/combobox';
@@ -229,6 +230,7 @@ const DEV_ICONS: IconName[] = ['grid', 'grid-off'];
     TranslatePipe,
     Icon,
     VehicleLogo,
+    SiteLogo,
     Combobox,
     Clearable,
     HideableField,

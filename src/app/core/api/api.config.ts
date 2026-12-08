@@ -18,6 +18,7 @@ export const API_ENDPOINTS = {
   worksheets: 'worksheets.json',
   transcripts: 'transcripts.json',
   shoppingList: 'shopping-list.json',
+  suppliers: 'suppliers.json',
   invoices: 'invoices.json',
   company: 'company.json',
   demoScript: 'demo-script.json',

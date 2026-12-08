@@ -107,64 +107,43 @@
             </h3>
           }
           @for (card of group.expanded ? group.cards : []; track card.id) {
-            <button
-              type="button"
-              class="side-card"
-              appSnap
-              [class.side-card--done]="card.done"
-              [class.side-card--selected]="card.id === selectedId()"
-              [attr.aria-current]="card.id === selectedId() ? 'true' : null"
-              (click)="selectCard.emit(card.id)"
-            >
-              <!-- A card without vehicle (e.g. a client) shows its own icon -->
-              @if (card.icon; as icon) {
-                <app-icon [name]="icon" size="xlarge" />
-              } @else {
-                <app-vehicle-logo [vehicle]="card.vehicle" [lifted]="!!card.lifted" />
-              }
-              <!-- Two rows: what it is, then where it stands (date + chip, counts, or else the
-                   second line) -->
-              <span class="side-card__body">
-                <span class="side-card__head">
-                  @if (card.flagKey; as flagKey) {
-                    <span class="flag-dot" role="img" [attr.aria-label]="flagKey | translate" [attr.title]="flagKey | translate"></span>
-                  }
-                  <span class="side-card__title">
-                    @if (card.title) {
-                      {{ card.title }}
-                    } @else if (card.vehicle || card.client) {
-                      {{ card.vehicle }}@if (card.vehicle && card.client) { - }{{ card.client }}
-                    } @else {
-                      {{ untitledKey() | translate }}
-                    }
-                  </span>
-                </span>
-                @if (card.chip || card.date || card.badges?.length || card.subtitle) {
-                  <span class="side-card__meta">
-                    @if (card.date) {
-                      <span class="side-card__date">{{ card.date | date: 'dd.MM.yyyy' }}</span>
-                    }
-                    @if (card.chip; as chip) {
-                      <span class="status-chip status-chip--{{ chip.status }}">{{ chip.labelKey | translate }}</span>
-                    }
-                    @if (card.badges?.length) {
-                      @for (badge of card.badges; track badge.labelKey) {
-                        <span
-                          class="count-badge count-badge--{{ badge.tone }}"
-                          [attr.title]="badge.labelKey | translate: { count: badge.count }"
-                          [attr.aria-label]="badge.labelKey | translate: { count: badge.count }"
+            @if (card.actions?.length) {
+              <!-- A card with its menu: the "⋮" button over its end (a button cannot be inside the
+                   link or the button of the card) -->
+              <div class="side-card-item">
+                <ng-container *ngTemplateOutlet="cardElement; context: { $implicit: card }" />
+                <div class="side-card__more" appDropdown #menu="appDropdown">
+                  <button
+                    type="button"
+                    class="icon-button icon-button--inline"
+                    aria-haspopup="menu"
+                    [attr.aria-expanded]="menu.open()"
+                    [attr.aria-label]="actionsKey() | translate"
+                    [attr.title]="actionsKey() | translate"
+                    (click)="menu.toggle()"
+                  >
+                    <app-icon name="more" />
+                  </button>
+                  @if (menu.open()) {
+                    <div appTopLayer class="dropdown-menu" role="menu">
+                      @for (action of card.actions; track action.id) {
+                        <button
+                          type="button"
+                          role="menuitem"
+                          class="dropdown-menu__item"
+                          (click)="menu.close(); cardAction.emit({ cardId: card.id, action: action.id })"
                         >
-                          <app-icon [name]="badge.icon" size="small" />
-                          {{ badge.count }}
-                        </span>
+                          <app-icon [name]="action.icon" />
+                          {{ action.labelKey | translate }}
+                        </button>
                       }
-                    } @else if (card.subtitle && !card.chip && !card.date) {
-                      <span class="side-card__subtitle">{{ card.subtitle }}</span>
-                    }
-                  </span>
-                }
-              </span>
-            </button>
+                    </div>
+                  }
+                </div>
+              </div>
+            } @else {
+              <ng-container *ngTemplateOutlet="cardElement; context: { $implicit: card }" />
+            }
           }
         </section>
       } @empty {
@@ -179,3 +158,85 @@
     <span class="visually-hidden">{{ titleKey() | translate }}</span>
   </button>
 }
+
+<!-- The card: a link to a website (a supplier), else a button showing its item -->
+<ng-template #cardElement let-card>
+  @if (card.href) {
+    <!-- A website (a supplier): opened in a new tab, never selected -->
+    <a
+      class="side-card"
+      appSnap
+      target="_blank"
+      rel="noopener noreferrer"
+      [href]="card.href"
+      [attr.title]="'common.openInNewTab' | translate"
+    >
+      <ng-container *ngTemplateOutlet="cardContent; context: { $implicit: card }" />
+    </a>
+  } @else {
+    <button
+      type="button"
+      class="side-card"
+      appSnap
+      [class.side-card--done]="card.done"
+      [class.side-card--selected]="card.id === selectedId()"
+      [attr.aria-current]="card.id === selectedId() ? 'true' : null"
+      (click)="selectCard.emit(card.id)"
+    >
+      <ng-container *ngTemplateOutlet="cardContent; context: { $implicit: card }" />
+    </button>
+  }
+</ng-template>
+
+<!-- What a card shows: its picture, then two rows: what it is, then where it stands (date + chip,
+     counts, or else the second line) -->
+<ng-template #cardContent let-card>
+  <!-- A card without vehicle shows its own icon (a client), or the logo of its site (a supplier) -->
+  @if (card.icon; as icon) {
+    <app-icon [name]="icon" size="xlarge" />
+  } @else if (card.href) {
+    <app-site-logo [url]="card.href" />
+  } @else {
+    <app-vehicle-logo [vehicle]="card.vehicle" [lifted]="!!card.lifted" />
+  }
+  <span class="side-card__body">
+    <span class="side-card__head">
+      @if (card.flagKey; as flagKey) {
+        <span class="flag-dot" role="img" [attr.aria-label]="flagKey | translate" [attr.title]="flagKey | translate"></span>
+      }
+      <span class="side-card__title">
+        @if (card.title) {
+          {{ card.title }}
+        } @else if (card.vehicle || card.client) {
+          {{ card.vehicle }}@if (card.vehicle && card.client) { - }{{ card.client }}
+        } @else {
+          {{ untitledKey() | translate }}
+        }
+      </span>
+    </span>
+    @if (card.chip || card.date || card.badges?.length || card.subtitle) {
+      <span class="side-card__meta">
+        @if (card.date) {
+          <span class="side-card__date">{{ card.date | date: 'dd.MM.yyyy' }}</span>
+        }
+        @if (card.chip; as chip) {
+          <span class="status-chip status-chip--{{ chip.status }}">{{ chip.labelKey | translate }}</span>
+        }
+        @if (card.badges?.length) {
+          @for (badge of card.badges; track badge.labelKey) {
+            <span
+              class="count-badge count-badge--{{ badge.tone }}"
+              [attr.title]="badge.labelKey | translate: { count: badge.count }"
+              [attr.aria-label]="badge.labelKey | translate: { count: badge.count }"
+            >
+              <app-icon [name]="badge.icon" size="small" />
+              {{ badge.count }}
+            </span>
+          }
+        } @else if (card.subtitle && !card.chip && !card.date) {
+          <span class="side-card__subtitle">{{ card.subtitle }}</span>
+        }
+      </span>
+    }
+  </span>
+</ng-template>

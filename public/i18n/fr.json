@@ -30,6 +30,8 @@
     "sortBy": "Trier par",
     "save": "Enregistrer",
     "loadMore": "Charger plus",
+    "actions": "Actions",
+    "openInNewTab": "Ouvrir dans un nouvel onglet",
     "resizePanel": "Glisser pour redimensionner le panneau (double clic : largeur par défaut)"
   },
   "worksheets": {
@@ -391,6 +393,20 @@
     "preview": "Aperçu",
     "addLine": "Ajouter une ligne ici"
   },
+  "suppliers": {
+    "title": "Fournisseurs",
+    "search": "Rechercher dans les fournisseurs",
+    "empty": "Aucun fournisseur",
+    "new": "Nouveau fournisseur",
+    "name": "Nom",
+    "website": "Site web",
+    "actions": "Actions du fournisseur",
+    "edit": "Modifier",
+    "editTitle": "Modifier le fournisseur",
+    "delete": "Supprimer",
+    "deleteTitle": "Supprimer le fournisseur ?",
+    "deleteMessage": "Le fournisseur « {{name}} » sera supprimé. Vous pourrez encore l’annuler (Ctrl+Z)."
+  },
   "shoppingList": {
     "toOrder": "À commander",
     "ordered": "Commandé",
@@ -526,7 +542,7 @@
       "linesUsage": "Fiches et liste d’achats.",
       "vehicleTilesUsage": "Coché : ses fiches et factures sont affichées.",
       "listRowsUsage": "Sous un titre simple ; un clic ouvre l’élément.",
-      "sideCardsUsage": "Deux lignes : ce que c’est, où il en est.",
+      "sideCardsUsage": "Deux lignes : ce que c’est, où il en est. Un fournisseur ouvre son site dans un nouvel onglet, avec son logo en couleur ; jamais sélectionné. Son menu ⋮ : modifier, supprimer.",
       "radioUsage": "Un choix. Dans une ligne, recliquer l’efface.",
       "segmented": "Contrôle segmenté",
       "combobox": "Liste avec suggestions",
@@ -585,7 +601,7 @@
       "icon-size-small": "Dans un champ, une puce, un badge.",
       "icon-size-medium": "Dans un bouton, un menu, un lien.",
       "icon-size-large": "Seule dans un bouton principal.",
-      "icon-size-xlarge": "Image d’un élément : véhicule, client.",
+      "icon-size-xlarge": "Image d’un élément : véhicule, client, fournisseur.",
       "field-button-size": "Bouton dans un champ (effacer, masquer, supprimer) et flèche d’une liste.",
       "dropdown-max-height": "Les longues listes de choix défilent au-delà de cette hauteur (liste déroulante, choix d’une règle).",
       "panel-width": "Largeur d’un panneau latéral ouvert (fiches, notes vocales).",
@@ -609,6 +625,7 @@
       "add": "Ajouter",
       "withStatus": "Avec montant et statut",
       "withChip": "Avec un statut",
+      "link": "Lien vers un site",
       "listening": "À l’écoute",
       "fileOver": "Fichier au-dessus"
     },
@@ -653,6 +670,7 @@
       "send": "Envoyer la facture",
       "settings": "Réglages",
       "sort": "Trier",
+      "store": "Fournisseur dont le logo ne peut pas être chargé",
       "tool": "Fiche de travail",
       "transcript": "Notes vocales",
       "upload": "Ajouter une photo",

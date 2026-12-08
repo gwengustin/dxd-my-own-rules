@@ -1033,6 +1033,8 @@ button {
   padding: calc(var(--card-padding-block) + var(--snap-y-start, 0px)) var(--space-400)
     calc(var(--card-padding-block) + var(--snap-y-end, 0px));
   text-align: left;
+  // A card that is a link (a supplier's website): not underlined
+  text-decoration: none;
   background: var(--color-white);
   // Cards touching each other share one line (see shared-border)
   border: var(--stroke-border) solid;
@@ -1118,6 +1120,31 @@ button {
 .side-card__date {
   color: var(--color-grey-dark);
   white-space: nowrap;
+}
+
+// A card with its menu (a supplier: edit / delete): the "⋮" button of one cell over the end of the
+// card, where a row has it (.vehicle-row__more); the text of the card stops before it
+.side-card-item {
+  position: relative;
+
+  > .side-card {
+    padding-right: calc(var(--space-400) + var(--control-height-inline) + var(--space-200));
+  }
+
+  // The pointer on its button is still on the card
+  &:hover > .side-card {
+    background: var(--color-grey-lighter);
+  }
+}
+
+// Inside the item: over .dropdown (its menu), which is relative
+.side-card-item > .side-card__more {
+  position: absolute;
+  top: 50%;
+  right: var(--space-400);
+  // Over the card and its line (a strong line on focus is z-index 1)
+  z-index: 2;
+  transform: translateY(-50%);
 }
 
 // Leave room for the clear (cross) button of <app-clearable>

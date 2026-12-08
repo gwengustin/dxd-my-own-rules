@@ -21,7 +21,7 @@ import { PanelWidthService } from '../../core/services/panel-width.service';
 import { isDesktop } from '../../core/utils/breakpoints';
 
 /**
- * Page layout shared by the worksheet and invoice pages:
+ * Page layout shared by the pages (worksheets, invoices, clients, shopping list):
  * left side panel (projected with the `sidebar` attribute) | work area (other content) |
  * transcript panel (common to the whole app).
  *
@@ -56,7 +56,7 @@ export class PanelsLayout {
 
   /** The transcript panel on the right (not on every page) */
   readonly withTranscript = input(true);
-  /** The side panel on the left (a page without a list, e.g. the shopping list, has none) */
+  /** The side panel on the left (a page without a list has none) */
   readonly withSidebar = input(true);
 
   /** Below the desktop width the side panels overlay the work area */

@@ -18,8 +18,11 @@
   border-radius: 0 var(--radius-200) var(--radius-200);
   background: var(--color-grey-dark);
   // The white tab of the current page stays inside (its foot on the ends, its white edge under the
-  // header: not over the top line of a search under it)
+  // header: not over the top line of a search under it). Its 1px of white around it is kept: on
+  // the round end of the menu (the last page shown), the dark ground does not show as a thin line
+  // along the tab
   overflow: clip;
+  overflow-clip-margin: 1px;
 
   // The links show the ground (darker on hover), in white; the current page is shown by the
   // white pill over them

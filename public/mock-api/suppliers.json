@@ -1,0 +1,8 @@
+[
+  { "id": "supplier-1", "name": "ESA", "url": "https://www.esa.ch/" },
+  { "id": "supplier-2", "name": "Derendinger", "url": "https://www.derendinger.ch/" },
+  { "id": "supplier-3", "name": "Technomag", "url": "https://www.technomag.ch/" },
+  { "id": "supplier-4", "name": "Würth", "url": "https://www.wuerth.ag/" },
+  { "id": "supplier-5", "name": "Motorex", "url": "https://www.motorex.com/" },
+  { "id": "supplier-6", "name": "Hostettler", "url": "https://www.hostettler.ch/" }
+]
