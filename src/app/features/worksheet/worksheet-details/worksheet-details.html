@@ -125,11 +125,10 @@
 <div class="aside">
   <ng-content select="[actions]" />
 
-  <figure class="damage">
-    <!-- A grey link (FluidLinkService) passes over the picture, not under it -->
+  <!-- A grey link (FluidLinkService) passes over the diagram and its legend, not under them -->
+  <figure class="damage" data-link-over>
     <div
       class="damage__diagram"
-      data-link-over
       [class.damage__diagram--placing]="activeDamage() && !locked()"
       (click)="placeDamage($event)"
     >

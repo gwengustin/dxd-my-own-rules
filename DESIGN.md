@@ -123,7 +123,7 @@ A grey link (FluidLinkService) joins the **selected item** to **where it is show
   down, on the side of the item (the top of an invoice taller than the window), like the elbow
   rising into a band: never a grey block as high as the whole element.
 - **Over or under**: it passes under what is between its ends (fields, titles: cut out), but over
-  the damage diagram (`data-link-over`), a picture it would otherwise cut in two.
+  the damage diagram and its legend (`data-link-over`), a picture it would otherwise cut in two.
 - **Motion**: grows from both ends, pinches to break, goes with a panel that slides out.
 - **Drawing**: in a layer that moves with the selected item (`LinkOptions.layer`) when the item
   scrolls with the page, so the link never trails behind; else in the layer over the page
