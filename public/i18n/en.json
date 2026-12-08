@@ -133,13 +133,13 @@
     "live": {
       "prototype": "This is only a prototype. Voice interaction is not possible.",
       "example": "Here is an example, as if the task “{{line}}” had been said to be done.",
-      "notUnderstood": "I did not understand: could you say it another way?",
+      "notUnderstood": "Not understood: could you say it another way?",
       "badKey": "The API key is refused: check it in .env.local (or remove it to go through Claude Code).",
       "claudeCode": "Claude Code could not answer: is it logged in? (details in the terminal of npm start)",
-      "offline": "I cannot reach the assistant: no network.",
+      "offline": "The assistant cannot be reached: no network.",
       "failed": "The assistant could not answer: try again in a moment.",
       "heard": {
-        "no-speech": "I heard nothing: is the microphone picking up (the one chosen in Windows / the browser)?",
+        "no-speech": "Nothing was heard: is the microphone picking up (the one chosen in Windows / the browser)?",
         "not-allowed": "The microphone is blocked: allow it with the microphone icon in the address bar.",
         "service-not-allowed": "The browser does not allow speech recognition on this page.",
         "audio-capture": "No microphone found: plug one in or choose it in the Windows settings.",

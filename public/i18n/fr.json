@@ -133,13 +133,13 @@
     "live": {
       "prototype": "Ceci n’est qu’un prototype. Il n’est pas possible d’interagir vocalement.",
       "example": "Voici un exemple si la tâche « {{line}} » avait été dite comme terminée.",
-      "notUnderstood": "Je n’ai pas compris : pouvez-vous le redire autrement ?",
+      "notUnderstood": "Phrase pas comprise : pouvez-vous la redire autrement ?",
       "badKey": "La clé d’API est refusée : vérifiez-la dans .env.local (ou retirez-la pour passer par Claude Code).",
       "claudeCode": "Claude Code n’a pas pu répondre : est-il connecté ? (le détail est dans le terminal de npm start)",
-      "offline": "Je ne peux pas joindre l’assistant : pas de réseau.",
+      "offline": "L’assistant est injoignable : pas de réseau.",
       "failed": "L’assistant n’a pas pu répondre : réessayez dans un instant.",
       "heard": {
-        "no-speech": "Je n’ai rien entendu : le micro capte-t-il bien (micro choisi dans Windows / le navigateur) ?",
+        "no-speech": "Rien n’a été entendu : le micro capte-t-il bien (micro choisi dans Windows / le navigateur) ?",
         "not-allowed": "Le micro est refusé : autorisez-le avec l’icône du micro dans la barre d’adresse.",
         "service-not-allowed": "Le navigateur refuse la reconnaissance vocale sur cette page.",
         "audio-capture": "Aucun micro trouvé : branchez-en un ou choisissez-le dans les réglages de Windows.",
