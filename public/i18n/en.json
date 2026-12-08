@@ -447,7 +447,7 @@
       "black": "Black",
       "blackRole": "Text, icons, outlines.",
       "yellowLighter": "Lighter yellow",
-      "yellowLighterRole": "Ground: planned lines, warnings.",
+      "yellowLighterRole": "Ground: planned lines, warnings, fields to fill in.",
       "yellow": "Yellow",
       "yellowRole": "Solid: to bill, cash payment, listening.",
       "greenLighter": "Lighter green",
@@ -562,7 +562,9 @@
       "linksUsage": "Joins the selected item to where it is shown.",
       "textField": "Text field",
       "searchUsage": "No label.",
-      "readOnlyField": "Read-only"
+      "readOnlyField": "Read-only",
+      "toFillField": "To fill in",
+      "toFillFieldUsage": "A value still missing (a price at 0). Yellow: grey would read as read-only."
     },
     "usage": {
       "font-heading": "Titles and main menu; one weight only.",

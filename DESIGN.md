@@ -40,7 +40,7 @@ Sources: tokens in `src/styles/_tokens.scss`, shared styles in `src/styles.scss`
   placeholders and the borders of fields and lines.
 - `--color-grey-light`: the ground under a group of pills, title tabs, grey buttons and chips, the
   **selected item** and the **grey link** joining it. `--color-grey-lighter`: read-only fields.
-  Their hover: see States.
+  Their hover: see States. A field never takes a grey ground to be noticed: grey says read-only.
 - Status colours say whose turn it is: yellow the garage acts (planned, to bill, the button to
   speak while listening), red a problem or overdue, blue waiting for the client, green finished.
 - Small marks (chips, count badges, dots, damage marks, the button to speak): solid when the garage
@@ -74,6 +74,7 @@ Sources: tokens in `src/styles/_tokens.scss`, shared styles in `src/styles.scss`
 | Shown from a vocal note change | dark strong border (`.is-highlighted`) |
 | Disabled (a button or a box that cannot be used) | `--opacity-disabled` |
 | Read-only field (a disabled field) | `--color-grey-lighter` ground, its value stays readable; never faded |
+| Field to fill in (a price still 0 on an invoice) | `--color-yellow-lighter` ground (`.input--to-fill`): the garage acts |
 
 `--stroke-strong` is never the selection.
 

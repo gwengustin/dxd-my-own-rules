@@ -439,7 +439,7 @@
       "black": "Noir",
       "blackRole": "Texte, icônes, contours.",
       "yellowLighter": "Jaune très clair",
-      "yellowLighterRole": "Fond : lignes planifiées, avertissements.",
+      "yellowLighterRole": "Fond : lignes planifiées, avertissements, champs à remplir.",
       "yellow": "Jaune",
       "yellowRole": "Plein : à facturer, paiement comptant, à l’écoute.",
       "greenLighter": "Vert très clair",
@@ -554,7 +554,9 @@
       "linksUsage": "Joint l’élément sélectionné à l’endroit où il est montré.",
       "textField": "Champ texte",
       "searchUsage": "Sans libellé.",
-      "readOnlyField": "Lecture seule"
+      "readOnlyField": "Lecture seule",
+      "toFillField": "À remplir",
+      "toFillFieldUsage": "Une valeur encore manquante (un prix à 0). Jaune : le gris se lirait comme lecture seule."
     },
     "usage": {
       "font-heading": "Titres et menu principal ; une seule graisse.",

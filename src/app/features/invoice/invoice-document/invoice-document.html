@@ -153,10 +153,10 @@
                       </td>
                       <td class="items__number" [attr.data-label]="'invoice.columns.price' | translate">
                         @if (editable()) {
-                          <!-- Price still 0 (parts, fluids…): grey, so it is noticed and filled in -->
+                          <!-- Price still 0 (parts, fluids…): light yellow, so it is noticed and filled in -->
                           <input
                             class="input items__input no-print"
-                            [class.items__input--to-fill]="item.price === 0"
+                            [class.input--to-fill]="item.price === 0"
                             type="number"
                             min="0"
                             step="0.05"

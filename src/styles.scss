@@ -276,6 +276,12 @@ button {
     color: var(--color-black);
     cursor: default;
   }
+
+  // A value the garage still has to fill in (a price still 0): light yellow, never grey (grey is
+  // read-only)
+  &--to-fill:not(:disabled) {
+    background: var(--color-yellow-lighter);
+  }
 }
 
 // Disabled checkbox / radio: no hand cursor, dimmed box
