@@ -88,7 +88,7 @@ interface Link {
   clips: [HTMLElement[], HTMLElement[]];
   /** Breaking, it goes into that end (its panel closing) */
   toward?: Side;
-  /** What is between the ends (a field, the damage diagram…): the link passes under them */
+  /** What is between the ends (a field, a title…): the link passes under them */
   under: HTMLElement[];
   /**
    * Elbow: what has a border beside the end of the right one (see `beside`), and where that end
@@ -309,9 +309,10 @@ export class FluidLinkService {
   }
 
   /**
-   * What is between the ends, e.g. the field next to the one joined, the damage diagram: in the
-   * area of each end (its panel), what is found there apart from that end and what holds it. For
-   * each one, the nearest box that shows (a background, a border, a picture), or the text itself
+   * What is between the ends, e.g. the field next to the one joined (not what it passes over,
+   * `data-link-over`: the damage diagram): in the area of each end (its panel), what is found there
+   * apart from that end and what holds it. For each one, the nearest box that shows (a background,
+   * a border), or the text itself
    */
   private between(link: Link, shape: Shape): HTMLElement[] {
     const found = new Set<HTMLElement>();
@@ -339,7 +340,8 @@ export class FluidLinkService {
     for (const [x, y] of points) {
       {
         const hit = document.elementFromPoint(x, y);
-        if (!(hit instanceof HTMLElement)) continue;
+        // What the link passes over (`data-link-over`: the damage diagram) is not cut out
+        if (!(hit instanceof HTMLElement) || hit.closest('[data-link-over]')) continue;
         link.ends.forEach((end, i) => {
           const area = link.clips[i][0];
           if (!area?.contains(hit) || hit.contains(end.element)) return;
@@ -957,8 +959,7 @@ function radiusPx(value: string, rect: DOMRect): number {
 /**
  * The box that shows of what is at a point: the hit element or its nearest parent with a
  * background or a border (not one holding `end`); else the hit itself if it is text or an icon (a
- * box without anything inside it), never an empty area. A picture (the damage diagram) shows by
- * its frame: the link passes under it too
+ * box without anything inside it), never an empty area
  */
 function shownBox(hit: HTMLElement, end: HTMLElement): HTMLElement | null {
   for (let element: HTMLElement | null = hit; element && !element.contains(end); element = element.parentElement) {
