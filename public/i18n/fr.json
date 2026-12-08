@@ -691,7 +691,9 @@
       "band": "Vers une page sans cadre",
       "bandUsage": "Fiche, client : entre dans une bande grise à gauche.",
       "elbow": "Sous le bout d’une bande",
-      "elbowUsage": "Carte plus bas : passe sous la bande, monte dans son bout."
+      "elbowUsage": "Carte plus bas : passe sous la bande, monte dans son bout.",
+      "stacked": "Entre deux cadres",
+      "stackedUsage": "Les heures et la facture : à côté d’elle, ou au-dessus sur une page étroite (vertical)."
     }
   }
 }

@@ -558,6 +558,25 @@ $page-max-width: 1400px;
   border-radius: var(--radius-200);
 }
 
+// Two frames one above the other, half a cell apart (the hours above the invoice): a vertical link
+.link-scene__area[data-scene='stacked'] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: start;
+  row-gap: var(--space-400);
+  padding-inline: var(--space-200);
+}
+
+// The hours: a cell narrower on each side than the invoice, the link rounds into its top
+.link-scene__frame {
+  width: auto;
+  margin-inline: var(--cell-size);
+  height: calc(2 * var(--cell-size));
+  background: var(--color-white);
+  border: var(--stroke-border) solid var(--color-grey);
+  border-radius: var(--radius-200);
+}
+
 // A page without a frame: the grey ground of its fields, its left part one cell wide (the band,
 // where the link goes in), its white fields on it touching each other (no frame around them). The
 // band 1px under the ground of the fields: no light seam between them at fractional sizes

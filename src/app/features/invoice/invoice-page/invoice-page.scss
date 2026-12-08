@@ -71,11 +71,13 @@
   padding: var(--space-200) var(--space-400);
   @include frame.frame;
 
+  // Above the invoice: a cell narrower on each side, so the grey link joining them rounds into the
+  // top of the invoice on both sides (hollow corners), as it rounds into its side when beside it
   @include bp.area-below(bp.$width-xl) {
     position: static;
     margin-top: 0;
-    width: 100%;
-    max-width: var(--page-max-width);
+    width: calc(100% - 2 * var(--cell-size));
+    max-width: calc(var(--page-max-width) - 2 * var(--cell-size));
     max-height: none;
     margin-inline: auto;
   }

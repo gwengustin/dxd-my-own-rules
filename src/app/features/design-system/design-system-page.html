@@ -983,6 +983,11 @@
               </figcaption>
               <div class="link-scene__area" [attr.data-scene]="scene">
                 <svg class="fluid-link-layer" aria-hidden="true"></svg>
+                @if (scene === 'stacked') {
+                  <!-- Two frames one above the other (the hours above the invoice, page narrow) -->
+                  <span class="link-scene__frame link-scene__start"></span>
+                  <span class="link-scene__page link-scene__end"></span>
+                } @else {
                 <div class="link-scene__left">
                   <span class="side-card side-card--selected link-scene__start">
                     <span class="side-card__body">
@@ -1007,6 +1012,7 @@
                     <span class="link-scene__page link-scene__end"></span>
                   }
                 </div>
+                }
               </div>
             </figure>
           }

@@ -54,6 +54,12 @@ export interface LinkOptions {
    * down (see `bend`)
    */
   bend?: boolean;
+  /**
+   * The ends one above the other (the hours above the invoice, on a narrow page): the first one
+   * joined by its bottom, the second one by its top. The same link turned a quarter round (worked
+   * out with x and y swapped); never an elbow nor an S
+   */
+  vertical?: boolean;
   /** Called once when the link, joined, lets go (it breaks, or an end leaves the page) */
   onBreak?: () => void;
   /**
@@ -74,6 +80,7 @@ interface Link {
   follow: boolean;
   elbow: boolean;
   bend: boolean;
+  vertical: boolean;
   onBreak?: () => void;
   phase: Phase;
   /** Start of the phase (ms) */
@@ -112,6 +119,8 @@ interface Link {
 }
 
 interface Shape {
+  /** The ends, as they are (`l` and `r` are turned a quarter round for a vertical link) */
+  ends: [LinkBox, LinkBox];
   l: LinkBox;
   r: LinkBox;
   /** Visible part (top, bottom) of each end, in its panel */
@@ -207,15 +216,16 @@ export class FluidLinkService {
     key: string,
     left: LinkEnd,
     right: LinkEnd,
-    { follow = false, elbow = false, bend = false, onBreak, layer }: LinkOptions = {},
+    { follow = false, elbow = false, bend = false, vertical = false, onBreak, layer }: LinkOptions = {},
   ): void {
     this.disconnect(key);
     this.links.push({
       key,
       ends: [left, right],
       follow,
-      elbow,
-      bend,
+      elbow: elbow && !vertical,
+      bend: bend && !vertical,
+      vertical,
       onBreak,
       layer,
       phase: 'pending',
@@ -309,7 +319,8 @@ export class FluidLinkService {
     const whole = link.ends.every((end, i) => {
       if (end.box || end.partial) return true;
       const rect = end.element.getBoundingClientRect();
-      return rect.top >= ranges[i][0] - 1 && rect.bottom <= ranges[i][1] + 1;
+      const [start, stop] = link.vertical ? [rect.left, rect.right] : [rect.top, rect.bottom];
+      return start >= ranges[i][0] - 1 && stop <= ranges[i][1] + 1;
     });
     if (whole) link.under = this.between(link, shape);
     return whole;
@@ -333,11 +344,13 @@ export class FluidLinkService {
           [bend.x1, shape.r.left, bend.right.top, bend.right.bottom],
         ]
       : [[shape.l.right, shape.r.left, top, bottom]];
+    // Worked out turned a quarter round for a vertical link: looked for where they really are
     const points: Point[] = [];
+    const at = (x: number, y: number): Point => (link.vertical ? [y, x] : [x, y]);
     for (const [left, right, partTop, partBottom] of parts) {
       const height = partBottom - partTop;
       for (let x = left + 2; x < right - 1; x += 6) {
-        for (const y of [partTop + height / 4, partTop + height / 2, partBottom - height / 4]) points.push([x, y]);
+        for (const y of [partTop + height / 4, partTop + height / 2, partBottom - height / 4]) points.push(at(x, y));
       }
       // The part going down: along its height too
       if (bend && left === bend.x1 && right === bend.x2) {
@@ -381,15 +394,19 @@ export class FluidLinkService {
     onBreak?.();
   }
 
-  /** Both ends (live: the link follows them) and their visible parts */
+  /**
+   * Both ends (live: the link follows them) and their visible parts. A vertical link is worked out
+   * turned a quarter round (x and y swapped): its ends side by side, their visible parts across
+   */
   private shape(link: Link): Shape {
-    const [l, r] = link.ends.map(boxOf);
-    const [leftRange, rightRange] = link.clips.map(visibleRange);
+    const ends = link.ends.map(boxOf) as [LinkBox, LinkBox];
+    const [l, r] = link.vertical ? ends.map(transpose) : ends;
+    const [leftRange, rightRange] = link.clips.map(link.vertical ? visibleColumns : visibleRange);
     const top = Math.max(l.top, r.top, leftRange[0], rightRange[0]);
     const bottom = Math.min(l.bottom, r.bottom, leftRange[1], rightRange[1]);
     const low = this.low(link, l, r, leftRange, rightRange, bottom - top);
     const bend = low ? null : this.bend(link, l, r, leftRange, rightRange, bottom - top);
-    return { l, r, leftRange, rightRange, top, bottom, low, bend };
+    return { ends, l, r, leftRange, rightRange, top, bottom, low, bend };
   }
 
   /**
@@ -477,18 +494,19 @@ export class FluidLinkService {
     const p = link.progress;
     const [left, right] = link.toward === 'left' ? [p, p ** 3] : link.toward === 'right' ? [p ** 3, p] : [p, p];
     const solid = link.ends.map((end) => !!end.box) as [boolean, boolean];
-    link.path!.setAttribute(
-      'd',
-      shape.low
-        ? elbow(shape, left, right, cellSize())
-        : shape.bend
-          ? bendPath(shape, shape.bend, left, right, cellSize())
-          : drop(shape, left, right, cellSize(), solid),
-    );
+    const d = shape.low
+      ? elbow(shape, left, right, cellSize())
+      : shape.bend
+        ? bendPath(shape, shape.bend, left, right, cellSize())
+        : drop(shape, left, right, cellSize(), solid);
+    link.path!.setAttribute('d', link.vertical ? transposePath(d) : d);
     // Cut out on their very edge: the link never covers their border (but its `overlap`)
-    const ends = link.ends.map((end, i) =>
-      end.box ? '' : roundedRect(i === 0 ? shape.l : shape.r, end.overlap ?? 0),
-    );
+    const ends = link.ends.map((end, i) => (end.box ? '' : roundedRect(shape.ends[i], end.overlap ?? 0)));
+    // Vertical: across the scrolling, cut where the ends are cut (never over the header)
+    if (link.vertical) {
+      const [top, bottom] = link.clips.map(visibleRange).reduce((a, b) => [Math.max(a[0], b[0]), Math.min(a[1], b[1])]);
+      ends.push(`M-100000,-100000 H100000 V${top} H-100000 Z M-100000,${bottom} H100000 V100000 H-100000 Z`);
+    }
     // It passes under what is between them (cut out), the pictures too; under the border of what
     // is beside the end of an elbow; and under the line of the pills touching an end
     const under = [
@@ -527,6 +545,8 @@ export class FluidLinkService {
    * when an end moves
    */
   private touching(link: Link, shape: Shape): HTMLElement[] {
+    // Vertical: no pills touching the side of an end are looked for (the hours, the invoice)
+    if (link.vertical) return [];
     const at = [shape.l, shape.r].map((box) => [box.left, box.top, box.right, box.bottom].map(Math.round)).join();
     if (link.touchingAt === at) return link.touching;
     link.touchingAt = at;
@@ -1015,6 +1035,29 @@ function clipsOf(element: HTMLElement): HTMLElement[] {
     if (getComputedStyle(parent).overflowY !== 'visible') clips.push(parent);
   }
   return clips;
+}
+
+/** The visible part across (left, right) of what the areas cut: for a vertical link */
+function visibleColumns(clips: HTMLElement[]): [number, number] {
+  let left = 0;
+  let right = window.innerWidth;
+  for (const clip of clips) {
+    const rect = clip.getBoundingClientRect();
+    left = Math.max(left, rect.left);
+    right = Math.min(right, rect.right);
+  }
+  return [left, right];
+}
+
+/** A box turned a quarter round (x and y swapped): its corners mirrored across the diagonal */
+function transpose(box: LinkBox): LinkBox {
+  const [tl, tr, br, bl] = box.radii;
+  return { left: box.top, top: box.left, right: box.bottom, bottom: box.right, radii: [tl, bl, br, tr] };
+}
+
+/** A path of points (polygon) turned back: x and y swapped */
+function transposePath(d: string): string {
+  return d.replace(/(-?[\d.]+),(-?[\d.]+)/g, '$2,$1');
 }
 
 function visibleRange(clips: HTMLElement[]): [number, number] {

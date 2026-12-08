@@ -85,7 +85,7 @@ export class RulesEditor {
 
   constructor() {
     // The selected card joined to the rule on its right
-    selectionLink('rule', '.rule-card--selected', 'article.rule', '.list-column > .fluid-link-layer');
+    selectionLink('rule', '.rule-card--selected', 'article.rule', { layer: '.list-column > .fluid-link-layer' });
   }
 
   protected select(rule: PlanningRule): void {

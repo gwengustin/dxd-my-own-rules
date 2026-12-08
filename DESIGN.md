@@ -130,7 +130,10 @@ below, and follows it while the page scrolls. Nothing has to be aligned for its 
 A grey link (FluidLinkService) joins the **selected item** to **where it is shown or edited**.
 
 - **When**: one link per pair of areas, only while both are side by side; none when they are
-  stacked or when a panel covers the page.
+  stacked or when a panel covers the page. Two frames that go together (the hours of the worksheet
+  and the invoice) are joined beside each other, and also stacked (the hours above the invoice on a
+  narrow page): a vertical link, the same turned a quarter round. The hours are then a cell
+  narrower on each side, so the link rounds into the top of the invoice as into its side.
 - **Ends**: the selected item is grey with a grey line (the link goes over it by 1px); the other end
   keeps its border over the grey.
 - **What it enters**: an element with a border of its own (invoice, line editor, rule) takes the
@@ -158,6 +161,7 @@ A grey link (FluidLinkService) joins the **selected item** to **where it is show
 | --- | --- | --- |
 | Worksheets, clients | card of the side panel | the grey band on the left of the page (no frame) |
 | Invoices | card of the side panel | the invoice (framed: its edge) |
+| Invoices, while billing | the hours of the worksheet (framed, not selected) | the invoice: beside it, or under it (vertical) |
 | Settings: lines | line of the preview | its editor (framed), which stays in view while the preview scrolls |
 | Settings: rules | card of the rule (the list stays in view) | the rule (framed) |
 

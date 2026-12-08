@@ -40,7 +40,7 @@ import {
  * The grey links shown (FluidLinkService): into the band of a page without a frame, the same with
  * the card lower (up into the end of the band), into a framed element
  */
-const LINK_SCENES = ['band', 'elbow', 'edge'] as const;
+const LINK_SCENES = ['band', 'elbow', 'edge', 'stacked'] as const;
 type LinkScene = (typeof LINK_SCENES)[number];
 
 /** Text styles, in two columns: the titles (title font), the rest (body font) */
@@ -431,6 +431,7 @@ export class DesignSystemPage {
       band: {},
       elbow: { elbow: true },
       edge: {},
+      stacked: { vertical: true },
     };
     for (const scene of LINK_SCENES) {
       const area = this.host.querySelector<HTMLElement>(`.link-scene__area[data-scene="${scene}"]`);
@@ -441,8 +442,8 @@ export class DesignSystemPage {
       const joined = this.joinedScenes.get(scene);
       if (joined?.[0] === start && joined[1] === end) continue;
       this.joinedScenes.set(scene, [start, end]);
-      // The selected card: over its grey line (no light seam)
-      const left: LinkEnd = { element: start, overlap: 1 };
+      // The selected card: over its grey line (no light seam); a frame (the hours) keeps its border
+      const left: LinkEnd = { element: start, overlap: scene === 'stacked' ? 0 : 1 };
       // A band: grey like the link, its shape given (as the band of the worksheet), so the link
       // goes over its round corners instead of around them; a framed element: cut out of the link
       const right: LinkEnd = end.classList.contains('link-scene__band')

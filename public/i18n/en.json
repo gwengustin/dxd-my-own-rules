@@ -699,7 +699,9 @@
       "band": "To a page without a frame",
       "bandUsage": "Worksheet, client: into a grey band on the left.",
       "elbow": "Under the end of a band",
-      "elbowUsage": "Card lower: under the band, up into its end."
+      "elbowUsage": "Card lower: under the band, up into its end.",
+      "stacked": "Between two frames",
+      "stackedUsage": "The hours and the invoice: beside it, or above it on a narrow page (vertical)."
     }
   }
 }
