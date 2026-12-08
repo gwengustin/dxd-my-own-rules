@@ -165,8 +165,8 @@ $page-max-width: 1400px;
 
 // ---- Colors ---------------------------------------------------------------------
 
-// The palette: one card per colour, a row for the neutrals, a row for the flags
-// The neutrals across, then the status colours two by two (red, yellow / green, blue)
+// The palette: one card per colour, the neutrals across, then the status colours two by two
+// (red, yellow / green, blue)
 .palette-rows {
   display: grid;
   gap: var(--space-400);
@@ -180,6 +180,8 @@ $page-max-width: 1400px;
   }
 }
 
+// Wide enough: one grid of six columns for the whole palette, the six neutrals across, three
+// columns for each status colour (same gaps: they line up)
 .palette {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(calc(5 * var(--cell-size)), 1fr));
@@ -187,6 +189,14 @@ $page-max-width: 1400px;
   margin: 0;
   padding: 0;
   list-style: none;
+
+  @include bp.area-from(bp.$width-md, ds) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    &:first-child {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
 }
 
 .palette__colour {
@@ -221,6 +231,11 @@ $page-max-width: 1400px;
 
   @include bp.area-from(bp.$width-sm, ds) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  // Wide enough: the three side by side, each two columns of the palette
+  @include bp.area-from(bp.$width-md, ds) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -479,7 +494,9 @@ $page-max-width: 1400px;
   gap: var(--space-400);
 }
 
+// The labels on top, the buttons along the same bottom (the listening one is taller)
 .speak-sample {
+  margin-top: auto;
   display: flex;
   justify-content: center;
   align-items: flex-end;
