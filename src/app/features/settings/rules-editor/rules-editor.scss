@@ -1,5 +1,6 @@
 @use 'breakpoints' as bp;
 @use 'shared-border';
+@use 'frame';
 
 :host {
   display: flex;
@@ -19,22 +20,46 @@
   }
 }
 
-// The list is short: it stays in view while the selected rule scrolls
-.list {
+// The list stays in view while the selected rule scrolls, with the layer of the link between the
+// selected card and the rule (.fluid-link-layer): the browser moves the link with the card, it
+// does not trail behind while the page scrolls
+.list-column {
   position: sticky;
   top: var(--space-400);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-200);
 
   @include bp.area-below(bp.$width-md) {
     position: static;
   }
 }
 
+// It scrolls itself when taller than the window (else its last cards could never be shown). The
+// cards touch each other (one line between them, see shared-border), like the cards of the side
+// panel. As there, the scrollbar is on the left: on the right, the selected card is joined to the
+// rule (right to left for the scrolling area only, its content left to right)
+.list {
+  max-height: calc(100dvh - var(--header-height) - 2 * var(--space-400));
+  overflow-y: auto;
+  direction: rtl;
+  display: flex;
+  flex-direction: column;
+  // One line wider on each side (and back with the padding: the cards stay in place): the line of
+  // the cards, one line longer at the top and on the left, is not cut by the scrolling edge
+  margin: calc(-1 * var(--stroke-border));
+  padding: var(--stroke-border);
+
+  > * {
+    direction: ltr;
+  }
+
+  @include bp.area-below(bp.$width-md) {
+    max-height: none;
+    overflow-y: visible;
+  }
+}
+
 // The plan lines touch each other: one line between them (see shared-border)
 .card {
-  background: var(--color-surface);
+  background: var(--color-white);
   border: var(--stroke-border) solid;
   @include shared-border.line;
   border-radius: var(--radius-200);
@@ -48,25 +73,41 @@
   padding: var(--space-200) var(--space-400);
   text-align: left;
 
-  // Same hover as every card; the selected one has the strong outline
+  // Same hover as every card (before the selected one, which stays grey)
   transition: background-color var(--transition-fast);
 
   &:hover {
-    background: var(--color-hover);
+    background: var(--color-grey-lighter);
   }
 
+  // Keyboard focus: its line strong (the selected card is joined to the rule by a fluid link, an
+  // outline around it would split them)
+  &:focus-visible {
+    @include shared-border.strong;
+    outline: none;
+  }
+
+  // The rule shown on the right, like the card shown in the side panel (.side-card--selected): grey,
+  // its line too, joined to the rule by a fluid link (selectionLink); the card under it
+  // draws the line between them, over the link
   &--selected,
   &--selected:hover {
-    outline: var(--stroke-strong) solid var(--color-on-background);
+    --shared-border: var(--color-grey-light);
+    background: var(--color-grey-light);
   }
 }
 
+// Under the cards, as wide as them and touching them: its dashed top line under the line of the
+// last card (drawn over it, see shared-border), one line between them
 .add-rule {
-  align-self: flex-start;
+  width: 100%;
+  margin-top: calc(-1 * var(--stroke-border));
 }
 
+// It touches nothing: its own border, in its box (not a shared line, drawn one line out of it, over
+// which the link would go). The link stops on its edge, under its border
 .rule {
-  @extend .card;
+  @include frame.frame;
   display: flex;
   flex-direction: column;
   gap: var(--space-400);
@@ -162,15 +203,15 @@
   transition: background-color var(--transition-fast);
 
   &:hover {
-    background: var(--color-hover);
+    background: var(--color-grey-lighter);
   }
 
   &--checked,
   &--checked:hover {
-    background: var(--color-info-bg);
+    background: var(--color-yellow-lighter);
   }
 
   &--checked.plan-line--done {
-    background: var(--color-success-bg);
+    background: var(--color-green-lighter);
   }
 }

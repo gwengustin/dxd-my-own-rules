@@ -1,6 +1,6 @@
 <dialog class="dialog" aria-labelledby="carried-over-title" appModalDialog (dismiss)="cancelled.emit()">
   <form class="dialog__box" (submit)="$event.preventDefault(); confirm()">
-    <h2 id="carried-over-title" class="text-subheading">
+    <h2 id="carried-over-title" class="text-heading">
       {{ 'carriedOver.title' | translate }}
       @if (singleDate()?.date; as date) {
         <span class="text-secondary">· {{ date | date: 'dd.MM.yyyy' }}</span>
@@ -11,7 +11,7 @@
     <div class="dialog__body">
       @for (group of groups(); track $index) {
         <fieldset class="dialog__group">
-          <legend class="dialog__legend">
+          <legend class="dialog__legend text-subheading">
             {{ group.sectionTitleKey | translate }}
             @if (!singleDate() && group.date) {
               <span class="text-secondary">· {{ group.date | date: 'dd.MM.yyyy' }}</span>
@@ -27,18 +27,24 @@
                   [disabled]="isDeleted"
                   (change)="toggle(item.key)"
                 />
-                <span class="carried-item__text">
-                  @if (item.titleKey) {
-                    {{ item.titleKey | translate }}
-                  } @else {
-                    {{ item.text }}
+                <span class="carried-item__body">
+                  <span class="carried-item__text">
+                    @if (item.titleKey) {
+                      {{ item.titleKey | translate }}
+                    } @else {
+                      {{ item.text }}
+                    }
+                  </span>
+                  <!-- The comment added to the line (not its fields or quantity), under its title -->
+                  @if (item.note) {
+                    <span class="carried-item__note text-secondary">{{ item.note }}</span>
                   }
                 </span>
               </label>
               @let actionKey = isDeleted ? 'carriedOver.restore' : 'carriedOver.delete';
               <button
                 type="button"
-                class="icon-button"
+                class="icon-button icon-button--inline"
                 [attr.aria-pressed]="isDeleted"
                 [attr.aria-label]="actionKey | translate"
                 [attr.title]="actionKey | translate"
@@ -59,7 +65,7 @@
           · {{ 'carriedOver.deletedCount' | translate: { count: deletedCount() } }}
         }
       </span>
-      <button type="button" class="button" (click)="cancelled.emit()">{{ 'carriedOver.later' | translate }}</button>
+      <button type="button" class="button" (click)="cancelled.emit()">{{ 'common.cancel' | translate }}</button>
       <button type="submit" class="button button--primary">{{ 'carriedOver.confirm' | translate }}</button>
     </div>
   </form>

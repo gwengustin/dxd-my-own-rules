@@ -15,6 +15,9 @@ export class ShoppingListService {
   private readonly history = inject(UndoService);
 
   private readonly _items = signal<ShoppingListItem[]>([]);
+  private readonly _loaded = signal(false);
+  /** The items are loaded (an item added before would be replaced by them) */
+  readonly loaded = this._loaded.asReadonly();
 
   /** Oldest first (order of addition) */
   readonly items = computed(() =>
@@ -28,6 +31,7 @@ export class ShoppingListService {
     this.api.get<ShoppingListItem[]>(API_ENDPOINTS.shoppingList).subscribe((items) => {
       this._items.set(items);
       this.history.track(this._items);
+      this._loaded.set(true);
     });
   }
 

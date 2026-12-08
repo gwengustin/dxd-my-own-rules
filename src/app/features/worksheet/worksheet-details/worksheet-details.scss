@@ -30,13 +30,13 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   // Columns on the grid: the first one a whole number of cells, the second the rest
   grid-template-columns: round(down, 50%, var(--cell-size)) minmax(0, 1fr);
-  background: linear-gradient(var(--color-neutral), var(--color-neutral)) center /
+  background: linear-gradient(var(--color-grey-light), var(--color-grey-light)) center /
     calc(100% - 2 * var(--cell-size)) calc(100% - 2 * var(--cell-size)) no-repeat;
 
   :host(.with-band) & {
     background:
-      linear-gradient(var(--color-neutral), var(--color-neutral)) left top / var(--cell-size) 100% no-repeat,
-      linear-gradient(var(--color-neutral), var(--color-neutral)) left var(--cell-size) /
+      linear-gradient(var(--color-grey-light), var(--color-grey-light)) left top / var(--cell-size) 100% no-repeat,
+      linear-gradient(var(--color-grey-light), var(--color-grey-light)) left var(--cell-size) /
         calc(100% - var(--cell-size)) calc(100% - 2 * var(--cell-size)) no-repeat;
   }
 
@@ -70,15 +70,40 @@
   }
 }
 
-// Field + round button (vehicle → vehicle info), touching
+// Field + round button (vehicle → vehicle info), touching, the button at the bottom of the field,
+// round at the top; grey under where they meet, like a vehicle and its button on the client page
+// (.vehicle-row)
 .field-row {
+  position: relative;
   display: flex;
-  align-items: flex-start;
+  align-items: flex-end;
+  background: linear-gradient(var(--color-grey-light), var(--color-grey-light)) right var(--cell-size) bottom /
+    var(--control-height) var(--cell-size) no-repeat;
+
+  // The field taller than the button (a name on two lines, or the client field next to it): the
+  // grey ground of the fields would fill the corner above the button, flat at the top. That corner
+  // stays open, down to the middle of the button (the background of the page over the ground,
+  // under the field and the button)
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: var(--cell-size);
+    bottom: calc(var(--control-height) / 2);
+    width: calc(var(--control-height) / 2);
+    background: var(--color-white);
+    pointer-events: none;
+  }
 
   .field {
     flex: 1;
     align-self: stretch;
   }
+}
+
+// Above the patch of background of .field-row
+.registration-button {
+  position: relative;
 }
 
 // Actions of the page, then the damage diagram right under them
@@ -106,10 +131,10 @@
   }
 }
 
-// A fluid link crossing the diagram goes over it (FluidLinkService: not something to pass under)
+// A fluid link crossing the diagram passes under it (FluidLinkService: its frame is cut out)
 .damage__diagram {
   position: relative;
-  background: var(--color-surface);
+  background: var(--color-white);
   border-radius: var(--radius-200);
 
   // Rounded like the cards (on the image itself: the marks near the edges are not clipped)
@@ -134,7 +159,7 @@
   width: var(--icon-size-medium);
   height: var(--icon-size-medium);
   transform: translate(-50%, -50%);
-  color: var(--color-error);
+  color: var(--color-red-flag);
 }
 
 // Damage tool selector (global .segmented): 0 or 1 tool active; the active one marks the

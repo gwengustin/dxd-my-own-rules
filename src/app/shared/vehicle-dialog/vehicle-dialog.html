@@ -1,6 +1,6 @@
-<dialog class="dialog dialog--wide" aria-labelledby="registration-title" appModalDialog [closeOnBackdrop]="false" (dismiss)="closed.emit()">
+<dialog class="dialog dialog--wide" aria-labelledby="registration-title" appModalDialog [closeOnBackdrop]="!dirty() && !isNew()" (dismiss)="closed.emit()">
   <div class="dialog__box">
-    <h2 id="registration-title" class="text-subheading">{{ 'registration.title' | translate }}</h2>
+    <h2 id="registration-title" class="text-heading">{{ 'registration.title' | translate }}</h2>
 
     <div class="dialog__body registration">
       @let v = draft();
@@ -74,12 +74,12 @@
             <!-- Removed from the draft: done on Save, Cancel keeps the photo -->
             <button
               type="button"
-              class="icon-button icon-button--primary registration__remove"
+              class="icon-button icon-button--secondary registration__remove"
               [attr.aria-label]="'registration.removeImage' | translate"
               [attr.title]="'registration.removeImage' | translate"
               (click)="removeImage()"
             >
-              <app-icon name="delete" size="large" />
+              <app-icon name="delete" />
             </button>
           }
         </div>

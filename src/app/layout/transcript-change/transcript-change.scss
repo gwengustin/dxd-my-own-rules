@@ -1,3 +1,5 @@
+@use 'frame';
+
 // A change: a card that opens the worksheet / invoice on the changed element
 :host {
   position: relative;
@@ -12,23 +14,21 @@
   flex-direction: column;
   gap: var(--space-100);
   padding: var(--space-400);
-  background: var(--color-surface);
-  border: var(--stroke-border) solid var(--color-on-background-faint);
-  border-radius: var(--radius-200);
-  color: var(--color-on-background);
+  @include frame.frame;
+  color: var(--color-black);
   text-align: left;
   transition: background-color var(--transition-fast);
 
   // Same hover as every card; a planned / done change keeps the colour of its line
   &:hover:not(.change--planned, .change--done) {
-    background: var(--color-hover);
+    background: var(--color-grey-lighter);
   }
 
   // Keyboard focus inside the card: once shown, the card is joined to the changed element by a
   // fluid link, a ring outside would split them
   &:focus-visible {
     outline: none;
-    box-shadow: inset 0 0 0 var(--stroke-strong) var(--color-on-background);
+    box-shadow: inset 0 0 0 var(--stroke-strong) var(--color-black);
   }
 }
 
@@ -36,7 +36,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-100);
-  color: var(--color-on-background-soft);
+  color: var(--color-grey-dark);
 }
 
 .change__target {
@@ -52,7 +52,21 @@
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-100);
-  color: var(--color-on-background-soft);
+  color: var(--color-grey-dark);
+}
+
+// Only something added: + beside what was added (wrapping in its own column), at its first line
+.change__values--added {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+
+  > app-icon {
+    flex: none;
+  }
+
+  .change__after {
+    min-width: 0;
+  }
 }
 
 // Previous value struck through, new value emphasised; multi-line values keep their lines
@@ -67,42 +81,34 @@
 }
 
 .change__before .change__text {
-  color: var(--color-on-background-soft);
+  color: var(--color-grey-dark);
   text-decoration: line-through;
 }
 
-// Planned / Done of a line: a check in the colour of the status
+// Planned / Done of a line: a black check (the card takes the colour of the status)
 .status {
   display: inline-flex;
   align-items: center;
   gap: var(--space-050);
-
-  app-icon {
-    color: var(--color-info);
-  }
-
-  &--done app-icon {
-    color: var(--color-success);
-  }
 }
 
 // The card takes the background of the line in the worksheet once changed (planned / done)
 .change--planned {
-  background: var(--color-info-bg);
+  background: var(--color-yellow-lighter);
 }
 
 .change--done {
-  background: var(--color-success-bg);
+  background: var(--color-green-lighter);
 }
 
 .change__after {
-  color: var(--color-on-background);
+  color: var(--color-black);
   font-weight: var(--font-weight-strong);
 }
 
 // No value before / after: "empty", in italics, not struck through
 .change__value--empty {
-  color: var(--color-on-background-faint);
+  color: var(--color-grey);
   font-style: italic;
   font-weight: var(--font-weight-regular);
   text-decoration: none;
@@ -110,7 +116,7 @@
 
 // Rolled back: the new value is struck through in turn (the card takes the previous status)
 .change--rolled-back .change__after {
-  color: var(--color-on-background-soft);
+  color: var(--color-grey-dark);
   font-weight: var(--font-weight-regular);
 
   .change__text {

@@ -1,4 +1,5 @@
 @use 'breakpoints' as bp;
+@use 'frame';
 
 // The invoice is a "sheet of paper" centred in the work area
 .invoice {
@@ -9,19 +10,19 @@
   max-width: var(--page-max-width);
   margin-inline: auto;
   padding: var(--space-800);
-  background: var(--color-surface);
-  border: var(--stroke-border) solid var(--color-on-background-faint);
-  border-radius: var(--radius-200);
+  @include frame.frame;
 
   @include bp.area-below(bp.$width-sm) {
     padding: var(--space-400);
   }
 
-  // On paper: no frame, the page margins are enough; the status is for the app only
+  // On paper: no frame, the page margins are enough; the status is for the app only. Compact, like
+  // a printed invoice: tighter lines, its parts closer
   @media print {
     max-width: none;
     padding: 0;
     border: 0;
+    line-height: var(--line-height-print);
   }
 }
 
@@ -64,7 +65,7 @@
   .pages__content {
     display: flex;
     flex-direction: column;
-    gap: var(--space-800);
+    gap: var(--space-400);
   }
 
   .pages__footer-space {
@@ -126,12 +127,16 @@
   gap: var(--space-200) var(--space-400);
   margin: 0;
 
+  @media print {
+    row-gap: 0;
+  }
+
   > div {
     display: contents;
   }
 
   dt {
-    color: var(--color-on-background-soft);
+    color: var(--color-grey-dark);
   }
 
   dd {
@@ -163,11 +168,16 @@
   td {
     padding: var(--space-100) var(--space-200);
     vertical-align: baseline;
+
+    // On paper, the lines follow each other closely
+    @media print {
+      padding-block: var(--space-050);
+    }
   }
 
   th {
     font-weight: var(--font-weight-regular);
-    border-bottom: var(--stroke-border) solid var(--color-on-background);
+    border-bottom: var(--stroke-border) solid var(--color-black);
   }
 
   th.items__description {
@@ -184,7 +194,7 @@
     tr {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      border-bottom: var(--stroke-border) solid var(--color-neutral);
+      border-bottom: var(--stroke-border) solid var(--color-grey-light);
     }
 
     td.items__description,
@@ -200,7 +210,7 @@
       &::before {
         content: attr(data-label);
         font-size: var(--font-size-small);
-        color: var(--color-on-background-soft);
+        color: var(--color-grey-dark);
       }
     }
   }
@@ -215,11 +225,15 @@
   display: block;
   width: 100%;
   margin-top: var(--space-100);
+
+  @media print {
+    margin-top: 0;
+  }
 }
 
 .items__note-text {
   display: block;
-  color: var(--color-on-background-soft);
+  color: var(--color-grey-dark);
   font-size: var(--font-size-small);
   white-space: pre-line;
 
@@ -240,11 +254,6 @@
   height: auto;
   padding: var(--space-100) var(--space-200);
   text-align: right;
-
-  // Price still 0: grey background, to be noticed and filled in
-  &--to-fill {
-    background: var(--color-neutral);
-  }
 }
 
 // Quantity input + its unit (h), kept on one line
@@ -273,8 +282,9 @@
   margin-left: auto;
   min-width: min(100%, var(--invoice-totals-width));
 
-  // On paper, net / VAT / total stay on the same page
+  // On paper, net / VAT / total stay on the same page, close together
   @media print {
+    row-gap: var(--space-100);
     break-inside: avoid;
   }
 
@@ -300,7 +310,7 @@
   dt,
   dd {
     padding-top: var(--space-200);
-    border-top: var(--stroke-border) solid var(--color-on-background);
+    border-top: var(--stroke-border) solid var(--color-black);
     font-weight: var(--font-weight-strong);
   }
 }

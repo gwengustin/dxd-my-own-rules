@@ -120,6 +120,16 @@ export class ClientService {
     if (this.untouched.delete(id)) this._clients.update((list) => list.filter((client) => client.id !== id));
   }
 
+  /** A client created by the assistant, or back after it was rolled back (one undo step) */
+  restore(client: Client): void {
+    this.history.record();
+    this._clients.update((list) =>
+      list.some((current) => current.id === client.id)
+        ? list.map((current) => (current.id === client.id ? client : current))
+        : [...list, client],
+    );
+  }
+
   update(id: string, changes: ClientChanges): void {
     this.patch(id, (client) => ({ ...client, ...changes }));
   }

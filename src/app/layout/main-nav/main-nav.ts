@@ -20,6 +20,7 @@ import { Icon, IconName } from '../../shared/icon/icon';
 import { ShoppingListService } from '../../core/services/shopping-list.service';
 import { Dropdown } from '../../shared/dropdown/dropdown';
 import { SnapToGrid } from '../../shared/snap-to-grid/snap-to-grid';
+import { TopLayer } from '../../shared/top-layer/top-layer';
 
 interface NavItem {
   path: string;
@@ -34,7 +35,7 @@ interface NavItem {
  */
 @Component({
   selector: 'app-main-nav',
-  imports: [NgTemplateOutlet, RouterLink, RouterLinkActive, TranslatePipe, Icon, Dropdown, SnapToGrid],
+  imports: [TopLayer, NgTemplateOutlet, RouterLink, RouterLinkActive, TranslatePipe, Icon, Dropdown, SnapToGrid],
   templateUrl: './main-nav.html',
   styleUrl: './main-nav.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

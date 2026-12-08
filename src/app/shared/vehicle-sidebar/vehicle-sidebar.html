@@ -52,7 +52,7 @@
               <app-icon name="sort" />
             </button>
             @if (sortMenu.open()) {
-              <div class="dropdown-menu" role="menu">
+              <div appTopLayer class="dropdown-menu" role="menu">
                 <p class="dropdown-menu__title text-small text-secondary">{{ 'common.sortBy' | translate }}</p>
                 @for (option of sortOptions(); track option.id) {
                   <button

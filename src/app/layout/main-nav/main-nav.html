@@ -32,7 +32,7 @@
   </button>
 
   @if (pages.open()) {
-    <nav class="dropdown-menu dropdown-menu--start" [attr.aria-label]="'nav.label' | translate">
+    <nav appTopLayer class="dropdown-menu dropdown-menu--start" [attr.aria-label]="'nav.label' | translate">
       @for (item of items; track item.path) {
         <ng-container *ngTemplateOutlet="link; context: { $implicit: item, cls: 'dropdown-menu__item', close: pages }" />
       }

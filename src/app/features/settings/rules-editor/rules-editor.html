@@ -4,42 +4,46 @@
   <p class="text-secondary">{{ 'settings.noRuleLine' | translate }}</p>
 } @else {
   <div class="split">
-    <!-- Left: the rules; click one to edit it on the right -->
-    <div class="list">
-      @for (rule of rules(); track rule.id; let i = $index) {
-        @let trigger = triggerLabel(rule);
-        @let plan = planned(rule);
-        <button
-          type="button"
-          class="rule-card"
-          [class.rule-card--selected]="selectedRule()?.id === rule.id"
-          [attr.aria-pressed]="selectedRule()?.id === rule.id"
-          (click)="select(rule)"
-        >
-          <span class="text-small text-secondary">
-            {{ 'settings.rule' | translate: { number: i + 1 } }} · {{ 'settings.status.' + status(rule) | translate }}
-          </span>
-          <span class="text-strong">
-            {{ trigger.lineKey | translate }}
-            @if (trigger.optionKey) {
-              · {{ trigger.optionKey | translate }}
-            }
-          </span>
-          <span class="text-small text-secondary">
-            @for (key of plan; track key; let last = $last) {
-              {{ key | translate }}{{ last ? '' : ', ' }}
-            } @empty {
-              {{ 'settings.planNone' | translate }}
-            }
-          </span>
+    <!-- Left: the rules; click one to edit it on the right. The link between the selected one and the
+         rule is drawn beside them: it stays with the list, which stays in view -->
+    <div class="list-column">
+      <svg class="fluid-link-layer" aria-hidden="true"></svg>
+      <div class="list">
+        @for (rule of rules(); track rule.id; let i = $index) {
+          @let trigger = triggerLabel(rule);
+          @let plan = planned(rule);
+          <button
+            type="button"
+            class="rule-card"
+            [class.rule-card--selected]="selectedRule()?.id === rule.id"
+            [attr.aria-pressed]="selectedRule()?.id === rule.id"
+            (click)="select(rule)"
+          >
+            <span class="text-small text-secondary">
+              {{ 'settings.rule' | translate: { number: i + 1 } }} · {{ 'settings.status.' + status(rule) | translate }}
+            </span>
+            <span class="text-strong">
+              {{ trigger.lineKey | translate }}
+              @if (trigger.optionKey) {
+                · {{ trigger.optionKey | translate }}
+              }
+            </span>
+            <span class="text-small text-secondary">
+              @for (key of plan; track key; let last = $last) {
+                {{ key | translate }}{{ last ? '' : ', ' }}
+              } @empty {
+                {{ 'settings.planNone' | translate }}
+              }
+            </span>
+          </button>
+        } @empty {
+          <p class="text-secondary">{{ 'settings.noRule' | translate }}</p>
+        }
+        <button type="button" class="button button--outlined add-rule" (click)="addRule()">
+          <app-icon name="plus-circle" />
+          {{ 'settings.addRule' | translate }}
         </button>
-      } @empty {
-        <p class="text-secondary">{{ 'settings.noRule' | translate }}</p>
-      }
-      <button type="button" class="button-subtle add-rule" (click)="addRule()">
-        <app-icon name="plus-circle" />
-        {{ 'settings.addRule' | translate }}
-      </button>
+      </div>
     </div>
 
     <!-- Right: the selected rule -->
@@ -79,7 +83,7 @@
               </button>
               @if (menu.open()) {
                 @let current = triggerValue(rule);
-                <div class="dropdown-menu dropdown-menu--start trigger-menu" role="listbox" aria-labelledby="rule-trigger-label">
+                <div appTopLayer class="dropdown-menu dropdown-menu--start trigger-menu" role="listbox" aria-labelledby="rule-trigger-label">
                   @for (group of triggerGroups(); track group.label) {
                     <div role="group" [attr.aria-label]="group.label | translate">
                       <p class="dropdown-menu__title text-small text-secondary">{{ group.label | translate }}</p>
@@ -103,7 +107,7 @@
           </div>
           <button
             type="button"
-            class="icon-button"
+            class="icon-button icon-button--secondary"
             [attr.aria-label]="'settings.removeRule' | translate"
             [attr.title]="'settings.removeRule' | translate"
             (click)="store.removeRule(rule.id)"

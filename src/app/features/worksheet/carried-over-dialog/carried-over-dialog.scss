@@ -1,19 +1,33 @@
 // One item: "import" checkbox + label on the left, delete / restore on the right
 .carried-item {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-400);
 }
 
+// The label's first line centred on the delete button (one cell high); the comment goes under it
 .carried-item__label {
   flex: 1;
   min-width: 0;
+  padding-block: calc((var(--control-height-inline) - 1em * var(--line-height-body)) / 2);
+}
+
+.carried-item__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+// The comment of the line, under its title; its line breaks kept
+.carried-item__note {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
 // Deleted items are no longer carried over: struck through and dimmed
 .carried-item--deleted .carried-item__label {
-  color: var(--color-on-background-soft);
+  color: var(--color-grey-dark);
   cursor: default;
 
   input {

@@ -136,6 +136,7 @@ export class InvoicePage {
       return sheet && { element: sheet, partial: true };
 
     },
+    bend: true,
 
   });
 

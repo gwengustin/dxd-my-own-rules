@@ -33,7 +33,7 @@
   align-items: center;
   border-radius: var(--radius-200);
   // Its buttons are grey circles (.icon-button--secondary) on the same grey
-  background: var(--color-neutral);
+  background: var(--color-grey-light);
 
   // Phones: the browser has its own back / forward, and the grid is checked on a wide screen; keep
   // the room for the rest
@@ -56,6 +56,21 @@
   .language {
     margin-left: auto;
   }
+}
+
+// Voice, in the user menu: a row like the others, the list of voices on the right
+.account__voice {
+  cursor: default;
+
+  &:hover {
+    background: none;
+  }
+}
+
+// The list of the app (<app-select>), on the right of the row
+.voice {
+  margin-left: auto;
+  width: calc(7 * var(--cell-size));
 }
 
 // EN | FR switch: global .segmented (styles.scss), kept on one line
@@ -81,6 +96,6 @@
 .account__name {
   padding: var(--space-200) var(--space-200) var(--space-200);
   margin-bottom: var(--space-100);
-  border-bottom: var(--stroke-border) solid var(--color-neutral);
+  border-bottom: var(--stroke-border) solid var(--color-grey-light);
   font-weight: var(--font-weight-strong);
 }

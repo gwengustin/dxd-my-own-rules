@@ -22,6 +22,7 @@ import { SnapToGrid } from '../snap-to-grid/snap-to-grid';
 import { PanelWidthService } from '../../core/services/panel-width.service';
 import { panelLeave } from '../panel-leave';
 import { InvoiceShownStatus } from '../../core/models/invoice.model';
+import { TopLayer } from '../top-layer/top-layer';
 
 /**
  * One card of the list: a vehicle and its client (a worksheet, an invoice…). Two rows at most:
@@ -82,7 +83,7 @@ export interface VehicleCardGroup {
  */
 @Component({
   selector: 'app-vehicle-sidebar',
-  imports: [DatePipe, TranslatePipe, Icon, Clearable, VehicleLogo, Dropdown, PanelResize, SnapToGrid],
+  imports: [TopLayer, DatePipe, TranslatePipe, Icon, Clearable, VehicleLogo, Dropdown, PanelResize, SnapToGrid],
   templateUrl: './vehicle-sidebar.html',
   styleUrl: './vehicle-sidebar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

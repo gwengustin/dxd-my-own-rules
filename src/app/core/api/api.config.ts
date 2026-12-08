@@ -20,4 +20,5 @@ export const API_ENDPOINTS = {
   shoppingList: 'shopping-list.json',
   invoices: 'invoices.json',
   company: 'company.json',
+  demoScript: 'demo-script.json',
 } as const;

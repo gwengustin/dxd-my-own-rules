@@ -1,0 +1,8 @@
+// A frame: a white pill with a border of its own, that touches nothing (the invoice, the hours
+// beside it, the line editor, a rule, a change card). Each one sets its own padding.
+// Not for pills that touch each other: they share one line (shared-border)
+@mixin frame {
+  background: var(--color-white);
+  border: var(--stroke-border) solid var(--color-grey);
+  border-radius: var(--radius-200);
+}

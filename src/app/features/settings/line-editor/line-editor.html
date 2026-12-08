@@ -6,7 +6,7 @@
     <app-text-key-input [key]="l.titleKey" [label]="'settings.lineTitle' | translate" (keyChange)="setTitle($event)" />
     <button
       type="button"
-      class="icon-button"
+      class="icon-button icon-button--secondary"
       [attr.aria-label]="'settings.removeLine' | translate"
       [attr.title]="'settings.removeLine' | translate"
       (click)="removeLine()"
@@ -25,7 +25,7 @@
             <span class="type">{{ 'settings.types.' + field.type | translate }}</span>
             <button
               type="button"
-              class="icon-button"
+              class="icon-button icon-button--secondary"
               [attr.aria-label]="'settings.removeField' | translate"
               [attr.title]="'settings.removeField' | translate"
               (click)="removeField(slot, i)"
@@ -69,7 +69,7 @@
           {{ 'settings.addField' | translate }}
         </button>
         @if (addMenu.open()) {
-          <div class="dropdown-menu dropdown-menu--start" role="menu">
+          <div appTopLayer class="dropdown-menu dropdown-menu--start" role="menu">
             @for (type of types; track type) {
               <button
                 type="button"
@@ -91,13 +91,15 @@
 <ng-template #options let-field let-slot="slot" let-i="i">
   @for (option of field.options; track option.value) {
     <div class="option">
-      <!-- What the option looks like in the worksheet (not a value to fill here) -->
-      <input [type]="field.type" disabled aria-hidden="true" tabindex="-1" />
+      <!-- What the option looks like in the worksheet: the same box (.choice), inert (not a value
+           to fill here; not dimmed like a disabled one) -->
+      <span class="choice" inert aria-hidden="true"><input [type]="field.type" /></span>
       <app-text-key-input
         [key]="option.labelKey"
         [label]="'settings.option' | translate"
         (keyChange)="setOptionText(slot, i, field, option.value, $event)"
       />
+      <!-- Subtle: a small action on one option, not the deletion of the field -->
       <button
         type="button"
         class="icon-button"
@@ -109,7 +111,7 @@
       </button>
     </div>
   }
-  <button type="button" class="button-subtle add-option" (click)="addOption(slot, i, field)">
+  <button type="button" class="button button--outlined add-option" (click)="addOption(slot, i, field)">
     <app-icon name="plus-circle" />
     {{ 'settings.addOption' | translate }}
   </button>

@@ -1,3 +1,4 @@
+@use 'page-column';
 @use 'fillet';
 
 // The page is only a wrapper: the shared layout is the element that fills the screen
@@ -5,21 +6,19 @@
   display: contents;
 }
 
-// A column as wide as the other pages at most, centred in the work area, both a whole number of
-// grid cells; on its right, the rest of the work area. With the side panel open (--band), on its
-// left a grey band one cell wide, from the top of the fields to the bottom of the last lines (it
+// A column placed like the client and the invoice (page-column): at most as wide as the other
+// pages, centred in the work area, both a whole number of grid cells; on its right, the rest of the
+// work area. With the side panel open (--band), on its left a grey band one cell wide, from the top of the fields to the bottom of the last lines (it
 // never touches the edges of the window), its left corners round: the grey grounds of the fields
 // and lines join it. Between the side panel and the band the grid shows: only the card shown
 // joins the band, by a fluid link (WorksheetPage.joinCard)
 .work-area__content {
-  --column: round(down, min(100% - 2 * var(--cell-size), var(--page-max-width)), var(--cell-size));
-  --band-width: round(down, (100% - var(--column)) / 2, var(--cell-size));
+  @include page-column.page-column;
   position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-800);
-  padding: var(--space-800) calc(100% - var(--band-width) - var(--column)) var(--page-bottom-space)
-    var(--band-width);
+  padding-block: var(--space-800) var(--page-bottom-space);
 
   // The last cell on the left of the column. 1px under the grey grounds on both sides (the fields,
   // the card shown): no light seam between them at fractional sizes. It fades in / out as the side
@@ -31,7 +30,7 @@
     bottom: var(--page-bottom-space);
     left: calc(var(--band-width) - var(--cell-size) - 1px);
     width: calc(var(--cell-size) + 2px);
-    background: var(--color-neutral);
+    background: var(--color-grey-light);
     border-radius: var(--radius-200) 0 0 var(--radius-200);
     opacity: 0;
     transition: opacity var(--transition-panel-out);
@@ -96,8 +95,8 @@
 
   .work-area__content--band & {
     background:
-      linear-gradient(var(--color-neutral), var(--color-neutral)) left bottom / 100% 50% no-repeat,
-      linear-gradient(var(--color-neutral), var(--color-neutral)) left top / var(--cell-size) 50% no-repeat;
+      linear-gradient(var(--color-grey-light), var(--color-grey-light)) left bottom / 100% 50% no-repeat,
+      linear-gradient(var(--color-grey-light), var(--color-grey-light)) left top / var(--cell-size) 50% no-repeat;
   }
 
   // Closed: nothing under the tab to join. With the band, its left end still sits against it:
@@ -111,7 +110,7 @@
   }
 
   .work-area__content--band .section--collapsed & {
-    background: linear-gradient(var(--color-neutral), var(--color-neutral)) left / var(--cell-size) 100%
+    background: linear-gradient(var(--color-grey-light), var(--color-grey-light)) left / var(--cell-size) 100%
       no-repeat;
   }
 }
@@ -129,11 +128,16 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(var(--color-neutral), var(--color-neutral)) center top /
+  // Its ground goes 1px up under the tab (the lines stay in place): no light seam between the
+  // grey of the tab and its own at fractional sizes. Painted after the tab, it also covers the
+  // last pixel of the hollow quarter circle, where it is flat
+  margin-top: -1px;
+  padding-top: 1px;
+  background: linear-gradient(var(--color-grey-light), var(--color-grey-light)) center top /
     calc(100% - 2 * var(--cell-size)) 100% no-repeat;
 
   .work-area__content--band & {
-    background: linear-gradient(var(--color-neutral), var(--color-neutral)) left top /
+    background: linear-gradient(var(--color-grey-light), var(--color-grey-light)) left top /
       calc(100% - var(--cell-size)) 100% no-repeat;
   }
 

@@ -7,11 +7,15 @@
 // Width, resize handle: side-panel mixin (PanelResize). Desktop: twice as wide as the side panel
 // on the left (--transcript-width), unless a width was chosen by dragging its edge; the side panel
 // closes if the work area would be too narrow then (PanelsLayout)
+// No white ground: what is behind shows through (the grid of the layout, the waves of listening);
+// tablets and phones: white, the panel being over the work area
 .panel {
   width: round(nearest, var(--panel-chosen-width, var(--transcript-width)), 1px);
+  background: transparent;
 
   @include bp.tablet-down {
     width: var(--panel-width);
+    background: var(--color-white);
   }
 
   @include bp.mobile {
@@ -24,7 +28,6 @@
   flex-direction: column;
   gap: var(--space-200);
   padding: var(--space-200);
-  background: var(--color-background);
 }
 
 // Today fills the scroll area: opened at the bottom, "Today" is at the top of the panel and the
@@ -38,9 +41,27 @@
   text-align: center;
 }
 
+.panel__head {
+  background: transparent;
+}
+
 // The badge follows the title (the title does not take the whole row)
-.panel__title h2 {
-  flex: 0 1 auto;
+.panel__title {
+  cursor: pointer;
+
+  h2 {
+    flex: 0 1 auto;
+  }
+}
+
+// The red badge beside the title: goes to the oldest answer to check (one step darker on hover: --hover-darken)
+.next-problem {
+  transition: background-color var(--transition-fast);
+
+  &:hover,
+  &:focus-visible {
+    background: color-mix(in srgb, var(--color-red-flag), var(--color-black) var(--hover-darken));
+  }
 }
 
 // Messages (.message…): global, shown in the design system page (styles.scss)
@@ -52,4 +73,78 @@
 
 .empty {
   padding: var(--space-400);
+}
+
+// "Load more" (older history), centred above the first day shown
+.load-more {
+  display: flex;
+  margin: var(--space-200) auto 0;
+}
+
+// Bottom of the panel: the button to speak, centred, over the waves of listening (ListeningGrid).
+// The button is glued to the bottom of the window: square at the bottom, its foot flaring into the
+// bottom edge on the left and the right (round fillets of one cell, in its own color: hover,
+// listening).
+// It stays over the bottom of the messages: they scroll under it and the scrollbar goes down to the
+// bottom of the panel; only the button catches the pointer (the scrollbar stays usable beside it)
+.panel__foot {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: var(--z-raised);
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--space-200);
+  pointer-events: none;
+
+  .speak {
+    pointer-events: auto;
+  }
+}
+
+// The last message can be scrolled above the button (its height and a gap); a card brought into
+// view stops above it too (scroll-padding, read by scrollWholeIntoArea)
+.panel__scroll {
+  padding-bottom: calc(var(--control-height) + var(--space-200));
+  scroll-padding-bottom: calc(var(--control-height) + var(--space-200));
+}
+
+// The button itself (.speak) is global (styles.scss), shown on the design system page too
+
+// The answer on its way: three dots rising one after the other
+.thinking {
+  display: flex;
+  gap: var(--space-100);
+  height: 1lh;
+  align-items: center;
+
+  span {
+    width: 0.5em;
+    height: 0.5em;
+    border-radius: 50%;
+    background: var(--color-grey-dark);
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: thinking 1s ease-in-out infinite;
+
+      &:nth-child(2) {
+        animation-delay: 0.15s;
+      }
+
+      &:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+    }
+  }
+}
+
+@keyframes thinking {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(-40%);
+  }
 }

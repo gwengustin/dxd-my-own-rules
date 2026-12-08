@@ -1,5 +1,4 @@
 @use 'breakpoints' as bp;
-@use 'fillet';
 
 // Sizes of this page only (the samples), not part of the app's visual language
 $sample-size: 32px; // radius / effect boxes, color dots
@@ -10,25 +9,20 @@ $icon-item-width: 96px; // icon with its name under it
 // Wider than the other pages: the tiles need the room
 $page-max-width: 1400px;
 
-// The page fills the main area: content on the left, token panel on the right (phones: the
-// panel's rail above the content)
+// The page fills the main area
 :host {
   position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
-
-  @include bp.mobile {
-    flex-direction: column;
-  }
 }
 
 .content {
   flex: 1;
   min-width: 0;
   overflow-y: scroll; // always shown, like the work area of the other pages
-  background: var(--color-background);
-  // The tiles adapt to the space left by the panel, not to the window
+  background: var(--color-white);
+  // The tiles adapt to the width of the page
   container: ds / inline-size;
 }
 
@@ -71,8 +65,8 @@ $page-max-width: 1400px;
   gap: var(--space-200);
   min-width: 0;
   padding: var(--space-400);
-  background: var(--color-surface);
-  border: var(--stroke-border) solid var(--color-on-background);
+  background: var(--color-white);
+  border: var(--stroke-border) solid var(--color-black);
   border-radius: var(--radius-200);
 }
 
@@ -108,7 +102,7 @@ $page-max-width: 1400px;
   width: 100%;
   margin: 0;
   border: 0;
-  border-top: var(--stroke-border) solid var(--color-neutral);
+  border-top: var(--stroke-border) solid var(--color-grey-light);
 }
 
 // One spec per row: name, value, sample on the right
@@ -140,13 +134,18 @@ $page-max-width: 1400px;
   font-size: var(--font-size-small);
   font-weight: var(--font-weight-regular);
   line-height: var(--line-height-body);
-  color: var(--color-on-background-soft);
+  color: var(--color-grey-dark);
 }
 
 .spec__sample {
   display: flex;
   justify-content: flex-end;
-  width: $sample-size;
+  min-width: $sample-size;
+}
+
+// A component under test on the right, as wide as its name and use (fields)
+.spec--wide {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
 }
 
 .row {
@@ -156,136 +155,116 @@ $page-max-width: 1400px;
   gap: var(--space-200);
 }
 
+// Samples one under the other, on the right (a row of them would leave their name one letter wide)
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-100);
+}
+
 // ---- Colors ---------------------------------------------------------------------
 
-// Background (with the surface on it) on three fifths, statuses on the last two fifths
-.colors {
+// The palette: one card per colour, the neutrals across, then the status colours two by two
+// (red, yellow / green, blue)
+.palette-rows {
   display: grid;
   gap: var(--space-400);
 
-  @include bp.area-from(bp.$width-lg, ds) {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  }
-}
+  @include bp.area-from(bp.$width-sm, ds) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 
-// A background colour with the inks written on it; the surface is a card on the background
-.scheme {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-200);
-  padding: var(--space-400);
-  background: var(--color-background);
-  border: var(--stroke-border) solid var(--color-on-background);
-  border-radius: var(--radius-200);
-
-  // Inks on the left, the surface card next to them
-  &--background {
-    display: grid;
-    gap: var(--space-400);
-    align-items: start;
-
-    @include bp.area-from(bp.$width-sm, ds) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .palette:first-child {
+      grid-column: 1 / -1;
     }
   }
-
-  &--surface {
-    background: var(--color-surface);
-  }
 }
 
-.scheme__side {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-200);
-}
-
-.scheme__title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 var(--space-200);
-
-  .usage {
-    flex-basis: 100%;
-  }
-}
-
-// Neutral: a grey block on the surface, like a hovered or selected item
-.scheme__neutral {
-  padding: var(--space-200);
-  background: var(--color-neutral);
-  border-radius: var(--radius-200);
-}
-
-.inks {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-200);
+// Wide enough: one grid of six columns for the whole palette, the six neutrals across, three
+// columns for each status colour (same gaps: they line up)
+.palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(5 * var(--cell-size)), 1fr));
+  gap: var(--space-400);
   margin: 0;
   padding: 0;
   list-style: none;
+
+  @include bp.area-from(bp.$width-md, ds) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    &:first-child {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
 }
 
-.ink {
-  display: flex;
-  align-items: center;
-  gap: var(--space-200);
-}
-
-.ink__sample {
-  flex: none;
-  width: $status-sample-size;
-  font-family: var(--font-heading);
-  font-size: var(--font-size-subheading);
-  text-align: center;
-}
-
-.ink__text {
+.palette__colour {
   display: flex;
   flex-direction: column;
-}
-
-// One status per row: sample, then name, values and use
-.statuses {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-400);
-}
-
-.status {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-200);
-}
-
-.status__text {
+  gap: var(--space-050);
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-050);
 }
 
-// Name, then one line per value: the colour squares are aligned under each other
-.status__values {
+// The colour itself, a pill one control high (a ground: "Aa" on it), without border; only the
+// white has one, to show on the white page
+.palette__sample {
+  display: grid;
+  place-content: center;
+  // Several text colours on the same ground: side by side
+  grid-auto-flow: column;
+  gap: var(--space-200);
+  height: var(--control-height);
+  font-family: var(--font-heading);
+  margin-bottom: var(--space-100);
+  border-radius: var(--radius-200);
+}
+
+.palette__sample--white {
+  box-shadow: inset 0 0 0 var(--stroke-border) var(--color-grey);
+}
+
+// The effects: two columns
+.color-examples {
+  display: grid;
+  gap: var(--space-400);
+
+  @include bp.area-from(bp.$width-sm, ds) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  // Wide enough: the three side by side, each two columns of the palette
+  @include bp.area-from(bp.$width-md, ds) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+// An effect: its sample on the left; its name, its token (square, name, value), its use
+.swatch {
   display: flex;
-  flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-050);
+  gap: var(--space-200);
 }
 
-.status__sample {
+.swatch__sample {
+  flex: none;
   display: grid;
   place-content: center;
   width: $status-sample-size;
-  flex: none;
   height: $status-sample-size;
   border: var(--stroke-border) solid;
   border-radius: var(--radius-200);
   font-family: var(--font-heading);
 }
 
-.status__value {
+.swatch__text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-050);
+}
+
+.swatch__value {
   display: flex;
   align-items: baseline;
   gap: var(--space-100);
@@ -296,48 +275,62 @@ $page-max-width: 1400px;
   }
 }
 
-.status__chip {
+.swatch__chip {
   flex: none;
   width: $chip-size;
   height: $chip-size;
-  border: var(--stroke-border) solid var(--color-on-background);
+  border: var(--stroke-border) solid var(--color-black);
   border-radius: var(--radius-100);
+}
+
+// ---- Typography -----------------------------------------------------------------
+
+// The titles on the left, the other texts on the right
+.type-columns {
+  display: grid;
+  gap: var(--space-400);
+
+  @include bp.area-from(bp.$width-sm, ds) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.type-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-200);
 }
 
 // ---- Samples (spacing, radius, effects) -----------------------------------------
 
 .space-sample {
-  background: var(--color-on-background);
+  background: var(--color-black);
 }
 
 .box-sample {
   width: $sample-size;
   height: $sample-size;
-  background: var(--color-surface);
-  border: var(--stroke-border) solid var(--color-on-background);
+  background: var(--color-white);
+  border: var(--stroke-border) solid var(--color-black);
 
-  &--filled {
-    background: var(--color-on-background);
+  // The default radius on a pill (two samples wide), as on every control: a circle would look
+  // like --radius-circle
+  &--pill {
+    width: calc(2 * #{$sample-size});
   }
 }
 
 .line-sample {
   width: $sample-size;
-  background: var(--color-on-background);
+  background: var(--color-black);
 }
 
 // ---- Components ------------------------------------------------------------------
 
-.fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--vehicle-field-min-width), 1fr));
-  gap: var(--space-400);
-}
-
 // Title of a group of icons
 .icons__group {
   margin-top: var(--space-200);
-  color: var(--color-on-background-soft);
+  color: var(--color-grey-dark);
 }
 
 .icons {
@@ -361,7 +354,7 @@ $page-max-width: 1400px;
 .icons__name {
   font-size: var(--font-size-small);
   line-height: var(--line-height-heading);
-  color: var(--color-on-background-soft);
+  color: var(--color-grey-dark);
 }
 
 // Buttons in each state: one row per kind, one column per state. A column is never narrower
@@ -386,34 +379,29 @@ $page-max-width: 1400px;
   min-width: 0;
 }
 
-// Vehicle rows (shown, hidden, hover) and the button adding one: two per row
-.vehicle-samples {
-  display: grid;
-  gap: var(--space-200);
+// A list on its own: as wide as the voice in the user menu
+.select-alone {
+  width: calc(7 * var(--cell-size));
+  max-width: 100%;
+}
 
-  @include bp.area-from(bp.$width-sm, ds) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+// Vehicle rows (shown, hidden, hover) and the button adding one, one under the other
+.vehicle-samples {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-200);
 
   .button--outlined {
     align-self: flex-start;
   }
 }
 
-// Cards of the side panels: two per row, as wide as in a panel at most
+// Cards of the side panels: one under the other, as in a panel (at most as wide as one)
 .side-cards {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-200);
-
-  @include bp.area-from(bp.$width-sm, ds) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-// A component under its name and use (instead of on the right)
-.spec--stacked {
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
+  max-width: var(--panel-width);
 }
 
 // Transcript: the messages on the background colour, as in the panel
@@ -422,7 +410,7 @@ $page-max-width: 1400px;
   flex-direction: column;
   gap: var(--space-200);
   padding: var(--space-200);
-  background: var(--color-background);
+  background: var(--color-white);
   border-radius: var(--radius-200);
 }
 
@@ -445,27 +433,8 @@ $page-max-width: 1400px;
   min-height: calc(var(--control-height) + var(--space-100));
 }
 
-// Lines of a worksheet: to do, planned, done (as TaskLine: a pill as high as a control, faint
-// border)
-.line {
-  display: flex;
-  align-items: center;
-  min-height: var(--control-height);
-  padding: 0 var(--space-400);
-  background: var(--color-surface);
-  border: var(--stroke-border) solid var(--color-on-background-faint);
-  border-radius: var(--radius-200);
-
-  &--planned {
-    background: var(--color-info-bg);
-  }
-
-  &--done {
-    background: var(--color-success-bg);
-  }
-}
-
-// The client field of a worksheet: its red dot before the name (WorksheetDetails)
+// The client field of a worksheet: the yellow dot of a client who pays cash before the name
+// (WorksheetDetails)
 .client-value {
   display: flex;
   align-items: center;
@@ -478,36 +447,147 @@ $page-max-width: 1400px;
   }
 }
 
-// The menu with its current page (MainNav): the pills on one dark ground, the current page a
-// white tab, its foot flaring into the page on both sides
-.menu-sample {
-  display: inline-flex;
-  overflow: hidden;
-  border-radius: 0 var(--radius-200) var(--radius-200) 0;
-  background: var(--color-on-background-soft);
+// The real lines (TaskLine) adapt to the width of their area, as in the work area of a worksheet
+.task-lines {
+  container: work-area / inline-size;
+}
 
-  > .pill {
-    background: transparent;
+// The real menu (global .pills): only its own width, not stretched by the tile
+.menu-sample {
+  display: flex;
+  overflow-x: auto;
+}
+
+// Menu of choices shown in place (it floats under its button in the app)
+.in-place-menu {
+  position: static;
+  align-self: flex-start;
+}
+
+.drop-samples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-200);
+}
+
+// The button to speak glued to the bottom edge of a piece of panel, as at the bottom of the window
+.speak-samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-400);
+}
+
+// The labels on top, the buttons along the same bottom (the listening one is taller)
+.speak-sample {
+  margin-top: auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: calc(3 * var(--cell-size));
+  padding-inline: calc(2 * var(--cell-size));
+  background: var(--color-white);
+  border-radius: var(--radius-200) var(--radius-200) 0 0;
+  overflow: hidden;
+
+  // Listening: room for the liquid around the button (as far on each side and as high above it as
+  // in ListeningGrid), drawn under it
+  &--listening {
+    position: relative;
+    height: calc(5 * var(--cell-size));
+    padding-inline: calc(4 * var(--cell-size));
   }
 }
 
-.menu-sample__current {
-  border-radius: 0 var(--radius-200) 0 0;
+// Grey links: one scene per case, side by side (stacked when narrow)
+.link-scenes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(12 * var(--cell-size)), 1fr));
+  gap: var(--space-800) var(--space-400);
+}
 
-  &,
-  &:hover {
-    background: var(--color-surface);
-    color: var(--color-on-background);
+.link-scene {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-200);
+  margin: 0;
+
+  figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-100);
   }
+}
 
-  &::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: calc(100% - 1px);
-    width: calc(var(--radius-200) + 1px);
-    height: var(--radius-200);
-    @include fillet.hollow-corner('100% 0', var(--color-surface), var(--radius-200));
+// Two columns a cell apart, as a side panel and its page (the layer of the link over them)
+.link-scene__area {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: var(--cell-size);
+  height: calc(9 * var(--cell-size));
+  padding: var(--cell-size) 0;
+  background: var(--color-white);
+  border-radius: var(--radius-200);
+}
+
+.link-scene__left {
+  padding-left: var(--space-200);
+}
+
+// The selected item: at the top (facing), or lower than the end of the band (elbow)
+.link-scene__start {
+  width: 100%;
+
+  [data-scene='elbow'] & {
+    margin-top: calc(5 * var(--cell-size));
+  }
+}
+
+.link-scene__right {
+  display: flex;
+  align-items: flex-start;
+  padding-right: var(--space-200);
+}
+
+// A framed element: white, its border over the grey (the link goes in by its edge)
+.link-scene__page {
+  flex: 1;
+  height: calc(4 * var(--cell-size));
+  background: var(--color-white);
+  border: var(--stroke-border) solid var(--color-grey);
+  border-radius: var(--radius-200);
+}
+
+// A page without a frame: the grey ground of its fields, its left part one cell wide (the band,
+// where the link goes in), its white fields on it touching each other (no frame around them). The
+// band 1px under the ground of the fields: no light seam between them at fractional sizes
+.link-scene__band {
+  flex: none;
+  width: calc(var(--cell-size) + 1px);
+  margin-right: -1px;
+  height: calc(4 * var(--cell-size));
+  background: var(--color-grey-light);
+  border-radius: var(--radius-200) 0 0 var(--radius-200);
+}
+
+// As high as the band (its fields 1px shorter, touching each other): its bottom on the link
+.link-scene__fields {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: calc(4 * var(--cell-size));
+  background: var(--color-grey-light);
+  border-radius: 0 var(--radius-200) var(--radius-200) 0;
+}
+
+.link-scene__field {
+  height: var(--control-height);
+  background: var(--color-white);
+  border: var(--stroke-border) solid var(--color-grey);
+  border-radius: var(--radius-200);
+
+  + .link-scene__field {
+    margin-top: calc(-1 * var(--stroke-border));
   }
 }
 
@@ -529,40 +609,4 @@ $page-max-width: 1400px;
   display: block;
   width: auto;
   max-width: 100%;
-}
-
-// ---- Token panel (TokenPanel) ------------------------------------------------
-
-// Tablets: behind the open panel; a click closes it (same as the backdrop of PanelsLayout)
-.backdrop {
-  display: none;
-
-  @include bp.tablet-down {
-    display: block;
-    position: absolute;
-    inset: 0;
-    z-index: calc(var(--z-overlay) - 1);
-    background: var(--overlay-backdrop);
-  }
-
-}
-
-// Fades in when a panel is opened (not when a page shows it already open)
-@media (prefers-reduced-motion: no-preference) {
-  :host(.backdrop-opening) .backdrop {
-    animation: backdrop-in var(--transition-panel);
-  }
-}
-
-@keyframes backdrop-in {
-  from {
-    opacity: 0;
-  }
-}
-
-// Phones: the rail is a toolbar above the page, as on the other pages
-app-token-panel {
-  @include bp.mobile {
-    order: -1;
-  }
 }

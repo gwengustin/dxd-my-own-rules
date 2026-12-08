@@ -4,7 +4,7 @@
 
 :host {
   // Colour of the line (to do, planned, done), also used by the spreading colour below
-  --line-bg: var(--color-surface);
+  --line-bg: var(--color-white);
   // Containing block and stacking context of the spreading colour (under the content)
   position: relative;
   isolation: isolate;
@@ -38,11 +38,11 @@
 }
 
 :host(.line--planned) {
-  --line-bg: var(--color-info-bg);
+  --line-bg: var(--color-yellow-lighter);
 }
 
 :host(.line--done) {
-  --line-bg: var(--color-success-bg);
+  --line-bg: var(--color-green-lighter);
 }
 
 // Colour changed by a click (TaskLine.revealFromPress): a circle of the new colour grows from
@@ -197,8 +197,8 @@
   display: contents;
 }
 
-// Its boxes (Planned, Done, the options of its fields): hovered, a round grey ground behind the
-// box, like the buttons of the line (note, delete); not when the line is locked
+// Its boxes (Planned, Done, the options of its fields): hovered, a grey pill behind the box and
+// its text, like the buttons of the line (note, delete); not when the line is locked
 .choice {
   @include choice.round-hover;
 }

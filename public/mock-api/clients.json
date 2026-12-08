@@ -41,7 +41,10 @@
   },
   {
     "id": "client-3",
-    "name": "Mr Morard",
+    "name": {
+      "en": "Mr Morard",
+      "fr": "M. Morard"
+    },
     "address": {
       "street": "Route de Cossonay 48",
       "postcode": "1143",
@@ -129,7 +132,10 @@
   },
   {
     "id": "client-7",
-    "name": "Mrs Jacquet",
+    "name": {
+      "en": "Mrs Jacquet",
+      "fr": "Mme Jacquet"
+    },
     "cashPayment": true,
     "address": {
       "street": "Place du Marché 2",
@@ -150,7 +156,10 @@
   },
   {
     "id": "client-8",
-    "name": "Mr Jacquet",
+    "name": {
+      "en": "Mr Jacquet",
+      "fr": "M. Jacquet"
+    },
     "address": {
       "street": "Place du Marché 2",
       "postcode": "1260",

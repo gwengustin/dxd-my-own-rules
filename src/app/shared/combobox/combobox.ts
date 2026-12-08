@@ -1,18 +1,20 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Icon } from '../icon/icon';
+import { TopLayer } from '../top-layer/top-layer';
 
 let nextId = 0;
 
 /**
  * Select field that also accepts free text ("editable combobox").
+ * - Entering the field (click or Tab) shows every suggestion.
  * - Typing filters the suggestions; any text is accepted as value.
- * - The chevron (or Alt+↓) shows every suggestion.
+ * - The chevron (or Alt+↓) shows every suggestion / hides the list.
  * - ↑ / ↓ move in the list, Enter picks, Escape closes.
  */
 @Component({
   selector: 'app-combobox',
-  imports: [TranslatePipe, Icon],
+  imports: [TopLayer, TranslatePipe, Icon],
   templateUrl: './combobox.html',
   styleUrl: './combobox.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,6 +41,13 @@ export class Combobox {
     if (!this.filtering() || !query) return this.options();
     return this.options().filter((option) => option.toLowerCase().includes(query));
   });
+
+  /** Entering the field shows every suggestion (the chevron then hides them) */
+  protected onFocus(): void {
+    this.filtering.set(false);
+    this.activeIndex.set(-1);
+    this.open.set(true);
+  }
 
   protected onInput(text: string): void {
     this.valueChange.emit(text);

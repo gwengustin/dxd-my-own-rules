@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, effect, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { SnapToGrid } from '../../shared/snap-to-grid/snap-to-grid';
 import { RouterLink } from '@angular/router';
@@ -14,10 +14,13 @@ import { Combobox } from '../../shared/combobox/combobox';
 import { WorksheetStore } from '../../core/services/worksheet.store';
 import { scrollIntoArea, scrollableParent } from '../../shared/scroll-into-area';
 
+/** Ordered items shown at first, and added by each "Load more" */
+const ORDERED_PAGE = 10;
+
 /**
  * Shopping list: items in the order they were added, each optionally linked to a client (link to
  * its page) and / or one of its vehicles (opens its vehicle info), checked once ordered. The
- * ordered ones above, then "To order" and the others; opens on that title (the ordered ones above
+ * ordered ones above (the latest 10, "Load more" for older ones), then "To order" and the others; opens on that title (the ordered ones above
  * it); new items are added at the bottom.
  */
 @Component({
@@ -36,6 +39,20 @@ export class ShoppingListPage {
   /** Already ordered (above), then the ones to order; both in the order they were added */
   protected readonly ordered = computed(() => this.list.items().filter((item) => item.ordered));
   protected readonly toOrder = computed(() => this.list.items().filter((item) => !item.ordered));
+
+  /** Ordered items shown (the latest ones): 10, 10 more for each "Load more" */
+  private readonly orderedLimit = signal(ORDERED_PAGE);
+  protected readonly orderedShown = computed(() => this.ordered().slice(-this.orderedLimit()));
+  protected readonly hasMoreOrdered = computed(() => this.ordered().length > this.orderedLimit());
+  private readonly injector = inject(Injector);
+
+  /** 10 more ordered items, above: the items shown stay in place */
+  protected loadMoreOrdered(event: Event): void {
+    const area = scrollableParent(event.currentTarget as HTMLElement);
+    const fromBottom = area ? area.scrollHeight - area.scrollTop : 0;
+    this.orderedLimit.update((limit) => limit + ORDERED_PAGE);
+    if (area) afterNextRender(() => (area.scrollTop = area.scrollHeight - fromBottom), { injector: this.injector });
+  }
 
   /** Vehicle info dialog (vehicle chip of an item); renaming the vehicle renames its worksheets */
   protected readonly openVehicle = signal<{ clientId: string; vehicleId: string } | null>(null);

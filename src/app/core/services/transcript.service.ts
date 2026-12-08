@@ -1,10 +1,13 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 import { ApiService } from '../api/api.service';
 import { API_ENDPOINTS } from '../api/api.config';
 import { LocalizedText, TranscriptMessage, TranscriptOption } from '../models/transcript.model';
 import { LanguageService } from './language.service';
 import { TranscriptRollbackService } from './transcript-rollback.service';
+import { localizeData } from '../utils/localized';
+import { monthsBeforeIso, todayIso } from '../utils/dates';
 
 @Injectable({ providedIn: 'root' })
 export class TranscriptService {
@@ -12,9 +15,44 @@ export class TranscriptService {
   private readonly language = inject(LanguageService);
   private readonly rollback = inject(TranscriptRollbackService);
 
-  readonly messages = toSignal(this.api.get<TranscriptMessage[]>(API_ENDPOINTS.transcripts), {
-    initialValue: [] as TranscriptMessage[],
-  });
+  /**
+   * What was said and answered, in each language (shown in the language of the moment); what was
+   * changed, in the language of the data (read when the app is loaded, see ApiService)
+   */
+  private readonly loaded = toSignal(
+    this.api
+      .get<TranscriptMessage[]>(API_ENDPOINTS.transcripts, { localize: false })
+      .pipe(map((messages) => messages.map((message) => this.withDataLanguage(message)))),
+    { initialValue: [] as TranscriptMessage[] },
+  );
+
+  /** Messages said since the app was opened (DemoScriptService), after the loaded ones */
+  private readonly _live = signal<TranscriptMessage[]>([]);
+  readonly live = this._live.asReadonly();
+
+  readonly messages = computed(() => [...this.loaded(), ...this._live()]);
+
+  /** The changes of a message (and of its answers to choose) in the language of the data */
+  withDataLanguage(message: TranscriptMessage): TranscriptMessage {
+    const language = this.language.active();
+    return {
+      ...message,
+      ...(message.changes ? { changes: localizeData(message.changes, language) } : {}),
+      ...(message.options
+        ? { options: message.options.map((option) => ({ ...option, changes: localizeData(option.changes, language) })) }
+        : {}),
+    };
+  }
+
+  /** A message said now, or its answer */
+  add(message: TranscriptMessage): void {
+    this._live.update((list) => [...list, message]);
+  }
+
+  /** A message said now that changes: its words as they are heard, its answer once ready */
+  replace(id: string, message: TranscriptMessage): void {
+    this._live.update((list) => list.map((current) => (current.id === id ? message : current)));
+  }
 
   /** Text of a message in the language of the app (else in English, else in the first one given) */
   text(message: TranscriptMessage): string {
@@ -38,6 +76,12 @@ export class TranscriptService {
    * panel). Null until the panel was scrolled: it then opens on today.
    */
   scrollTop: number | null = null;
+
+  /**
+   * First day (yyyy-MM-dd) shown in the panel: a month of history, one more month for each
+   * "Load more". Kept here with the scroll position, as each page has its own panel
+   */
+  readonly historyFrom = signal(monthsBeforeIso(todayIso(), 1));
 
   /** Problem answers already seen and validated by the user (kept in memory) */
   private readonly validated = signal<ReadonlySet<string>>(new Set());

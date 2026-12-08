@@ -9,10 +9,10 @@ import { InvoiceStore } from '../../../core/services/invoice.store';
 import { ClientActivityService } from '../../../core/services/client-activity.service';
 import { invoiceTotals } from '../../../core/models/invoice.model';
 import { Client, Vehicle } from '../../../core/models/client.model';
-import { Dropdown } from '../../../shared/dropdown/dropdown';
 import { PanelsLayout } from '../../../layout/panels-layout/panels-layout';
 import { CardBadge, SortOption, VehicleCardGroup, VehicleSidebar } from '../../../shared/vehicle-sidebar/vehicle-sidebar';
 import { VehicleLogo } from '../../../shared/vehicle-logo/vehicle-logo';
+import { VehicleRow } from '../../../shared/vehicle-row/vehicle-row';
 import { VehicleDialog } from '../../../shared/vehicle-dialog/vehicle-dialog';
 import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
 import { Clearable } from '../../../shared/clearable/clearable';
@@ -40,13 +40,14 @@ import { LinkBox } from '../../../core/services/fluid-link.service';
     PanelsLayout,
     VehicleSidebar,
     VehicleLogo,
+    VehicleRow,
     VehicleDialog,
     ConfirmDialog,
     Clearable,
     Icon,
     MoneyPipe,
     SnapToGrid,
-    Dropdown, Select],
+    Select],
   templateUrl: './clients-page.html',
   styleUrl: './clients-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -72,6 +73,7 @@ export class ClientsPage {
       return sheet && { element: sheet, box: () => bandBox(sheet) };
     },
     elbow: true,
+    bend: true,
   });
 
   protected readonly sortOptions: SortOption[] = [

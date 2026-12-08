@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, isDevMode, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, isDevMode, signal } from '@angular/core';
 import { Location, UpperCasePipe } from '@angular/common';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -8,9 +8,12 @@ import { Icon } from '../../shared/icon/icon';
 import { LanguageService } from '../../core/services/language.service';
 import { MainNav } from '../main-nav/main-nav';
 import { Dropdown } from '../../shared/dropdown/dropdown';
+import { Select, SelectOption } from '../../shared/select/select';
 import { UserService } from '../../core/services/user.service';
 import { UndoService } from '../../core/services/undo.service';
+import { VoiceService } from '../../core/services/voice.service';
 import { readPreference, writePreference } from '../../core/utils/local-storage';
+import { TopLayer } from '../../shared/top-layer/top-layer';
 
 /** Navigation API (Chromium): tells whether there is a page to go back / forward to */
 interface NavigationHistory {
@@ -23,11 +26,12 @@ const navigationHistory = (): NavigationHistory | undefined =>
 
 /**
  * Header: the pages and back / forward (browser history) on the left; undo / redo (edits of the
- * whole app, also Ctrl+Z / Ctrl+Y) and the user menu (company logo: settings, language) on the right.
+ * whole app, also Ctrl+Z / Ctrl+Y) and the user menu (company logo: settings, language, voice) on
+ * the right.
  */
 @Component({
   selector: 'app-header',
-  imports: [UpperCasePipe, RouterLink, TranslatePipe, Icon, MainNav, Dropdown],
+  imports: [TopLayer, UpperCasePipe, RouterLink, TranslatePipe, Icon, MainNav, Dropdown, Select],
   templateUrl: './app-header.html',
   styleUrl: './app-header.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,6 +40,7 @@ export class AppHeader {
   protected readonly user = inject(UserService);
   protected readonly language = inject(LanguageService);
   protected readonly history = inject(UndoService);
+  protected readonly voices = inject(VoiceService);
   protected readonly location = inject(Location);
 
   /** Without the Navigation API (Firefox, Safari) the buttons stay enabled */
@@ -63,9 +68,23 @@ export class AppHeader {
       });
   }
 
+  /** The English voices of the browser: "UK English Male · en-GB", "Sonia (Natural) · en-GB"… */
+  protected readonly voiceOptions = computed<SelectOption[]>(() =>
+    this.voices.voices().map((voice) => ({ value: voice.name, label: voiceLabel(voice) })),
+  );
+
   protected toggleGrid(): void {
     this.grid.update((shown) => !shown);
     writePreference('grid', this.grid() ? null : 'off');
   }
 
+}
+
+/** A voice without the name of its maker nor its language in words: "David · en-US" */
+function voiceLabel(voice: SpeechSynthesisVoice): string {
+  const name = voice.name
+    .replace(/^(Microsoft|Google)\s+/, '')
+    .replace(/\s+Online \(Natural\)/, ' (Natural)')
+    .replace(/\s+-\s+.*$/, '');
+  return `${name} · ${voice.lang}`;
 }

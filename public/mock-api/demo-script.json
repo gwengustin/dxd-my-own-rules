@@ -1,0 +1,500 @@
+[
+  {
+    "id": "start",
+    "worksheetId": "ws-1006",
+    "said": {
+      "en": "I started on Fabrice's Kia five minutes ago. Add a comment: these summer tyres will only last one more season.",
+      "fr": "J'ai commencé il y a 5 min sur la Kia de Fabrice, ajoute une observation : ces pneus été ne feront plus qu'une saison."
+    },
+    "reply": {
+      "text": {
+        "en": "Hours started five minutes ago on Fabrice's Kia. “Summer tyres, one more season” added as comments.",
+        "fr": "Heures lancées il y a 5 minutes sur la Kia de Fabrice. « Pneus été, encore 1 saison » ajouté aux observations."
+      },
+      "changes": [
+        {
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1006"
+          },
+          "area": "hours",
+          "labelKey": "worksheet.hours",
+          "before": "{{hours}}",
+          "after": "{{hoursLine}}• {{fiveMinutesAgo}} →",
+          "patch": {
+            "after": {
+              "hours": "{{hoursLine}}• {{fiveMinutesAgo}} →"
+            }
+          }
+        },
+        {
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1006"
+          },
+          "area": "comments",
+          "labelKey": "worksheet.comments",
+          "before": "{{comments}}",
+          "after": {
+            "en": "{{commentsLine}}• Summer tyres: 1 more season",
+            "fr": "{{commentsLine}}• Pneus été encore 1 saison"
+          },
+          "patch": {
+            "after": {
+              "comments": {
+                "en": "{{commentsLine}}• Summer tyres: 1 more season",
+                "fr": "{{commentsLine}}• Pneus été encore 1 saison"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "pause",
+    "worksheetId": "ws-1006",
+    "later": 30,
+    "said": {
+      "en": "Gotta run. On the Kia, wheels tightened, check the front right tyre pressure again.",
+      "fr": "Je m'absente. Sur la Kia, roues serrées, revérifier la pression du pneu avant droit."
+    },
+    "reply": {
+      "text": {
+        "en": "Hours stopped. Noted on the wheel change of Fabrice's Kia: check the front right tyre pressure again.",
+        "fr": "Heures arrêtées. Noté sur la pose des roues de la Kia de Fabrice : revérifier la pression du pneu avant droit."
+      },
+      "changes": [
+        {
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1006"
+          },
+          "area": "hours",
+          "labelKey": "worksheet.hours",
+          "before": "{{hours}}",
+          "after": "{{hours}} {{nowUp}}",
+          "patch": {
+            "after": {
+              "hours": "{{hours}} {{nowUp}}"
+            }
+          }
+        },
+        {
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1006"
+          },
+          "area": "line:wheelChange",
+          "labelKey": "template.labour.wheelChange",
+          "before": "",
+          "after": {
+            "en": "Check the front right tyre pressure again",
+            "fr": "Revérifier la pression du pneu avant droit"
+          },
+          "statusBefore": "planned",
+          "statusAfter": "planned",
+          "patch": {
+            "after": {
+              "note": {
+                "en": "Check the front right tyre pressure again",
+                "fr": "Revérifier la pression du pneu avant droit"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "where",
+    "worksheetId": "ws-1006",
+    "later": 60,
+    "said": {
+      "en": "Back on the Kia. What's left to do?",
+      "fr": "Je reprends la Kia. Qu'est-ce qu'il reste à faire ?"
+    },
+    "reply": {
+      "text": {
+        "en": "Hours started again. On Fabrice's Kia, the front right tyre pressure still needs checking again. Then the service: oil change with oil filter and drain plug washer, air and cabin air filters, brake fluid and washer fluid, and cleaning the rear brakes.",
+        "fr": "Heures relancées. Sur la Kia de Fabrice, il reste à revérifier la pression du pneu avant droit. Puis le service : vidange avec filtre à huile et joint de bouchon, filtres à air et à pollen, liquide de frein et lave-glace, et le nettoyage des freins AR."
+      },
+      "changes": [
+        {
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1006"
+          },
+          "area": "hours",
+          "labelKey": "worksheet.hours",
+          "before": "{{hours}}",
+          "after": "{{hoursLine}}• {{now}} →",
+          "patch": {
+            "after": {
+              "hours": "{{hoursLine}}• {{now}} →"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "oil",
+    "worksheetId": "ws-1006",
+    "later": 10,
+    "said": {
+      "en": "Which oil goes in the Kia, and how much?",
+      "fr": "Quelle huile je mets dans la Kia, et combien ?"
+    },
+    "reply": {
+      "text": {
+        "en": "5W/30, 4.2 litres, as at its last service.",
+        "fr": "5W/30, 4,2 litres, à son dernier service."
+      },
+      "show": {
+        "target": {
+          "type": "worksheet",
+          "id": "ws-1002"
+        },
+        "area": "line:engineOil"
+      }
+    }
+  },
+  {
+    "id": "kiaDone",
+    "worksheetId": "ws-1006",
+    "silent": true,
+    "later": 90,
+    "said": {
+      "en": "Tyre pressure checked again, all good. Oil change done with 4.2 litres, oil filter and drain plug washer replaced, and the pollen filter too.",
+      "fr": "Pression recontrôlée, c'est bon. Vidange faite avec 4,2 litres, filtre à huile et joint de bouchon changés, et le filtre d'habitacle aussi."
+    },
+    "reply": {
+      "text": {
+        "en": "Wheel change, engine oil, oil filter and drain plug washer marked as done on Fabrice's Kia worksheet. “Pollen filter”: which one do you mean?",
+        "fr": "Pose des roues, huile moteur, filtre à huile et joint de bouchon cochés « Fait » sur la fiche de la Kia de Fabrice. « Filtre d'habitacle » : lequel ?"
+      },
+      "changes": [
+        {
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1006"
+          },
+          "area": "line:wheelChange",
+          "labelKey": "template.labour.wheelChange",
+          "before": {
+            "en": "Check the front right tyre pressure again",
+            "fr": "Revérifier la pression du pneu avant droit"
+          },
+          "after": {
+            "en": "Tyre pressure checked",
+            "fr": "Pression contrôlée"
+          },
+          "statusBefore": "planned",
+          "statusAfter": "done",
+          "patch": {
+            "after": {
+              "done": true,
+              "note": {
+                "en": "Tyre pressure checked",
+                "fr": "Pression contrôlée"
+              }
+            }
+          }
+        },
+        {
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1006"
+          },
+          "area": "line:engineOil",
+          "labelKey": "template.fluids.engineOil",
+          "before": "",
+          "after": "4.2",
+          "statusBefore": "planned",
+          "statusAfter": "done",
+          "patch": {
+            "after": {
+              "done": true,
+              "quantity": "4.2"
+            }
+          }
+        },
+        {
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1006"
+          },
+          "area": "line:oilFilter",
+          "labelKey": "template.parts.oilFilter",
+          "before": "1566",
+          "after": "1566",
+          "statusBefore": "planned",
+          "statusAfter": "done",
+          "patch": {
+            "after": {
+              "done": true
+            }
+          }
+        },
+        {
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1006"
+          },
+          "area": "line:drainPlugWasher",
+          "labelKey": "template.parts.drainPlugWasher",
+          "before": "",
+          "after": "",
+          "statusBefore": "planned",
+          "statusAfter": "done",
+          "patch": {
+            "after": {
+              "done": true
+            }
+          }
+        }
+      ],
+      "problem": true,
+      "options": [
+        {
+          "label": {
+            "en": "Cabin air filter",
+            "fr": "Filtre à pollen"
+          },
+          "reply": {
+            "en": "Cabin air filter marked as done. “Pollen filter” is saved as a synonym.",
+            "fr": "Filtre à pollen coché « Fait ». « Filtre d'habitacle » est enregistré comme synonyme."
+          },
+          "changes": [
+            {
+              "target": {
+                "type": "worksheet",
+                "id": "ws-1006"
+              },
+              "area": "line:cabinAirFilter",
+              "labelKey": "template.parts.cabinAirFilter",
+              "before": "",
+              "after": "",
+              "statusBefore": "planned",
+              "statusAfter": "done",
+              "patch": {
+                "before": {
+                  "done": false
+                },
+                "after": {
+                  "done": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "label": {
+            "en": "Air filter",
+            "fr": "Filtre à air"
+          },
+          "reply": {
+            "en": "Air filter marked as done.",
+            "fr": "Filtre à air coché « Fait »."
+          },
+          "changes": [
+            {
+              "target": {
+                "type": "worksheet",
+                "id": "ws-1006"
+              },
+              "area": "line:airFilter",
+              "labelKey": "template.parts.airFilter",
+              "before": "",
+              "after": "",
+              "statusBefore": "planned",
+              "statusAfter": "done",
+              "patch": {
+                "before": {
+                  "done": false
+                },
+                "after": {
+                  "done": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "label": {
+            "en": "Something else",
+            "fr": "Autre chose"
+          },
+          "reply": {
+            "en": "Noted in the comments of Fabrice's Kia worksheet: pollen filter changed.",
+            "fr": "Noté dans les observations de la fiche de la Kia de Fabrice : filtre d'habitacle changé."
+          },
+          "changes": [
+            {
+              "target": {
+                "type": "worksheet",
+                "id": "ws-1006"
+              },
+              "area": "comments",
+              "labelKey": "worksheet.comments",
+              "before": "{{comments}}",
+              "after": {
+                "en": "{{commentsLine}}• Pollen filter changed",
+                "fr": "{{commentsLine}}• Filtre d'habitacle changé"
+              },
+              "patch": {
+                "before": {
+                  "comments": "{{comments}}"
+                },
+                "after": {
+                  "comments": {
+                    "en": "{{commentsLine}}• Pollen filter changed",
+                    "fr": "{{commentsLine}}• Filtre d'habitacle changé"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "ducati",
+    "worksheetId": "ws-1007",
+    "silent": true,
+    "later": 20,
+    "said": {
+      "en": "Check of Corentin’s Ducati: the chain kit must be replaced, 15/43. The battery is weak, to replace. And some screws have rusted. Order the chain kit and the battery.",
+      "fr": "Contrôle de la Ducati de Corentin : le kit chaîne est à changer, en 15/43. La batterie est faible, à changer. Et il y a de la rouille sur la visserie. Commande le kit chaîne et la batterie."
+    },
+    "reply": {
+      "text": {
+        "en": "Chain kit and battery planned on Corentin’s Ducati worksheet, rust noted; chain kit and battery added to the shopping list.",
+        "fr": "Kit chaîne et batterie prévus sur la fiche de la Ducati de Corentin, rouille notée ; kit chaîne et batterie ajoutés à la liste d’achats."
+      },
+      "changes": [
+        {
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1007"
+          },
+          "area": "line:chainKit",
+          "labelKey": "template.parts.chainKit",
+          "before": "",
+          "after": "15/43",
+          "statusAfter": "planned",
+          "patch": {
+            "after": {
+              "planned": true,
+              "values": {},
+              "note": "15/43"
+            }
+          }
+        },
+        {
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1007"
+          },
+          "area": "line:battery",
+          "labelKey": "template.parts.battery",
+          "before": "",
+          "after": "",
+          "statusAfter": "planned",
+          "patch": {
+            "after": {
+              "planned": true,
+              "values": {}
+            }
+          }
+        },
+        {
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1007"
+          },
+          "area": "comments",
+          "labelKey": "worksheet.comments",
+          "before": "",
+          "after": {
+            "en": "• Rust on the screws",
+            "fr": "• Rouille sur la visserie"
+          },
+          "patch": {
+            "after": {
+              "comments": {
+                "en": "• Rust on the screws",
+                "fr": "• Rouille sur la visserie"
+              }
+            }
+          }
+        },
+        {
+          "target": {
+            "type": "shopping-list",
+            "id": "sl-5"
+          },
+          "area": "item:sl-5",
+          "labelKey": "shoppingList.item",
+          "before": "",
+          "after": {
+            "en": "1 × Chain kit 520 15/43 · Ducati Monster 937 – Corentin Despont",
+            "fr": "1 × Kit chaîne 520 15/43 · Ducati Monster 937 – Corentin Despont"
+          },
+          "patch": {
+            "before": null,
+            "after": {
+              "id": "sl-5",
+              "label": {
+                "en": "Chain kit 520 15/43",
+                "fr": "Kit chaîne 520 15/43"
+              },
+              "quantity": 1,
+              "addedAt": "{{nowIso}}",
+              "clientId": "client-2",
+              "vehicleId": "vehicle-2",
+              "ordered": false
+            }
+          }
+        },
+        {
+          "target": {
+            "type": "shopping-list",
+            "id": "sl-13"
+          },
+          "area": "item:sl-13",
+          "labelKey": "shoppingList.item",
+          "before": "",
+          "after": {
+            "en": "1 × Battery · Ducati Monster 937 – Corentin Despont",
+            "fr": "1 × Batterie · Ducati Monster 937 – Corentin Despont"
+          },
+          "patch": {
+            "before": null,
+            "after": {
+              "id": "sl-13",
+              "label": {
+                "en": "Battery",
+                "fr": "Batterie"
+              },
+              "quantity": 1,
+              "addedAt": "{{nowIso}}",
+              "clientId": "client-2",
+              "vehicleId": "vehicle-2",
+              "ordered": false
+            }
+          }
+        }
+      ],
+      "show": {
+        "target": {
+          "type": "shopping-list",
+          "id": "sl-5"
+        },
+        "area": "item:sl-5"
+      }
+    }
+  }
+]

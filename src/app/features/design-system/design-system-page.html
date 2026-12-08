@@ -9,126 +9,67 @@
 
     <!-- Bento grid: one tile per theme, side by side -->
     <div class="bento">
-      <!-- Colors: each colour on the background it goes on: the inks on the background (left) and
-           on a surface placed on it (middle), the status families (right) -->
+      <!-- Colours: the palette (one colour per swatch, its name, value and tokens), then examples
+           of colours put together (the sample uses exactly the tokens listed) -->
       <section class="tile tile--12" aria-labelledby="ds-colors">
         <h2 class="tile__title" id="ds-colors">{{ 'designSystem.groups.colors' | translate }}</h2>
-        <div class="colors">
-          <div class="scheme scheme--background">
-            <div class="scheme__side">
-              <ng-container
-                *ngTemplateOutlet="schemeTitle; context: { $implicit: '--color-background' }"
-              />
-              <ng-container *ngTemplateOutlet="inkList; context: { $implicit: true }" />
-            </div>
-
-            <div class="scheme scheme--surface">
-              <ng-container
-                *ngTemplateOutlet="schemeTitle; context: { $implicit: '--color-surface' }"
-              />
-              <ng-container *ngTemplateOutlet="inkList; context: { $implicit: false }" />
-              <!-- Neutral: a grey background on the surface (hover, selected item, notice) -->
-              <div class="scheme__neutral">
-                <ng-container
-                  *ngTemplateOutlet="schemeTitle; context: { $implicit: '--color-neutral' }"
-                />
-              </div>
-            </div>
-          </div>
-
-          <!-- Name, value and use of a background colour -->
-          <ng-template #schemeTitle let-name>
-            <p class="scheme__title">
-              <code class="var-name">{{ name }}</code>
-              <span class="text-small text-secondary">{{ valueOf(name) }}</span>
-              <span class="usage">{{ usageKey(name) | translate }}</span>
-            </p>
-          </ng-template>
-
-          <!-- The inks, written in their own colour (with their use the first time) -->
-          <ng-template #inkList let-withUsage>
-            <ul class="inks">
-              @for (token of inks; track token.name) {
-                <li class="ink" [style.color]="'var(' + token.name + ')'">
-                  <span class="ink__sample">Aa</span>
-                  <span class="ink__text">
-                    <code class="var-name">{{ token.name }}</code>
-                    <span class="text-small">{{ ds.value(token) }}</span>
-                    @if (withUsage) {
-                      <span class="usage">{{ usageKey(token.name) | translate }}</span>
+        <!-- The neutrals across, then the status colours two by two -->
+        <div class="palette-rows">
+          @for (row of palette; track $index) {
+            <ul class="palette">
+              @for (colour of row; track colour.id) {
+                <li class="palette__colour">
+                  <!-- A ground: "Aa" in each text colour put on it -->
+                  <span
+                    class="palette__sample"
+                    [class.palette__sample--white]="colour.id === 'white'"
+                    [style.background]="'var(' + colour.tokens[0]?.name + ')'"
+                  >
+                    @for (ink of colour.inks; track $index) {
+                      <span [style.color]="ink">Aa</span>
                     }
                   </span>
+                  <span class="text-strong">{{
+                    'designSystem.palette.' + colour.id | translate
+                  }}</span>
+                  <span class="text-small text-secondary">{{
+                    colour.tokens[0] ? readable(colour.tokens[0]) : ''
+                  }}</span>
+                  @for (token of colour.tokens; track token.name) {
+                    <code class="var-name">{{ token.name }}</code>
+                  }
+                  <span class="usage">{{
+                    'designSystem.palette.' + colour.id + 'Role' | translate
+                  }}</span>
                 </li>
               }
             </ul>
-          </ng-template>
-
-          <div class="statuses">
-            @for (family of statusFamilies; track family.id) {
-              <!-- Sample on the left; name, values (main colour, then its background and border,
-                   mixed from it) and use on the right -->
-              <div class="status">
-                <span
-                  class="status__sample"
-                  [style.background]="'var(--color-' + family.id + '-bg)'"
-                  [style.border-color]="'var(--color-' + family.id + '-line)'"
-                  [style.color]="'var(--color-' + family.id + ')'"
-                  >Aa</span
-                >
-                <span class="status__text">
-                  <span class="status__values">
-                    <!-- Variable, then its value: the colour, or how it is mixed from it
-                         ("--color-info-bg = 12% --color-info + 88% --color-surface") -->
-                    @for (token of family.tokens; track token.name) {
-                      <span class="status__value text-small">
-                        <span
-                          class="status__chip"
-                          [style.background]="'var(' + token.name + ')'"
-                        ></span>
-                        <code class="var-name">{{ token.name }}</code>
-                        <span class="text-secondary">
-                          {{ token.derived ? '= ' + mixFormula(token) : ds.value(token) }}
-                        </span>
-                      </span>
-                    }
-                  </span>
-                  <span class="usage">{{ usageKey('--color-' + family.id) | translate }}</span>
-                </span>
-              </div>
-            }
-          </div>
+          }
         </div>
-      </section>
-
-      <!-- Typography: families, then each text style with its size / line height -->
-      <section class="tile tile--6" aria-labelledby="ds-typography">
-        <h2 class="tile__title" id="ds-typography">
-          {{ 'designSystem.groups.typography' | translate }}
-        </h2>
-        @for (token of fonts; track token.name) {
-          <div class="spec">
-            <span class="spec__name">
-              <code class="var-name">{{ token.name }}</code>
-              <span class="usage">{{ usageKey(token.name) | translate }}</span>
-            </span>
-            <!-- The font name, written in that font -->
-            <span class="text-secondary" [style.font-family]="'var(' + token.name + ')'">{{
-              ds.value(token).split(',')[0].replaceAll('"', '').replaceAll("'", '')
-            }}</span>
-          </div>
-        }
         <hr class="tile__rule" />
-        @for (style of textStyles; track style.key) {
-          <div class="spec">
-            <span class="spec__name">
-              <span [class]="style.cls">{{ 'designSystem.samples.' + style.key | translate }}</span>
-              <span class="usage">{{ usageKey(style.size) | translate }}</span>
-            </span>
-            <span class="text-small text-secondary">
-              {{ valueOf(style.size) }} · {{ valueOf(style.lineHeight) }}
-            </span>
-          </div>
-        }
+        <!-- The effects: what they do to a ground, the token they use -->
+        <div class="color-examples">
+          @for (effect of effects; track effect.id) {
+            <div class="swatch">
+              <span class="swatch__sample" [style]="effect.sample"></span>
+              <span class="swatch__text">
+                <span class="text-strong">{{
+                  'designSystem.colorExamples.' + effect.id | translate
+                }}</span>
+                @for (token of effect.tokens; track token.name) {
+                  <span class="swatch__value text-small">
+                    <span class="swatch__chip" [style]="chipStyle(token)"></span>
+                    <code class="var-name">{{ token.name }}</code>
+                    <span class="text-secondary">{{ readable(token) }}</span>
+                  </span>
+                }
+                <span class="usage">{{
+                  'designSystem.colorExamples.' + effect.id + 'Usage' | translate
+                }}</span>
+              </span>
+            </div>
+          }
+        </div>
       </section>
 
       <!-- Spacing -->
@@ -140,7 +81,7 @@
               <code class="var-name">{{ token.name }}</code>
               <span class="usage">{{ usageKey(token.name) | translate }}</span>
             </span>
-            <span class="text-small text-secondary">{{ ds.value(token) }}</span>
+            <span class="text-small text-secondary">{{ readable(token) }}</span>
             <span class="spec__sample">
               <span
                 class="space-sample"
@@ -152,226 +93,91 @@
         }
       </section>
 
-      <!-- Radius -->
-      <section class="tile tile--4" aria-labelledby="ds-radius">
-        <h2 class="tile__title" id="ds-radius">{{ 'designSystem.groups.radius' | translate }}</h2>
+      <!-- Strokes, then radii: each on its own sample (a pill for the default radius, a circle for
+           the real circles) -->
+      <section class="tile tile--6" aria-labelledby="ds-shapes">
+        <h2 class="tile__title" id="ds-shapes">{{ 'designSystem.groups.shapes' | translate }}</h2>
+        @for (token of strokes; track token.name) {
+          <div class="spec">
+            <span class="spec__name">
+              <code class="var-name">{{ token.name }}</code>
+              <span class="usage">{{ usageKey(token.name) | translate }}</span>
+            </span>
+            <span class="text-small text-secondary">{{ readable(token) }}</span>
+            <span class="spec__sample">
+              <span class="line-sample" [style.height]="'var(' + token.name + ')'"></span>
+            </span>
+          </div>
+        }
+        <hr class="tile__rule" />
         @for (token of radii; track token.name) {
           <div class="spec">
             <span class="spec__name">
               <code class="var-name">{{ token.name }}</code>
               <span class="usage">{{ usageKey(token.name) | translate }}</span>
             </span>
-            <span class="text-small text-secondary">{{ ds.value(token) }}</span>
+            <span class="text-small text-secondary">{{ readable(token) }}</span>
             <span class="spec__sample">
-              <span class="box-sample" [style.border-radius]="'var(' + token.name + ')'"></span>
+              <span
+                class="box-sample"
+                [class.box-sample--pill]="token.name === '--radius-200'"
+                [style.border-radius]="'var(' + token.name + ')'"
+              ></span>
             </span>
           </div>
         }
       </section>
 
-      <!-- Strokes & effects -->
-      <section class="tile tile--8" aria-labelledby="ds-effects">
-        <h2 class="tile__title" id="ds-effects">{{ 'designSystem.groups.effects' | translate }}</h2>
-        @for (effect of effects; track effect.token.name) {
-          <div class="spec">
-            <span class="spec__name">
-              <code class="var-name">{{ effect.token.name }}</code>
-              <span class="usage">{{ usageKey(effect.token.name) | translate }}</span>
-            </span>
-            <span class="text-small text-secondary">{{ ds.value(effect.token) }}</span>
-            <span class="spec__sample">
-              @switch (effect.kind) {
-                @case ('stroke') {
-                  <span
-                    class="line-sample"
-                    [style.height]="'var(' + effect.token.name + ')'"
-                  ></span>
-                }
-                @case ('opacity') {
-                  <span
-                    class="box-sample box-sample--filled"
-                    [style.opacity]="'var(' + effect.token.name + ')'"
-                  ></span>
-                }
-                @case ('shadow') {
-                  <span
-                    class="box-sample"
-                    [style.box-shadow]="'var(' + effect.token.name + ')'"
-                  ></span>
-                }
-                @case ('overlay') {
-                  <span
-                    class="box-sample"
-                    [style.background]="'var(' + effect.token.name + ')'"
-                  ></span>
-                }
-              }
-            </span>
-          </div>
-        }
-      </section>
-
-      <!-- Buttons: every kind in each state -->
-      <section class="tile tile--7" aria-labelledby="ds-buttons">
-        <h2 class="tile__title" id="ds-buttons">
-          {{ 'designSystem.components.buttons' | translate }}
+      <!-- Typography: the titles (title font) on the left, the other texts (body font) on the
+           right; each font, then its text styles with their size / line height -->
+      <section class="tile tile--7" aria-labelledby="ds-typography">
+        <h2 class="tile__title" id="ds-typography">
+          {{ 'designSystem.groups.typography' | translate }}
         </h2>
-        <div
-          class="states"
-          role="table"
-          [attr.aria-label]="'designSystem.components.buttons' | translate"
-        >
-          <div class="states__row" role="row">
-            <span role="columnheader"></span>
-            @for (state of buttonStates; track state) {
-              <span class="states__head text-small text-secondary" role="columnheader">
-                {{ 'designSystem.states.' + state | translate }}
-              </span>
-            }
-          </div>
-          @for (variant of buttonVariants; track $index) {
-            <div class="states__row" role="row">
-              @if (variant.withIcon) {
-                <span class="text-secondary" role="rowheader">
-                  {{ 'designSystem.samples.withIcon' | translate }}
-                </span>
-              } @else {
-                <span class="text-strong" role="rowheader">
-                  {{ 'designSystem.samples.' + (variant.row ?? variant.key) | translate }}
-                </span>
+        <div class="type-columns">
+          @for (column of typeColumns; track column.font) {
+            <div class="type-column">
+              @if (column.token; as token) {
+                <div class="spec">
+                  <span class="spec__name">
+                    <code class="var-name">{{ token.name }}</code>
+                    <span class="usage">{{ usageKey(token.name) | translate }}</span>
+                  </span>
+                  <!-- The font name, written in that font -->
+                  <span class="text-secondary" [style.font-family]="'var(' + token.name + ')'">{{
+                    ds.value(token).split(',')[0].replaceAll('"', '').replaceAll("'", '')
+                  }}</span>
+                </div>
               }
-              @for (state of buttonStates; track state) {
-                <span role="cell">
-                  <button
-                    type="button"
-                    [class]="variant.cls"
-                    [class.is-hover]="state === 'hover'"
-                    [disabled]="state === 'disabled'"
-                    [attr.aria-label]="
-                      variant.icon ? ('designSystem.samples.' + variant.key | translate) : null
-                    "
-                  >
-                    @if (variant.icon) {
-                      <app-icon [name]="variant.icon" [size]="variant.iconSize ?? 'medium'" />
-                    } @else {
-                      @if (variant.lead) {
-                        <app-icon [name]="variant.lead" />
-                      }
-                      {{ 'designSystem.samples.' + variant.key | translate }}
-                    }
-                  </button>
-                </span>
+              @for (style of column.styles; track style.key) {
+                <div class="spec">
+                  <span class="spec__name">
+                    <span [class]="style.cls">{{
+                      'designSystem.samples.' + style.key | translate
+                    }}</span>
+                    <span class="usage">{{ usageKey(style.size) | translate }}</span>
+                  </span>
+                  <span class="text-small text-secondary">
+                    {{ valueOf(style.size) }} · {{ valueOf(style.lineHeight) }}
+                  </span>
+                </div>
               }
             </div>
           }
         </div>
       </section>
 
-      <!-- Fields -->
-      <section class="tile tile--5" aria-labelledby="ds-fields">
-        <h2 class="tile__title" id="ds-fields">
-          {{ 'designSystem.components.fields' | translate }}
+      <!-- Choices: checkbox (several), radio button (one), segmented control (one among a few);
+           the samples on the right, like the chips -->
+      <section class="tile tile--5" aria-labelledby="ds-choices">
+        <h2 class="tile__title" id="ds-choices">
+          {{ 'designSystem.components.choices' | translate }}
         </h2>
-        <div class="fields">
-          <label class="field">
-            <span class="field__label">{{ 'designSystem.samples.label' | translate }}</span>
-            <input
-              class="input"
-              type="text"
-              [placeholder]="'designSystem.samples.placeholder' | translate"
-            />
-          </label>
-          <label class="field">
-            <span class="field__label">{{ 'designSystem.samples.select' | translate }}</span>
-            <app-select [value]="selectValue()" [options]="selectOptions" (valueChange)="selectValue.set($event)" />
-          </label>
-          <label class="field">
-            <span class="field__label">{{ 'designSystem.samples.date' | translate }}</span>
-            <span class="date-field date-field--full">
-              <input class="input" type="date" />
-              <app-icon name="calendar" size="small" />
-            </span>
-          </label>
-          <label class="field">
-            <span class="field__label">{{ 'designSystem.samples.disabled' | translate }}</span>
-            <input
-              class="input"
-              type="text"
-              disabled
-              [value]="'designSystem.samples.readOnly' | translate"
-            />
-          </label>
-          <label class="field">
-            <span class="field__label">{{ 'designSystem.samples.textarea' | translate }}</span>
-            <textarea
-              class="textarea textarea--single-line"
-              [placeholder]="'designSystem.samples.placeholder' | translate"
-            ></textarea>
-          </label>
-          <label class="field">
-            <span class="field__label">{{ 'designSystem.samples.search' | translate }}</span>
-            <span class="search">
-              <app-icon name="search" size="small" />
-              <input
-                class="input"
-                type="search"
-                [placeholder]="'designSystem.samples.search' | translate"
-              />
-            </span>
-          </label>
-          <div class="field">
-            <span class="field__label">{{ 'designSystem.samples.combobox' | translate }}</span>
-            <!-- As the client of a worksheet: the client who pays cash has its yellow dot -->
-            <span class="client-value">
-              @if (comboValue() === comboCash) {
-                <span class="flag-dot" role="img" [attr.aria-label]="'worksheet.cashPayment' | translate"></span>
-              }
-              <app-combobox
-                [value]="comboValue()"
-                [options]="comboOptions"
-                [marked]="[comboCash]"
-                [markedLabel]="'worksheet.cashPayment' | translate"
-                (valueChange)="comboValue.set($event)"
-              />
-            </span>
-            <span class="usage">{{ 'designSystem.samples.comboboxUsage' | translate }}</span>
-          </div>
-          <label class="field">
-            <span class="field__label">{{ 'designSystem.samples.clearable' | translate }}</span>
-            <app-clearable>
-              <input #clearTarget class="input" type="text" value="Matthieu Berclaz" />
-            </app-clearable>
-            <span class="usage">{{ 'designSystem.samples.clearableUsage' | translate }}</span>
-          </label>
-          <div class="field">
-            <span class="field__label">{{ 'designSystem.samples.hideableField' | translate }}</span>
-            <app-hideable-field
-              [hidden]="noteHidden()"
-              [empty]="!noteText()"
-              (hiddenChange)="noteHidden.set($event)"
-              (remove)="noteText.set('')"
-            >
-              <textarea
-                class="textarea textarea--single-line"
-                rows="1"
-                [value]="noteText()"
-                (input)="noteText.set($any($event.target).value)"
-              ></textarea>
-            </app-hideable-field>
-            <span class="usage">{{ 'designSystem.samples.hideableFieldUsage' | translate }}</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Choices: checkbox (several), radio button (one), segmented control (one among a few) -->
-      <section class="tile tile--7" aria-labelledby="ds-choices">
-        <h2 class="tile__title" id="ds-choices">{{ 'designSystem.components.choices' | translate }}</h2>
-        <div class="spec spec--stacked">
+        <div class="spec">
           <span class="spec__name">
             <span class="text-strong">{{ 'designSystem.samples.checkbox' | translate }}</span>
-            <span class="usage">{{ 'designSystem.samples.checkboxUsage' | translate }}</span>
           </span>
-          <div class="row">
+          <span class="stack">
             <label class="choice">
               <input type="checkbox" checked />
               {{ 'line.planned' | translate }}
@@ -380,14 +186,14 @@
               <input type="checkbox" />
               {{ 'line.done' | translate }}
             </label>
-          </div>
+          </span>
         </div>
-        <div class="spec spec--stacked">
+        <div class="spec">
           <span class="spec__name">
             <span class="text-strong">{{ 'designSystem.samples.radio' | translate }}</span>
             <span class="usage">{{ 'designSystem.samples.radioUsage' | translate }}</span>
           </span>
-          <div class="row">
+          <span class="stack">
             <label class="choice">
               <input type="radio" name="ds-radio" checked />
               {{ 'designSystem.samples.option' | translate: { number: 1 } }}
@@ -396,14 +202,17 @@
               <input type="radio" name="ds-radio" />
               {{ 'designSystem.samples.option' | translate: { number: 2 } }}
             </label>
-          </div>
+          </span>
         </div>
-        <div class="spec spec--stacked">
+        <div class="spec">
           <span class="spec__name">
             <span class="text-strong">{{ 'designSystem.samples.segmented' | translate }}</span>
-            <span class="usage">{{ 'designSystem.samples.segmentedUsage' | translate }}</span>
           </span>
-          <div class="segmented" role="radiogroup" [attr.aria-label]="'designSystem.samples.segmented' | translate">
+          <div
+            class="segmented"
+            role="radiogroup"
+            [attr.aria-label]="'designSystem.samples.segmented' | translate"
+          >
             <button
               type="button"
               role="radio"
@@ -433,19 +242,290 @@
         </div>
       </section>
 
+      <!-- Fields: name and use on the left, the real field on the right (with a label of the app) -->
+      <section class="tile tile--5" aria-labelledby="ds-fields">
+        <h2 class="tile__title" id="ds-fields">
+          {{ 'designSystem.components.fields' | translate }}
+        </h2>
+        <div class="spec spec--wide">
+          <span class="spec__name">
+            <span class="text-strong">{{ 'designSystem.samples.textField' | translate }}</span>
+          </span>
+          <label class="field">
+            <span class="field__label">{{ 'clients.name' | translate }}</span>
+            <input
+              class="input"
+              type="text"
+              [placeholder]="'designSystem.samples.placeholder' | translate"
+            />
+          </label>
+        </div>
+        <div class="spec spec--wide">
+          <span class="spec__name">
+            <span class="text-strong">{{ 'designSystem.samples.textarea' | translate }}</span>
+          </span>
+          <label class="field">
+            <span class="field__label">{{ 'worksheet.comments' | translate }}</span>
+            <textarea
+              class="textarea textarea--single-line"
+              [placeholder]="'designSystem.samples.placeholder' | translate"
+            ></textarea>
+          </label>
+        </div>
+        <div class="spec spec--wide">
+          <span class="spec__name">
+            <span class="text-strong">{{ 'designSystem.samples.select' | translate }}</span>
+          </span>
+          <label class="field">
+            <span class="field__label">{{ 'clients.rate' | translate }}</span>
+            <app-select
+              [value]="selectValue()"
+              [options]="selectOptions"
+              (valueChange)="selectValue.set($event)"
+            />
+          </label>
+        </div>
+        <div class="spec spec--wide">
+          <span class="spec__name">
+            <span class="text-strong">{{ 'designSystem.samples.selectAlone' | translate }}</span>
+          </span>
+          <!-- On its own (no field around it): a pill one cell high, its name said beside it -->
+          <app-select
+            class="select-alone"
+            [value]="selectValue()"
+            [options]="selectOptions"
+            [ariaLabel]="'clients.rate' | translate"
+            (valueChange)="selectValue.set($event)"
+          />
+        </div>
+        <div class="spec spec--wide">
+          <span class="spec__name">
+            <span class="text-strong">{{ 'designSystem.samples.date' | translate }}</span>
+          </span>
+          <label class="field">
+            <span class="field__label">{{ 'worksheet.date' | translate }}</span>
+            <span class="date-field date-field--full">
+              <input class="input" type="date" />
+              <app-icon name="calendar" size="small" />
+            </span>
+          </label>
+        </div>
+        <div class="spec spec--wide">
+          <span class="spec__name">
+            <span class="text-strong">{{ 'designSystem.samples.readOnlyField' | translate }}</span>
+          </span>
+          <label class="field">
+            <span class="field__label">{{ 'clients.city' | translate }}</span>
+            <input
+              class="input"
+              type="text"
+              disabled
+              [value]="'designSystem.samples.readOnly' | translate"
+            />
+          </label>
+        </div>
+        <div class="spec spec--wide">
+          <span class="spec__name">
+            <span class="text-strong">{{ 'designSystem.samples.toFillField' | translate }}</span>
+            <span class="usage">{{ 'designSystem.samples.toFillFieldUsage' | translate }}</span>
+          </span>
+          <label class="field">
+            <span class="field__label">{{ 'invoice.columns.price' | translate }}</span>
+            <input class="input input--to-fill" type="text" inputmode="decimal" value="0.00" />
+          </label>
+        </div>
+        <div class="spec spec--wide">
+          <span class="spec__name">
+            <span class="text-strong">{{ 'designSystem.samples.search' | translate }}</span>
+            <span class="usage">{{ 'designSystem.samples.searchUsage' | translate }}</span>
+          </span>
+          <span class="search">
+            <app-icon name="search" size="small" />
+            <input class="input" type="search" [placeholder]="'clients.search' | translate" />
+          </span>
+        </div>
+        <div class="spec spec--wide">
+          <span class="spec__name">
+            <span class="text-strong">{{ 'designSystem.samples.combobox' | translate }}</span>
+          </span>
+          <div class="field">
+            <span class="field__label">{{ 'worksheet.client' | translate }}</span>
+            <!-- As the client of a worksheet: the client who pays cash has its yellow dot -->
+            <span class="client-value">
+              @if (comboValue() === comboCash) {
+                <span
+                  class="flag-dot"
+                  role="img"
+                  [attr.aria-label]="'worksheet.cashPayment' | translate"
+                ></span>
+              }
+              <app-combobox
+                [value]="comboValue()"
+                [options]="comboOptions"
+                [marked]="[comboCash]"
+                [markedLabel]="'worksheet.cashPayment' | translate"
+                (valueChange)="comboValue.set($event)"
+              />
+            </span>
+          </div>
+        </div>
+        <div class="spec spec--wide">
+          <span class="spec__name">
+            <span class="text-strong">{{ 'designSystem.samples.clearable' | translate }}</span>
+          </span>
+          <label class="field">
+            <span class="field__label">{{ 'worksheet.kilometers' | translate }}</span>
+            <app-clearable>
+              <input class="input" type="text" value="61'240" #clearTarget />
+            </app-clearable>
+          </label>
+        </div>
+        <div class="spec spec--wide">
+          <span class="spec__name">
+            <span class="text-strong">{{ 'designSystem.samples.hideableField' | translate }}</span>
+          </span>
+          <!-- As on the invoice (the note of an item): a text area of its own, no label in it -->
+          <app-hideable-field
+            [hidden]="noteHidden()"
+            [empty]="!noteText()"
+            (hiddenChange)="noteHidden.set($event)"
+            (remove)="noteText.set('')"
+          >
+            <textarea
+              class="textarea textarea--single-line"
+              appAutoGrow
+              [attr.aria-label]="'line.note' | translate"
+              [value]="noteText()"
+              (input)="noteText.set($any($event.target).value)"
+            ></textarea>
+          </app-hideable-field>
+        </div>
+        <!-- A file (photo of the registration document): dropped on it, or chosen by a click -->
+        <div class="spec spec--wide">
+          <span class="spec__name">
+            <span class="text-strong">{{ 'designSystem.samples.dropZone' | translate }}</span>
+          </span>
+          <div class="drop-samples">
+            @for (over of [false, true]; track over) {
+              <div class="state-sample">
+                <span class="text-small text-secondary">{{
+                  'designSystem.states.' + (over ? 'fileOver' : 'normal') | translate
+                }}</span>
+                <span class="drop-zone" [class.drop-zone--over]="over">
+                  <app-icon name="upload" size="xlarge" />
+                  <span>{{ 'registration.upload' | translate }}</span>
+                </span>
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- Buttons: every kind in each state, then the button to speak -->
+      <section class="tile tile--7" aria-labelledby="ds-buttons">
+        <h2 class="tile__title" id="ds-buttons">
+          {{ 'designSystem.components.buttons' | translate }}
+        </h2>
+        <p class="usage">{{ 'designSystem.samples.buttonsUsage' | translate }}</p>
+        <div
+          class="states"
+          role="table"
+          [attr.aria-label]="'designSystem.components.buttons' | translate"
+        >
+          <div class="states__row" role="row">
+            <span role="columnheader"></span>
+            @for (state of buttonStates; track state) {
+              <span class="states__head text-small text-secondary" role="columnheader">
+                {{ 'designSystem.states.' + state | translate }}
+              </span>
+            }
+          </div>
+          @for (variant of buttonVariants; track $index) {
+            <div class="states__row" role="row">
+              <span class="text-strong" role="rowheader">
+                {{ 'designSystem.samples.' + (variant.row ?? variant.key) | translate }}
+              </span>
+              @for (state of buttonStates; track state) {
+                <span role="cell">
+                  <button
+                    type="button"
+                    [class]="variant.cls"
+                    [class.is-hover]="state === 'hover'"
+                    [disabled]="state === 'disabled'"
+                    [attr.aria-label]="
+                      variant.icon ? ('designSystem.samples.' + variant.key | translate) : null
+                    "
+                  >
+                    @if (variant.icon) {
+                      <app-icon [name]="variant.icon" [size]="variant.iconSize ?? 'medium'" />
+                    } @else {
+                      @if (variant.lead) {
+                        <app-icon [name]="variant.lead" />
+                      }
+                      {{ 'designSystem.samples.' + variant.key | translate }}
+                    }
+                  </button>
+                </span>
+              }
+            </div>
+          }
+        </div>
+        <!-- Button to speak (vocal notes), glued to the bottom edge: normal, then listening (the
+             liquid around it, still) -->
+        <span class="spec__name">
+          <span class="text-strong">{{ 'designSystem.components.speak' | translate }}</span>
+        </span>
+        <div class="speak-samples">
+          @for (state of speakStates; track state) {
+            <div class="state-sample">
+              <span class="text-small text-secondary">{{
+                'designSystem.states.' + state | translate
+              }}</span>
+              <div class="speak-sample" [class.speak-sample--listening]="state === 'listening'">
+                @if (state === 'listening') {
+                  <app-listening-grid [active]="true" [still]="true" [origin]="speakButton" />
+                }
+                <button
+                  #speakButton
+                  type="button"
+                  class="button button--primary speak"
+                  [class.speak--listening]="state === 'listening'"
+                >
+                  <app-icon name="mic" />
+                  {{
+                    (state === 'listening' ? 'transcript.listening' : 'transcript.speak')
+                      | translate
+                  }}
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+
       <!-- Chips: named by colour family (the same chip serves several statuses) -->
       <section class="tile tile--5" aria-labelledby="ds-chips">
         <h2 class="tile__title" id="ds-chips">{{ 'designSystem.components.chips' | translate }}</h2>
         <div class="spec">
           <span class="spec__name">
             <span class="text-strong">{{ 'designSystem.samples.statusChips' | translate }}</span>
-            <span class="usage">{{ 'designSystem.samples.statusChipsUsage' | translate }}</span>
           </span>
-          <span class="row">
-            <span class="status-chip status-chip--overdue">{{ 'invoice.status.overdue' | translate }}</span>
-            <span class="status-chip status-chip--open">{{ 'invoice.status.open' | translate }}</span>
-            <span class="status-chip status-chip--sent">{{ 'invoice.status.sent' | translate }}</span>
-            <span class="status-chip status-chip--paid">{{ 'invoice.status.paid' | translate }}</span>
+          <span class="stack">
+            <span class="status-chip status-chip--overdue">{{
+              'invoice.status.overdue' | translate
+            }}</span>
+            <span class="status-chip status-chip--open">{{
+              'invoice.status.open' | translate
+            }}</span>
+            <span class="status-chip status-chip--sent">{{
+              'invoice.status.sent' | translate
+            }}</span>
+            <span class="status-chip status-chip--paid">{{
+              'invoice.status.paid' | translate
+            }}</span>
+            <span class="status-chip status-chip--done">{{
+              'shoppingList.ordered' | translate
+            }}</span>
             <span class="status-chip">{{ 'clients.vehicleArchived' | translate }}</span>
           </span>
         </div>
@@ -476,93 +556,85 @@
             <span class="problem-badge">4</span>
             <span class="problem-badge problem-badge--to-do">7</span>
             <button type="button" class="filter-chip">
+              <app-icon name="calendar" size="small" />
               {{ 'designSystem.samples.filter' | translate }}
-              <app-icon name="close" />
+              <app-icon name="close" size="small" />
             </button>
+          </span>
+        </div>
+        <div class="spec">
+          <span class="spec__name">
+            <span class="text-strong">{{ 'designSystem.samples.linkChips' | translate }}</span>
+            <span class="usage">{{ 'designSystem.samples.linkChipsUsage' | translate }}</span>
+          </span>
+          <span class="row">
+            <span class="link-chip"><app-icon name="person" size="small" /> Matthieu Berclaz</span>
+            <span class="link-chip is-hover">
+              <app-vehicle-logo class="link-chip__logo" vehicle="Bus" kind="car" />
+              Bus
+            </span>
           </span>
         </div>
       </section>
 
-      <!-- Lines of a list: worksheet lines, shopping list items -->
-      <section class="tile tile--4" aria-labelledby="ds-lines">
-        <h2 class="tile__title" id="ds-lines">{{ 'designSystem.components.lines' | translate }}</h2>
-        <p class="usage">{{ 'designSystem.samples.linesUsage' | translate }}</p>
-        <div class="line">{{ 'designSystem.samples.lineTodo' | translate }}</div>
-        <div class="line line--planned">{{ 'designSystem.samples.linePlanned' | translate }}</div>
-        <div class="line line--done">{{ 'designSystem.samples.lineDone' | translate }}</div>
-      </section>
-
-      <!-- Menu: a page of the main menu in each state, then the tabs -->
-      <section class="tile tile--4" aria-labelledby="ds-menu">
+      <!-- Menu: the real one (global .pills, as MainNav): the current page, a page on hover, a
+           page with a count -->
+      <section class="tile tile--7" aria-labelledby="ds-menu">
         <h2 class="tile__title" id="ds-menu">{{ 'designSystem.components.menu' | translate }}</h2>
-        @for (state of menuStates; track state) {
-          <div class="spec">
-            <span class="text-small text-secondary">{{
-              'designSystem.states.' + state | translate
-            }}</span>
-            @if (state === 'selected') {
-              <!-- As in the header: the current page is a white tab on the dark ground of the
-                   menu, its foot joined to the page -->
-              <span class="menu-sample">
-                <span class="pill menu-sample__current">
-                  <app-icon name="tool" />
-                  {{ 'nav.worksheet' | translate }}
-                </span>
-                <span class="pill">
-                  <app-icon name="invoice" />
-                  {{ 'nav.invoice' | translate }}
-                </span>
+        <p class="usage">{{ 'designSystem.samples.menuUsage' | translate }}</p>
+        <div class="menu-sample">
+          <div class="pills" #menuSample>
+            <ng-container *ngTemplateOutlet="menuPills; context: { $implicit: true }" />
+            <span class="pills__current pills__current--first" aria-hidden="true">
+              <span class="pills__names">
+                <ng-container *ngTemplateOutlet="menuPills; context: { $implicit: false }" />
               </span>
-            } @else {
-              <span class="pill" [class.is-hover]="state === 'hover'">
-                <app-icon name="tool" />
-                {{ 'nav.worksheet' | translate }}
-              </span>
-            }
+            </span>
           </div>
-        }
-        <div class="spec">
-          <span class="text-small text-secondary">{{
-            'designSystem.states.count' | translate
-          }}</span>
+        </div>
+        <!-- Menu of choices (global .dropdown-menu), shown in place -->
+        <hr class="tile__rule" />
+        <span class="spec__name">
+          <span class="text-strong">{{ 'designSystem.components.dropdown' | translate }}</span>
+          <span class="usage">{{ 'designSystem.samples.dropdownUsage' | translate }}</span>
+        </span>
+        <div class="dropdown-menu in-place-menu" role="menu">
+          <p class="dropdown-menu__title text-small text-secondary">
+            {{ 'designSystem.samples.dropdownGroup' | translate }}
+          </p>
+          <button
+            type="button"
+            role="menuitem"
+            class="dropdown-menu__item dropdown-menu__item--active"
+          >
+            {{ 'clients.sort.name' | translate }}
+          </button>
+          <button type="button" role="menuitem" class="dropdown-menu__item is-hover">
+            {{ 'clients.sort.date' | translate }}
+          </button>
+          <button type="button" role="menuitem" class="dropdown-menu__item">
+            {{ 'designSystem.samples.option' | translate: { number: 3 } }}
+          </button>
+        </div>
+        <ng-template #menuPills let-states>
+          <span class="pill">
+            <app-icon name="tool" />
+            {{ 'nav.worksheet' | translate }}
+          </span>
+          <span class="pill" [class.is-hover]="states">
+            <app-icon name="invoice" />
+            {{ 'nav.invoice' | translate }}
+          </span>
           <span class="pill">
             <app-icon name="cart" />
             {{ 'nav.shoppingList' | translate }}
             <span class="problem-badge problem-badge--to-do">3</span>
           </span>
-        </div>
+        </ng-template>
       </section>
 
-      <!-- Dialog (shown in place instead of floating) -->
-      <section class="tile tile--4" aria-labelledby="ds-dialog">
-        <h2 class="tile__title" id="ds-dialog">
-          {{ 'designSystem.components.dialog' | translate }}
-        </h2>
-        <div class="dialog-sample">
-          <div class="dialog in-place">
-            <div class="dialog__box">
-              <h3 class="text-subheading">{{ 'designSystem.samples.dialogTitle' | translate }}</h3>
-              <div class="dialog__body">
-                <p>{{ 'designSystem.samples.dialogText' | translate }}</p>
-              </div>
-              <div class="dialog__actions">
-                <span class="dialog__count text-secondary">{{
-                  'designSystem.samples.dialogCount' | translate
-                }}</span>
-                <button type="button" class="button">
-                  {{ 'designSystem.samples.cancel' | translate }}
-                </button>
-                <button type="button" class="button button--primary">
-                  {{ 'designSystem.samples.confirm' | translate }}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Cards of the side panels: states, with counts, with a status chip -->
-      <section class="tile tile--6" aria-labelledby="ds-side-cards">
+      <!-- Cards of the side panels, as wide as in a panel -->
+      <section class="tile tile--4" aria-labelledby="ds-side-cards">
         <h2 class="tile__title" id="ds-side-cards">
           {{ 'designSystem.components.sideCards' | translate }}
         </h2>
@@ -570,7 +642,9 @@
         <div class="side-cards">
           @for (state of sideCardStates; track state) {
             <div class="state-sample">
-              <span class="text-small text-secondary">{{ 'designSystem.states.' + state | translate }}</span>
+              <span class="text-small text-secondary">{{
+                'designSystem.states.' + state | translate
+              }}</span>
               <div
                 class="side-card"
                 [class.is-hover]="state === 'hover'"
@@ -578,39 +652,57 @@
               >
                 <app-vehicle-logo vehicle="Bus" kind="car" />
                 <span class="side-card__body">
-                  <span class="side-card__head"><span class="side-card__title">Bus - Matthieu Berclaz</span></span>
-                  <span class="side-card__meta"><span class="side-card__date">24.11.2026</span></span>
+                  <span class="side-card__head"
+                    ><span class="side-card__title">Bus - Matthieu Berclaz</span></span
+                  >
+                  <span class="side-card__meta"
+                    ><span class="side-card__date">24.11.2026</span></span
+                  >
                 </span>
               </div>
             </div>
           }
           <div class="state-sample">
-            <span class="text-small text-secondary">{{ 'designSystem.states.count' | translate }}</span>
+            <span class="text-small text-secondary">{{
+              'designSystem.states.count' | translate
+            }}</span>
             <div class="side-card">
               <app-icon name="person" size="xlarge" />
               <!-- Client: the yellow dot when it pays cash; its town only when there are no counts -->
               <span class="side-card__body">
                 <span class="side-card__head">
-                  <span class="flag-dot" role="img" [attr.aria-label]="'worksheet.cashPayment' | translate"></span>
+                  <span
+                    class="flag-dot"
+                    role="img"
+                    [attr.aria-label]="'worksheet.cashPayment' | translate"
+                  ></span>
                   <span class="side-card__title">Matthieu Berclaz</span>
                 </span>
                 <span class="side-card__meta">
                   <span class="count-badge"><app-icon name="tool" size="small" /> 1</span>
-                  <span class="count-badge count-badge--overdue"><app-icon name="send" size="small" /> 1</span>
+                  <span class="count-badge count-badge--overdue"
+                    ><app-icon name="send" size="small" /> 1</span
+                  >
                 </span>
               </span>
             </div>
           </div>
           <div class="state-sample">
-            <span class="text-small text-secondary">{{ 'designSystem.states.withChip' | translate }}</span>
+            <span class="text-small text-secondary">{{
+              'designSystem.states.withChip' | translate
+            }}</span>
             <div class="side-card">
               <app-vehicle-logo vehicle="Bus" kind="car" />
               <!-- Invoice: vehicle - client, then its date and its status (number only in the search) -->
               <span class="side-card__body">
-                <span class="side-card__head"><span class="side-card__title">Bus - Matthieu Berclaz</span></span>
+                <span class="side-card__head"
+                  ><span class="side-card__title">Bus - Matthieu Berclaz</span></span
+                >
                 <span class="side-card__meta">
                   <span class="side-card__date">24.10.2026</span>
-                  <span class="status-chip status-chip--overdue">{{ 'invoice.status.overdue' | translate }}</span>
+                  <span class="status-chip status-chip--overdue">{{
+                    'invoice.status.overdue' | translate
+                  }}</span>
                 </span>
               </span>
             </div>
@@ -618,50 +710,40 @@
         </div>
       </section>
 
-      <!-- Transcript: what was said, the answer and its changes, an answer not applied -->
-      <section class="tile tile--6" aria-labelledby="ds-transcript">
-        <h2 class="tile__title" id="ds-transcript">{{ 'designSystem.components.transcript' | translate }}</h2>
-        <p class="usage">{{ 'designSystem.samples.transcriptUsage' | translate }}</p>
-        <div class="transcript-sample">
-          <div class="message message--user">
-            <time class="message__time text-small">09:12</time>
-            <p class="message__bubble">{{ 'designSystem.samples.userMessage' | translate }}</p>
-          </div>
-          <div class="message message--assistant">
-            <div class="message__body">
-              <p>{{ 'designSystem.samples.assistantMessage' | translate }}</p>
-              @for (change of changeSamples(); track $index) {
-                <app-transcript-change [change]="change" />
+      <!-- Lines to check: the real TaskLine, in a group that opens / closes -->
+      <section class="tile tile--8" aria-labelledby="ds-lines">
+        <h2 class="tile__title" id="ds-lines">
+          {{ 'designSystem.components.lines' | translate }}
+        </h2>
+        <p class="usage">{{ 'designSystem.samples.linesUsage' | translate }}</p>
+        <p class="usage">{{ 'designSystem.samples.groupsUsage' | translate }}</p>
+        <div class="task-lines">
+          <section class="row-group">
+            <div class="row-group__head">
+              <h3 class="row-group__title">
+                <button
+                  type="button"
+                  class="title-tab-toggle"
+                  [attr.aria-expanded]="linesOpen()"
+                  (click)="linesOpen.set(!linesOpen())"
+                >
+                  <span class="title-tab">{{ 'designSystem.samples.groupTitle' | translate }}</span>
+                  <span class="title-tab__chevron"><app-icon name="chevron-down" /></span>
+                </button>
+              </h3>
+            </div>
+            <div class="row-group__rows" [hidden]="!linesOpen()">
+              @for (sample of lineSamples; track sample.line.id) {
+                <app-task-line [line]="sample.line" [state]="sample.state" inert />
               }
             </div>
-          </div>
-          <div class="message message--user">
-            <time class="message__time text-small">09:20</time>
-            <p class="message__bubble">{{ 'designSystem.samples.userMessage2' | translate }}</p>
-          </div>
-          <div class="message message--assistant message--problem">
-            <div class="message__body">
-              <p class="message__no-action text-small text-strong">
-                <app-icon name="close" />
-                {{ 'transcript.noAction' | translate }}
-              </p>
-              <p>{{ 'designSystem.samples.problemMessage' | translate }}</p>
-              <div class="message__answers">
-                <button type="button" class="button">{{ 'designSystem.samples.problemAnswer1' | translate }}</button>
-                <button type="button" class="button">{{ 'designSystem.samples.problemAnswer2' | translate }}</button>
-                <button type="button" class="button-subtle">
-                  <app-icon name="mark-read" />
-                  {{ 'transcript.validate' | translate }}
-                </button>
-              </div>
-            </div>
-          </div>
+          </section>
         </div>
       </section>
 
-      <!-- Vehicle cards (client page): shown, hidden, hover, add -->
-      <section class="tile tile--7" aria-labelledby="ds-vehicles">
-        <h2 class="tile__title" id="ds-vehicles">
+      <!-- Vehicle rows (client page) -->
+      <section class="tile tile--6" aria-labelledby="ds-vehicle-rows">
+        <h2 class="tile__title" id="ds-vehicle-rows">
           {{ 'designSystem.components.vehicleTiles' | translate }}
         </h2>
         <p class="usage">{{ 'designSystem.samples.vehicleTilesUsage' | translate }}</p>
@@ -671,45 +753,18 @@
               <span class="text-small text-secondary">{{
                 'designSystem.states.' + state | translate
               }}</span>
-              <div class="vehicle-row" [class.vehicle-row--hidden]="state === 'hidden'">
-                <span class="list-row vehicle-row__card" [class.is-hover]="state === 'hover'">
-                  <span class="vehicle-row__toggle">
-                    <span class="vehicle-row__check" aria-hidden="true">
-                      @if (state !== 'hidden') {
-                        <app-icon name="check" />
-                      }
-                    </span>
-                    <app-vehicle-logo vehicle="Triumph Street Triple RS" kind="motorcycle" />
-                    <span class="list-row__main">
-                      <span class="text-strong">Triumph Street Triple RS</span>
-                      <span class="text-secondary">VD 5841</span>
-                    </span>
-                  </span>
-                  <span class="vehicle-row__more">
-                    <button
-                      type="button"
-                      class="icon-button icon-button--inline"
-                      [attr.aria-label]="'clients.vehicleActions' | translate"
-                    >
-                      <app-icon name="more" />
-                    </button>
-                  </span>
-                </span>
-                <button
-                  type="button"
-                  class="icon-button icon-button--secondary"
-                  [attr.aria-label]="'designSystem.iconNames.registration' | translate"
-                >
-                  <app-icon name="registration" />
-                </button>
-              </div>
+              <app-vehicle-row
+                [vehicle]="sampleVehicle"
+                [checked]="state !== 'hidden'"
+                [hover]="state === 'hover'"
+              />
             </div>
           }
           <div class="state-sample">
             <span class="text-small text-secondary">{{
               'designSystem.states.add' | translate
             }}</span>
-            <button type="button" class="button button--outlined">
+            <button type="button" class="button button--outlined vehicles-add">
               <app-icon name="plus-circle" />
               {{ 'clients.addVehicle' | translate }}
             </button>
@@ -717,9 +772,9 @@
         </div>
       </section>
 
-      <!-- Link rows (client page): a worksheet, an invoice, the hover look -->
-      <section class="tile tile--5" aria-labelledby="ds-rows">
-        <h2 class="tile__title" id="ds-rows">
+      <!-- Link rows, under a plain title -->
+      <section class="tile tile--6" aria-labelledby="ds-link-rows">
+        <h2 class="tile__title" id="ds-link-rows">
           {{ 'designSystem.components.listRows' | translate }}
         </h2>
         <p class="usage">{{ 'designSystem.samples.listRowsUsage' | translate }}</p>
@@ -737,7 +792,9 @@
                 <span class="text-strong">{{ 'invoice.number' | translate: { number: 42 } }}</span>
                 <span class="text-secondary">Bus · 24.11.2026</span>
               </span>
-              <span class="status-chip status-chip--open">{{ 'invoice.status.open' | translate }}</span>
+              <span class="status-chip status-chip--open">{{
+                'invoice.status.open' | translate
+              }}</span>
             </div>
           </div>
         </div>
@@ -767,11 +824,160 @@
               <span class="text-secondary">Bus · 24.11.2026</span>
             </span>
             <span class="list-row__side">
-              <span class="status-chip status-chip--open">{{ 'invoice.status.open' | translate }}</span>
+              <span class="status-chip status-chip--open">{{
+                'invoice.status.open' | translate
+              }}</span>
               <span class="list-row__amount">CHF 1'250.00</span>
             </span>
             <app-icon name="chevron-right" />
           </div>
+        </div>
+      </section>
+
+      <!-- Transcript: what was said, the answer and its changes, an answer not applied -->
+      <section class="tile tile--6" aria-labelledby="ds-transcript">
+        <h2 class="tile__title" id="ds-transcript">
+          {{ 'designSystem.components.transcript' | translate }}
+        </h2>
+        <p class="usage">{{ 'designSystem.samples.transcriptUsage' | translate }}</p>
+        <div class="transcript-sample">
+          <div class="message message--user">
+            <time class="message__time text-small">09:12</time>
+            <p class="message__bubble">{{ 'designSystem.samples.userMessage' | translate }}</p>
+          </div>
+          <div class="message message--assistant">
+            <div class="message__body">
+              <p>{{ 'designSystem.samples.assistantMessage' | translate }}</p>
+              @for (change of changeSamples(); track $index) {
+                <app-transcript-change [change]="change" />
+              }
+            </div>
+          </div>
+          <div class="message message--user">
+            <time class="message__time text-small">09:20</time>
+            <p class="message__bubble">{{ 'designSystem.samples.userMessage2' | translate }}</p>
+          </div>
+          <div class="message message--assistant message--problem">
+            <div class="message__body">
+              <p class="message__no-action text-small text-strong">
+                <app-icon name="close" />
+                {{ 'transcript.noAction' | translate }}
+              </p>
+              <p>{{ 'designSystem.samples.problemMessage' | translate }}</p>
+              <div class="message__answers">
+                <button type="button" class="button">
+                  {{ 'designSystem.samples.problemAnswer1' | translate }}
+                </button>
+                <button type="button" class="button">
+                  {{ 'designSystem.samples.problemAnswer2' | translate }}
+                </button>
+                <button type="button" class="button-subtle">
+                  <app-icon name="mark-read" />
+                  {{ 'transcript.validate' | translate }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dialogs (shown in place instead of floating) and notices: the confirmation of a deletion
+           (its warning, the red button), a dialog with a count; then a notice on a page -->
+      <section class="tile tile--6" aria-labelledby="ds-dialog">
+        <h2 class="tile__title" id="ds-dialog">
+          {{ 'designSystem.components.dialog' | translate }}
+        </h2>
+        <span class="text-small text-secondary">{{
+          'designSystem.samples.dialogDelete' | translate
+        }}</span>
+        <div class="dialog-sample">
+          <div class="dialog in-place">
+            <div class="dialog__box">
+              <h3 class="text-heading">{{ 'clients.deleteTitle' | translate }}</h3>
+              <p class="dialog__body">
+                {{ 'clients.deleteMessage' | translate: { name: 'Matthieu Berclaz' } }}
+              </p>
+              <p class="notice notice--warning">
+                <app-icon name="warning" />
+                <span>{{ 'designSystem.samples.noticeWarning' | translate }}</span>
+              </p>
+              <div class="dialog__actions">
+                <button type="button" class="button">{{ 'common.cancel' | translate }}</button>
+                <button type="button" class="button button--danger">
+                  {{ 'clients.delete' | translate }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="usage">{{ 'designSystem.samples.noticeWarningUsage' | translate }}</p>
+        <span class="text-small text-secondary">{{ 'designSystem.states.count' | translate }}</span>
+        <div class="dialog-sample">
+          <div class="dialog in-place">
+            <div class="dialog__box">
+              <h3 class="text-heading">{{ 'designSystem.samples.dialogTitle' | translate }}</h3>
+              <div class="dialog__body">
+                <p>{{ 'designSystem.samples.dialogText' | translate }}</p>
+              </div>
+              <div class="dialog__actions">
+                <span class="dialog__count text-secondary">{{
+                  'designSystem.samples.dialogCount' | translate
+                }}</span>
+                <button type="button" class="button">
+                  {{ 'designSystem.samples.cancel' | translate }}
+                </button>
+                <button type="button" class="button button--primary">
+                  {{ 'designSystem.samples.confirm' | translate }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <hr class="tile__rule" />
+        <p class="notice" role="status">{{ 'clients.archivedNotice' | translate }}</p>
+        <p class="usage">{{ 'designSystem.samples.noticeUsage' | translate }}</p>
+      </section>
+
+      <!-- Grey links: real fluid links (FluidLinkService), drawn in each scene (its own layer) -->
+      <section class="tile tile--12" aria-labelledby="ds-links">
+        <h2 class="tile__title" id="ds-links">{{ 'designSystem.components.links' | translate }}</h2>
+        <p class="usage">{{ 'designSystem.samples.linksUsage' | translate }}</p>
+        <div class="link-scenes">
+          @for (scene of linkScenes; track scene) {
+            <figure class="link-scene">
+              <figcaption>
+                <span class="text-strong">{{ 'designSystem.links.' + scene | translate }}</span>
+                <span class="usage">{{ 'designSystem.links.' + scene + 'Usage' | translate }}</span>
+              </figcaption>
+              <div class="link-scene__area" [attr.data-scene]="scene">
+                <svg class="fluid-link-layer" aria-hidden="true"></svg>
+                <div class="link-scene__left">
+                  <span class="side-card side-card--selected link-scene__start">
+                    <span class="side-card__body">
+                      <span class="side-card__head"
+                        ><span class="side-card__title">Bus - Matthieu Berclaz</span></span
+                      >
+                      <span class="side-card__meta"
+                        ><span class="side-card__date">24.11.2026</span></span
+                      >
+                    </span>
+                  </span>
+                </div>
+                <div class="link-scene__right">
+                  @if (scene === 'band' || scene === 'elbow') {
+                    <!-- No frame: the grey ground of its fields, the band on its left -->
+                    <span class="link-scene__band link-scene__end"></span>
+                    <span class="link-scene__fields">
+                      <span class="link-scene__field"></span>
+                      <span class="link-scene__field"></span>
+                    </span>
+                  } @else {
+                    <span class="link-scene__page link-scene__end"></span>
+                  }
+                </div>
+              </div>
+            </figure>
+          }
         </div>
       </section>
 
@@ -795,7 +1001,11 @@
                       <app-icon name="plus-circle" />
                       {{ 'designSystem.samples.subtle' | translate }}
                     </button>
-                    <button type="button" class="icon-button" [attr.aria-label]="'designSystem.samples.icon' | translate">
+                    <button
+                      type="button"
+                      class="icon-button"
+                      [attr.aria-label]="'designSystem.samples.icon' | translate"
+                    >
                       <app-icon name="note" />
                     </button>
                   }
@@ -821,6 +1031,7 @@
             </div>
           }
         </div>
+        <hr class="tile__rule" />
         <!-- By role; each icon is named by what it does in the app (code name in the tooltip) -->
         @for (group of iconGroups; track group.id) {
           <h3 class="icons__group text-small text-strong">
@@ -839,10 +1050,3 @@
     </div>
   </div>
 </div>
-
-<!-- Token editor: a side panel like the others (rail when collapsed) -->
-@if (panelOpen()) {
-  <!-- Tablet: clicking outside the open panel closes it -->
-  <div class="backdrop" (click)="panelOpen.set(false)"></div>
-}
-<app-token-panel [open]="panelOpen()" (openChange)="panelOpen.set($event)" />

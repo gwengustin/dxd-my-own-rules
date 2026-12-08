@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ModalDialog } from '../../../shared/modal-dialog/modal-dialog';
 
@@ -8,6 +8,8 @@ export interface CarryOverItem {
   /** Translated line title, or the free text of an "Other" line */
   titleKey?: string;
   text?: string;
+  /** The comment added to the line, if any (shown under its title) */
+  note?: string;
 }
 
 export interface CarryOverGroup {
@@ -22,11 +24,15 @@ export interface CarryOverResult {
   done: string[];
 }
 
+/** What becomes of a line planned but not done */
+export type CarryOverChoice = 'carry' | 'done';
+
 /**
  * Shown before creating the invoice: lists the lines planned but not done.
- * - Everything is checked by default; checked items are carried over to the next intervention.
- * - "Done" marks the line as done instead (it is then not carried over).
- * - Next to each section title, one link unchecks (or checks again) all its items.
+ * - Each item is either carried over to the next intervention or marked done (two radios on its
+ *   right); nothing is chosen when the dialog opens.
+ * - The first row sets every item at once (its radio is checked when all items have that choice).
+ * - The invoice can be created once every item has a choice.
  */
 @Component({
   selector: 'app-carry-over-dialog',
@@ -40,61 +46,41 @@ export class CarryOverDialog {
   readonly confirmed = output<CarryOverResult>();
   readonly cancelled = output<void>();
 
-  /** Keys of the items to carry over: all of them when the dialog opens */
-  protected readonly selected = linkedSignal(
-    () => new Set(this.groups().flatMap((group) => group.items.map((item) => item.key))),
-  );
-  /** Keys of the items marked done */
-  protected readonly done = signal(new Set<string>());
+  protected readonly choices: readonly CarryOverChoice[] = ['carry', 'done'];
 
-  protected readonly selectedCount = computed(() => this.selected().size);
-  protected readonly doneCount = computed(() => this.done().size);
+  private readonly keys = computed(() => this.groups().flatMap((group) => group.items.map((item) => item.key)));
 
-  protected toggle(key: string): void {
-    this.selected.update((current) => toggled(current, key));
+  /** The choice of each item: none when the dialog opens */
+  protected readonly chosen = linkedSignal<Map<string, CarryOverChoice>>(() => {
+    this.groups();
+    return new Map();
+  });
+
+  protected readonly carryCount = computed(() => this.count('carry'));
+  protected readonly doneCount = computed(() => this.count('done'));
+  protected readonly remainingCount = computed(() => this.keys().length - this.chosen().size);
+
+  /** The choice every item has, if they all have the same one */
+  protected readonly allChoice = computed<CarryOverChoice | null>(() => {
+    const [first, ...rest] = this.keys().map((key) => this.chosen().get(key));
+    return first && rest.every((choice) => choice === first) ? first : null;
+  });
+
+  protected choose(key: string, choice: CarryOverChoice): void {
+    this.chosen.update((current) => new Map(current).set(key, choice));
   }
 
-  /** A done item is not carried over; unmarking it carries it over again (the default) */
-  protected toggleDone(key: string): void {
-    const isDone = this.done().has(key);
-    this.done.update((current) => toggled(current, key));
-    this.selected.update((current) => {
-      const next = new Set(current);
-      if (isDone) next.add(key);
-      else next.delete(key);
-      return next;
-    });
-  }
-
-  /** Items of the group that can be carried over (not done) */
-  private openKeys(group: CarryOverGroup): string[] {
-    return group.items.map((item) => item.key).filter((key) => !this.done().has(key));
-  }
-
-  /** True when at least one item of the group is checked: the button then unchecks them all */
-  protected anyChecked(group: CarryOverGroup): boolean {
-    return this.openKeys(group).some((key) => this.selected().has(key));
-  }
-
-  protected toggleGroup(group: CarryOverGroup): void {
-    const check = !this.anyChecked(group);
-    this.selected.update((current) => {
-      const next = new Set(current);
-      for (const key of this.openKeys(group)) {
-        if (check) next.add(key);
-        else next.delete(key);
-      }
-      return next;
-    });
+  protected chooseAll(choice: CarryOverChoice): void {
+    this.chosen.set(new Map(this.keys().map((key) => [key, choice])));
   }
 
   protected confirm(): void {
-    this.confirmed.emit({ carryOver: [...this.selected()], done: [...this.done()] });
+    if (this.remainingCount()) return;
+    const withChoice = (choice: CarryOverChoice) => this.keys().filter((key) => this.chosen().get(key) === choice);
+    this.confirmed.emit({ carryOver: withChoice('carry'), done: withChoice('done') });
   }
-}
 
-function toggled(set: Set<string>, key: string): Set<string> {
-  const next = new Set(set);
-  if (!next.delete(key)) next.add(key);
-  return next;
+  private count(choice: CarryOverChoice): number {
+    return [...this.chosen().values()].filter((value) => value === choice).length;
+  }
 }

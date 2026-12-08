@@ -1,11 +1,11 @@
 [
   {
-    "id": "inv-2261025",
-    "number": "2261025",
+    "id": "inv-2251120",
+    "number": "2251120",
     "worksheetId": "ws-1002",
-    "status": "open",
-    "date": "2026-10-25",
-    "sentOn": null,
+    "status": "paid",
+    "date": "2025-11-20",
+    "sentOn": "2025-11-21",
     "rateId": "loyalty",
     "sections": [
       {
@@ -14,17 +14,26 @@
           {
             "id": "service",
             "lineId": "service",
-            "text": "intermédiaire 105'000 km avec vidange de l'huile moteur (petit)",
+            "text": {
+              "en": "intermediate 105'000 km with engine oil change (small)",
+              "fr": "intermédiaire 105'000 km avec vidange de l'huile moteur (petit)"
+            },
             "quantity": 1.5,
             "unit": "hour",
             "price": 100,
             "discount": 0,
-            "note": "sans les bougies"
+            "note": {
+              "en": "without the spark plugs",
+              "fr": "sans les bougies"
+            }
           },
           {
             "id": "wheelChange",
             "lineId": "wheelChange",
-            "text": "d'été",
+            "text": {
+              "en": "winter",
+              "fr": "d'hiver"
+            },
             "quantity": 0.5,
             "unit": "hour",
             "price": 100,
@@ -42,11 +51,17 @@
             "discount": 0,
             "id": "brakes",
             "lineId": "brakes",
-            "text": "avant, disques et plaquettes",
+            "text": {
+              "en": "front, pads",
+              "fr": "avant, plaquettes"
+            },
             "quantity": 1.5,
             "unit": "hour",
             "price": 100,
-            "note": "Disques avant au minimum"
+            "note": {
+              "en": "Front discs at minimum",
+              "fr": "Disques avant au minimum"
+            }
           },
           {
             "discount": 0,
@@ -59,7 +74,10 @@
           {
             "discount": 0,
             "id": "labourOther",
-            "text": "Remplacement des ampoules des feux avant",
+            "text": {
+              "en": "Headlight bulbs replaced",
+              "fr": "Remplacement des ampoules des feux avant"
+            },
             "quantity": 0.5,
             "unit": "hour",
             "price": 100
@@ -67,7 +85,10 @@
           {
             "discount": 0,
             "id": "labourOther~2",
-            "text": "Diagnostic du voyant moteur et effacement des défauts",
+            "text": {
+              "en": "Engine warning light diagnosis, fault codes cleared",
+              "fr": "Diagnostic du voyant moteur et effacement des défauts"
+            },
             "quantity": 0.75,
             "unit": "hour",
             "price": 100
@@ -76,7 +97,28 @@
       },
       {
         "sectionId": "parts",
-        "items": []
+        "items": [
+          {
+            "id": "oilFilter",
+            "lineId": "oilFilter",
+            "quantity": 1,
+            "unit": "piece",
+            "price": 16.5,
+            "discount": 0,
+            "note": "1566"
+          },
+          {
+            "id": "partsOther",
+            "text": {
+              "en": "Front brake pads",
+              "fr": "Plaquettes de frein AV"
+            },
+            "quantity": 1,
+            "unit": "piece",
+            "price": 85,
+            "discount": 0
+          }
+        ]
       },
       {
         "sectionId": "fluids",
@@ -84,8 +126,8 @@
           {
             "id": "engineOil",
             "lineId": "engineOil",
-            "text": "5W/30 spécial VX LL",
-            "quantity": 3.5,
+            "text": "5W/30",
+            "quantity": 4.2,
             "unit": "litre",
             "price": 25,
             "discount": 0
@@ -101,20 +143,14 @@
           {
             "id": "washerFluid",
             "lineId": "washerFluid",
-            "text": "été",
+            "text": {
+              "en": "winter -20°C",
+              "fr": "hiver -20°C"
+            },
             "quantity": 2,
             "unit": "litre",
             "price": 2,
             "discount": 0
-          },
-          {
-            "discount": 0,
-            "id": "brakeFluid",
-            "lineId": "brakeFluid",
-            "text": "DOT 4",
-            "quantity": 1,
-            "unit": "litre",
-            "price": 28.5
           }
         ]
       },
@@ -148,18 +184,47 @@
           {
             "id": "brakes",
             "lineId": "brakes",
-            "text": "avant, disques et plaquettes",
+            "text": {
+              "en": "front, discs and pads",
+              "fr": "avant, disques et plaquettes"
+            },
             "quantity": 1.5,
             "unit": "hour",
             "price": 110,
             "discount": 0,
-            "note": "Disques au minimum, à contrôler à la prochaine expertise"
+            "note": {
+              "en": "Rear pads at 30%, to check at the next inspection",
+              "fr": "Plaquettes AR à 30 %, à contrôler à la prochaine expertise"
+            }
           }
         ]
       },
       {
         "sectionId": "parts",
-        "items": []
+        "items": [
+          {
+            "id": "partsOther",
+            "text": {
+              "en": "Front brake discs",
+              "fr": "Disques de frein AV"
+            },
+            "quantity": 2,
+            "unit": "piece",
+            "price": 65,
+            "discount": 0
+          },
+          {
+            "id": "partsOther~2",
+            "text": {
+              "en": "Front brake pads",
+              "fr": "Plaquettes de frein AV"
+            },
+            "quantity": 1,
+            "unit": "piece",
+            "price": 85,
+            "discount": 0
+          }
+        ]
       },
       {
         "sectionId": "fluids",
@@ -168,7 +233,7 @@
             "id": "brakeFluid",
             "lineId": "brakeFluid",
             "text": "DOT 4",
-            "quantity": 0.1,
+            "quantity": 0.5,
             "unit": "litre",
             "price": 28.5,
             "discount": 0
@@ -197,7 +262,7 @@
     "status": "open",
     "date": "2026-11-05",
     "sentOn": null,
-    "rateId": "loyalty",
+    "rateId": "standard",
     "sections": [
       {
         "sectionId": "labour",
@@ -205,10 +270,13 @@
           {
             "id": "wheelChange",
             "lineId": "wheelChange",
-            "text": "d'hiver",
+            "text": {
+              "en": "winter",
+              "fr": "d'hiver"
+            },
             "quantity": 0.5,
             "unit": "hour",
-            "price": 100,
+            "price": 110,
             "discount": 0
           },
           {
@@ -216,7 +284,7 @@
             "lineId": "alignment",
             "quantity": 1,
             "unit": "hour",
-            "price": 100,
+            "price": 110,
             "discount": 0
           }
         ]
@@ -227,7 +295,10 @@
           {
             "id": "washerFluid",
             "lineId": "washerFluid",
-            "text": "hiver -20°C",
+            "text": {
+              "en": "winter -20°C",
+              "fr": "hiver -20°C"
+            },
             "quantity": 2,
             "unit": "litre",
             "price": 2,
@@ -265,7 +336,10 @@
           {
             "id": "tyreFitting",
             "lineId": "tyreFitting",
-            "text": "2 pneus neufs",
+            "text": {
+              "en": "2 new tyres",
+              "fr": "2 pneus neufs"
+            },
             "quantity": 1,
             "unit": "hour",
             "price": 110,
@@ -303,7 +377,7 @@
     "status": "sent",
     "date": "2026-10-24",
     "sentOn": "2026-10-27",
-    "rateId": "standard",
+    "rateId": "loyalty",
     "sections": [
       {
         "sectionId": "labour",
@@ -311,26 +385,45 @@
           {
             "id": "service",
             "lineId": "service",
-            "text": "60'000 km (grand)",
+            "text": {
+              "en": "60'000 km (big)",
+              "fr": "60'000 km (grand)"
+            },
             "quantity": 2.5,
             "unit": "hour",
-            "price": 110,
-            "discount": 0
-          },
-          {
-            "id": "wheelChange",
-            "lineId": "wheelChange",
-            "text": "d'hiver",
-            "quantity": 1,
-            "unit": "hour",
-            "price": 110,
+            "price": 100,
             "discount": 0
           }
         ]
       },
       {
         "sectionId": "parts",
-        "items": []
+        "items": [
+          {
+            "id": "oilFilter",
+            "lineId": "oilFilter",
+            "quantity": 1,
+            "unit": "piece",
+            "price": 16.5,
+            "discount": 0
+          },
+          {
+            "id": "airFilter",
+            "lineId": "airFilter",
+            "quantity": 1,
+            "unit": "piece",
+            "price": 34,
+            "discount": 0
+          },
+          {
+            "id": "cabinAirFilter",
+            "lineId": "cabinAirFilter",
+            "quantity": 1,
+            "unit": "piece",
+            "price": 29,
+            "discount": 0
+          }
+        ]
       },
       {
         "sectionId": "fluids",
@@ -347,7 +440,10 @@
           {
             "id": "washerFluid",
             "lineId": "washerFluid",
-            "text": "hiver -20°C",
+            "text": {
+              "en": "winter -20°C",
+              "fr": "hiver -20°C"
+            },
             "quantity": 3,
             "unit": "litre",
             "price": 2,
@@ -363,7 +459,7 @@
             "lineId": "smallSupplies",
             "quantity": 1,
             "unit": "flatRate",
-            "price": 8,
+            "price": 5,
             "discount": 0
           }
         ]
@@ -377,7 +473,7 @@
     "status": "paid",
     "date": "2026-10-20",
     "sentOn": "2026-10-21",
-    "rateId": "loyalty",
+    "rateId": "standard",
     "sections": [
       {
         "sectionId": "labour",
@@ -385,10 +481,13 @@
           {
             "id": "service",
             "lineId": "service",
-            "text": "45'000 km (petit)",
+            "text": {
+              "en": "45'000 km (small)",
+              "fr": "45'000 km (petit)"
+            },
             "quantity": 1,
             "unit": "hour",
-            "price": 100,
+            "price": 110,
             "discount": 0
           },
           {
@@ -396,14 +495,23 @@
             "lineId": "technicalInspection",
             "quantity": 1,
             "unit": "hour",
-            "price": 100,
+            "price": 110,
             "discount": 0
           }
         ]
       },
       {
         "sectionId": "parts",
-        "items": []
+        "items": [
+          {
+            "id": "oilFilter",
+            "lineId": "oilFilter",
+            "quantity": 1,
+            "unit": "piece",
+            "price": 16.5,
+            "discount": 0
+          }
+        ]
       },
       {
         "sectionId": "fluids",
@@ -423,7 +531,7 @@
             "text": "DOT 4",
             "quantity": 1,
             "unit": "litre",
-            "price": 18,
+            "price": 28.5,
             "discount": 0
           }
         ]
@@ -450,7 +558,7 @@
     "status": "paid",
     "date": "2026-10-20",
     "sentOn": "2026-10-21",
-    "rateId": "loyalty",
+    "rateId": "standard",
     "sections": [
       {
         "sectionId": "labour",
@@ -458,26 +566,55 @@
           {
             "id": "wheelChange",
             "lineId": "wheelChange",
-            "text": "d'hiver",
+            "text": {
+              "en": "winter",
+              "fr": "d'hiver"
+            },
             "quantity": 0.5,
             "unit": "hour",
-            "price": 100,
+            "price": 110,
             "discount": 0
           },
           {
             "id": "brakes",
             "lineId": "brakes",
-            "text": "disques et plaquettes avant",
+            "text": {
+              "en": "front discs and pads",
+              "fr": "disques et plaquettes avant"
+            },
             "quantity": 2,
             "unit": "hour",
-            "price": 100,
+            "price": 110,
             "discount": 0
           }
         ]
       },
       {
         "sectionId": "parts",
-        "items": []
+        "items": [
+          {
+            "id": "partsOther",
+            "text": {
+              "en": "Front brake discs",
+              "fr": "Disques de frein AV"
+            },
+            "quantity": 2,
+            "unit": "piece",
+            "price": 70,
+            "discount": 0
+          },
+          {
+            "id": "partsOther~2",
+            "text": {
+              "en": "Front brake pads",
+              "fr": "Plaquettes de frein AV"
+            },
+            "quantity": 1,
+            "unit": "piece",
+            "price": 90,
+            "discount": 0
+          }
+        ]
       },
       {
         "sectionId": "fluids",
@@ -488,7 +625,7 @@
             "text": "DOT 4",
             "quantity": 1,
             "unit": "litre",
-            "price": 18,
+            "price": 28.5,
             "discount": 0
           }
         ]
@@ -515,7 +652,7 @@
     "status": "paid",
     "date": "2026-10-15",
     "sentOn": "2026-10-16",
-    "rateId": "standard",
+    "rateId": "loyalty",
     "sections": [
       {
         "sectionId": "labour",
@@ -526,15 +663,7 @@
             "text": "20'000 km",
             "quantity": 2,
             "unit": "hour",
-            "price": 110,
-            "discount": 0
-          },
-          {
-            "id": "labourOther",
-            "text": "Contrôle, nettoyage et réglage de la chaîne",
-            "quantity": 0.5,
-            "unit": "hour",
-            "price": 110,
+            "price": 100,
             "discount": 0
           }
         ]
@@ -567,7 +696,10 @@
           {
             "id": "engineOil",
             "lineId": "engineOil",
-            "text": "10W/40 moto",
+            "text": {
+              "en": "10W/40 motorcycle",
+              "fr": "10W/40 moto"
+            },
             "quantity": 3.5,
             "unit": "litre",
             "price": 28,
@@ -604,7 +736,10 @@
         "items": [
           {
             "id": "labourOther",
-            "text": "Contrôle du train avant",
+            "text": {
+              "en": "Front suspension check",
+              "fr": "Contrôle du train avant"
+            },
             "quantity": 1,
             "unit": "hour",
             "price": 110,

@@ -12,12 +12,14 @@ import { emptyLineState } from '../../../core/models/worksheet.model';
 import { TemplateTextService } from '../../../core/services/template-text.service';
 import { Icon } from '../../../shared/icon/icon';
 import { SnapToGrid } from '../../../shared/snap-to-grid/snap-to-grid';
+import { selectionLink } from '../../../shared/selection-link';
 
 type SettingsTab = 'lines' | 'rules';
 
 /**
  * Worksheet settings (account menu), per kind of vehicle (car / motorcycle):
- * - Lines: the worksheet as it will look (right); click a line to edit it (left), drag it to move it.
+ * - Lines: the worksheet as it will look (left); click a line to edit it (right),
+ *   drag it to move it.
  * - Planning rules (RulesEditor): "when this line is planned (with these options), also plan those lines".
  * Kept in memory like the rest of the prototype (WorksheetSettingsStore).
  */
@@ -63,6 +65,8 @@ export class WorksheetSettingsPage {
     inject(WorksheetStore).load();
     // Texts are edited in every language at once
     this.texts.load();
+    // Lines tab: the selected line of the preview joined to its editor on the right
+    selectionLink('settings-line', '.preview-line--selected', 'app-line-editor', '.lines-layout > .fluid-link-layer');
   }
 
   /** New line (title to fill, no field yet) inserted at `index` of the section, and edited */

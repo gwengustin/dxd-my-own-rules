@@ -1,0 +1,139 @@
+@use 'fillet';
+
+// ---------------------------------------------------------------------------
+// Main menu (MainNav, and its sample on the design system page): the pills of the pages on one
+// dark ground, the current page a white tab over them, its foot joined to the page. The pill of a
+// page is .pill (styles.scss); MainNav places the tab (--current-left / --current-right)
+// ---------------------------------------------------------------------------
+
+// The pages are one group: the pills side by side, touching, on one dark ground with round ends,
+// except in the corner of the window, where it is joined to it (square corner). Never cut nor
+// scrolled: when they do not fit (MainNav.compact, in main-nav.scss), the button of the phones instead; they stay
+// there, hidden, to be measured
+.pills {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  border-radius: 0 var(--radius-200) var(--radius-200);
+  background: var(--color-grey-dark);
+  // The white tab of the current page stays inside (its foot on the ends, its white edge under the
+  // header: not over the top line of a search under it)
+  overflow: clip;
+
+  // The links show the ground (darker on hover), in white; the current page is shown by the
+  // white pill over them
+  > .pill {
+    background: transparent;
+
+    &:hover,
+    &.is-hover {
+      background: var(--color-black);
+    }
+
+    &--active,
+    &--active:hover {
+      color: var(--color-white);
+    }
+
+    &:first-of-type {
+      border-top-left-radius: 0;
+    }
+  }
+}
+
+// The current page, a white tab over the links (MainNav.placeCurrent), letting the clicks
+// through: round on top, its foot joined to the page under the header (the dark ground rounds
+// into it on both sides, hollow quarter circles of one cell). Going to another page, it flows like a drop: its front edge goes first, the back one
+// follows, so it stretches, then gathers on the new page. None for a page out of the menu
+// (settings)
+.pills__current {
+  position: absolute;
+  top: 0;
+  left: var(--current-left);
+  z-index: 1;
+  width: calc(var(--current-right) - var(--current-left));
+  height: 100%;
+  border-radius: var(--radius-200) var(--radius-200) 0 0;
+  background: var(--color-white);
+  // 1px of white around it: the dark ground of the menu does not show as a thin line along its
+  // edges (its foot, the round ends of the menu) at fractional sizes
+  box-shadow: 0 0 0 1px var(--color-white);
+  pointer-events: none;
+  transition: opacity var(--transition-fast);
+
+  // The foot flares out on both sides (1px over the tab and under the menu: no seam). Out of the
+  // menu on its ends: cut off by it
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    width: calc(var(--radius-200) + 1px);
+    height: calc(var(--radius-200) + 1px);
+  }
+
+  &::before {
+    right: calc(100% - 1px);
+    @include fillet.hollow-corner('0 0', var(--color-white), var(--radius-200));
+  }
+
+  &::after {
+    left: calc(100% - 1px);
+    @include fillet.hollow-corner('100% 0', var(--color-white), var(--radius-200));
+  }
+
+  // First page: square in the corner of the window, and round at the bottom on the side of the
+  // window like the end of the menu, so the grey button of the side panel under it shows its join
+  // in that corner (the foot on that side is cut off)
+  &--first {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: var(--radius-200);
+  }
+
+  &--none {
+    opacity: 0;
+  }
+
+  // The edge on its way goes ahead, the other one follows (tokens --transition-tab-*)
+  &--forward {
+    transition:
+      --current-right var(--transition-tab-lead),
+      --current-left var(--transition-tab-follow),
+      border-top-left-radius var(--transition-panel),
+      border-bottom-left-radius var(--transition-panel),
+      opacity var(--transition-fast);
+  }
+
+  &--backward {
+    transition:
+      --current-left var(--transition-tab-lead),
+      --current-right var(--transition-tab-follow),
+      border-top-left-radius var(--transition-panel),
+      border-bottom-left-radius var(--transition-panel),
+      opacity var(--transition-fast);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none !important;
+  }
+}
+
+// The names of the pages, in dark, each one over its link (the white tab shows the ones it is on:
+// cut to its shape)
+.pills__names {
+  position: absolute;
+  top: 0;
+  left: calc(-1 * var(--current-left));
+  display: flex;
+  clip-path: inset(
+    0 calc(100% - var(--current-right)) 0 var(--current-left) round var(--radius-200)
+      var(--radius-200) 0 0
+  );
+
+  .pill {
+    background: transparent;
+    color: var(--color-black);
+  }
+}
+

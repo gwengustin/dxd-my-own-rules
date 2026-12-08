@@ -23,17 +23,17 @@
 // by its box only: the row itself has no hover (its box has one)
 .item {
   &:hover {
-    background: var(--color-surface);
+    background: var(--color-white);
   }
 
   // Ordered: label struck through (the "Ordered" chip says it; no colour on the whole row)
   &--ordered .item__label {
-    color: var(--color-on-background-soft);
+    color: var(--color-grey-dark);
     text-decoration: line-through;
   }
 }
 
-// Its box: hovered, a round grey ground behind it, like the buttons of the row
+// Its box: hovered, a grey pill behind it and its text, like the buttons of the row
 .item__check {
   @include choice.round-hover;
 }
@@ -67,8 +67,8 @@
   align-items: end;
   gap: var(--space-200);
   padding: var(--space-400);
-  background: var(--color-surface);
-  border: var(--stroke-border) dashed var(--color-on-background);
+  background: var(--color-white);
+  border: var(--stroke-border) dashed var(--color-black);
   border-radius: var(--radius-200);
 
   @include bp.area-below(bp.$width-sm) {
@@ -103,4 +103,11 @@
 .item__text-input {
   flex: 1;
   min-width: var(--control-width-small);
+}
+
+// "Load more" (older ordered items), centred above them; as high as whole cells (appSnap), so the
+// rows under it stay on the grid
+.load-more {
+  align-self: center;
+  padding-block: calc(var(--space-200) + var(--snap-y-start, 0px)) calc(var(--space-200) + var(--snap-y-end, 0px));
 }

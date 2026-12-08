@@ -2,6 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injector,
+  afterNextRender,
   afterRenderEffect,
   computed,
   effect,
@@ -26,7 +28,10 @@ import { TranscriptService } from '../../core/services/transcript.service';
 import { PanelWidthService } from '../../core/services/panel-width.service';
 import { PanelResize } from '../../shared/panel-resize/panel-resize';
 import { panelLeave } from '../../shared/panel-leave';
-import { todayIso } from '../../core/utils/dates';
+import { monthsBeforeIso, todayIso } from '../../core/utils/dates';
+import { DemoScriptService } from '../../core/services/demo-script.service';
+import { LiveVoiceService } from '../../core/services/live-voice.service';
+import { ListeningGrid } from '../listening-grid/listening-grid';
 
 interface TranscriptDay {
   date: string;
@@ -41,7 +46,7 @@ interface TranscriptDay {
  */
 @Component({
   selector: 'app-transcript-panel',
-  imports: [DatePipe, TranslatePipe, Icon, Clearable, TranscriptChangeCard, DateFilter, PanelResize, SnapToGrid],
+  imports: [DatePipe, TranslatePipe, Icon, Clearable, TranscriptChangeCard, DateFilter, PanelResize, SnapToGrid, ListeningGrid],
   templateUrl: './transcript-panel.html',
   styleUrl: './transcript-panel.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -71,9 +76,51 @@ export class TranscriptPanel {
     this.leave.start();
   }
   protected readonly transcript = inject(TranscriptService);
+  protected readonly demo = inject(DemoScriptService);
+  private readonly live = inject(LiveVoiceService);
+
+  /** Listening: to the scripted demo (`?demo`, until its last step), else for real (LiveVoiceService) */
+  protected readonly listening = computed(() => this.demo.listening() || this.live.listening());
+  /** An answer on its way: the button waits for it */
+  protected readonly speakDisabled = computed(() => !this.listening() && (this.demo.playing() || this.live.busy()));
+
+  /** The next step of the demo while there is one; then what is said, listened to for real */
+  protected speak(): void {
+    if (this.demo.listening() || this.demo.hasNext()) this.demo.next();
+    else this.live.press();
+  }
   protected readonly widths = inject(PanelWidthService);
 
   protected readonly query = signal('');
+
+  /**
+   * Red badge: scrolls to the oldest answer to check, what was said above it at the top of the
+   * panel (as when speaking). Shown even if a search, a chosen day or the history limit hid it;
+   * once it is answered or marked as read, the next click goes to the next one
+   */
+  protected showOldestProblem(): void {
+    const oldest = [...this.messages()]
+      .filter((message) => this.transcript.isProblem(message))
+      .sort((a, b) => a.timestamp.localeCompare(b.timestamp))[0];
+    if (!oldest) return;
+    this.query.set('');
+    this.dateFilter.set(null);
+    const day = oldest.timestamp.slice(0, 10);
+    this.transcript.historyFrom.update((from) => (day < from ? day : from));
+    afterNextRender(
+      () => {
+        const scroller = this.scroller()?.nativeElement;
+        const answer = scroller?.querySelector<HTMLElement>(`[data-message="${oldest.id}"]`);
+        if (!scroller || !answer) return;
+        const said = answer.previousElementSibling?.classList.contains('message--user')
+          ? (answer.previousElementSibling as HTMLElement)
+          : answer;
+        const offset = said.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+        scroller.scrollTo({ top: scroller.scrollTop + offset, behavior: 'smooth' });
+      },
+      { injector: this.injector },
+    );
+  }
 
   /** Opens the changed element, joined to the card of the change */
   protected show(change: TranscriptChange, card: HTMLElement): void {
@@ -83,15 +130,35 @@ export class TranscriptPanel {
   /** Only the messages of this day (yyyy-MM-dd), chosen with the calendar button */
   protected readonly dateFilter = signal<string | null>(null);
 
+  /**
+   * Without search nor chosen day, only the history from `transcript.historyFrom` (a month, more
+   * with "Load more"); a search or a chosen day looks in the whole history
+   */
+  private readonly limited = computed(() => !this.query().trim() && !this.dateFilter());
+
+  /** Days not shown yet (before `historyFrom`) that have messages, newest last */
+  private readonly olderDays = computed(() => {
+    const from = this.transcript.historyFrom();
+    return this.messages()
+      .map((message) => message.timestamp.slice(0, 10))
+      .filter((day) => day < from)
+      .sort();
+  });
+
+  /** "Load more" at the top of the history */
+  protected readonly hasOlder = computed(() => this.limited() && this.olderDays().length > 0);
+
   protected readonly days = computed<TranscriptDay[]>(() => {
     const query = this.query().trim().toLowerCase();
     const date = this.dateFilter();
+    const from = this.limited() ? this.transcript.historyFrom() : '';
     const days = new Map<string, TranscriptMessage[]>();
     const sorted = [...this.messages()].sort((a, b) => a.timestamp.localeCompare(b.timestamp));
     for (const message of sorted) {
       if (query && !this.transcript.text(message).toLowerCase().includes(query)) continue;
       const day = message.timestamp.slice(0, 10);
       if (date && day !== date) continue;
+      if (day < from) continue;
       days.set(day, [...(days.get(day) ?? []), message]);
     }
     // The chosen day, or today, is shown even without message (today: last, the previous above)
@@ -105,6 +172,25 @@ export class TranscriptPanel {
   protected readonly today = todayIso();
 
   private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
+  private readonly injector = inject(Injector);
+
+  /**
+   * One more month of history: a month before the first day shown; after a month without messages,
+   * the month up to the latest day with messages (no click for nothing). The messages shown stay in
+   * place, the older ones come above them
+   */
+  protected loadMore(): void {
+    const scroller = this.scroller()?.nativeElement;
+    const fromBottom = scroller ? scroller.scrollHeight - scroller.scrollTop : 0;
+    const latestOlder = this.olderDays().at(-1);
+    this.transcript.historyFrom.update((from) => {
+      const monthBefore = monthsBeforeIso(from, 1);
+      return latestOlder && latestOlder < monthBefore ? monthsBeforeIso(latestOlder, 1) : monthBefore;
+    });
+    if (scroller) {
+      afterNextRender(() => (scroller.scrollTop = scroller.scrollHeight - fromBottom), { injector: this.injector });
+    }
+  }
 
   constructor() {
     // Closed (also without sliding out: tablet backdrop…): the link to the element shown goes with
@@ -122,6 +208,19 @@ export class TranscriptPanel {
       requestAnimationFrame(() => {
         scroller.scrollTop = this.transcript.scrollTop ?? scroller.scrollHeight;
       });
+    });
+
+    // A message said now, its answer: scrolled down to what was said (the grey bubble at the top of
+    // the panel, its answer under it), not further (at once: a smooth scroll would break the link
+    // of the change shown right after). Found by its id: messages of a later day (the data dated
+    // for the presentation, rehearsed before) may come after it
+    afterRenderEffect(() => {
+      const saidId = this.transcript.live().filter((message) => message.userId).at(-1)?.id;
+      if (!saidId) return;
+      const scroller = this.scroller()?.nativeElement;
+      const last = scroller?.querySelector<HTMLElement>(`[data-message="${CSS.escape(saidId)}"]`);
+      if (!scroller || !last) return;
+      scroller.scrollTop += last.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
     });
   }
 }

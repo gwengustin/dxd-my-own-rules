@@ -54,7 +54,7 @@
   // after a panel, see PanelsLayout, goes past the edge for a moment)
   overflow-x: hidden;
   overflow-y: scroll;
-  background: var(--color-background);
+  background: var(--color-white);
   // Children adapt to the space left by the side panels, not to the viewport
   container: work-area / inline-size;
 

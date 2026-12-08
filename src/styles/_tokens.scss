@@ -13,53 +13,56 @@
 
 :root {
   // ---- Colors: neutrals ---------------------------------------------------
-  --color-background: #ffffff; // every background area (page, panels, groups), chips, done cards and rows
-  --color-on-background: #000000; // text, icons, focus ring
-  --color-on-background-soft: #3a3a3a; // dark pills and buttons (main menu, main actions), secondary text
-  --color-on-background-faint: #9e9e9e; // placeholders, labels inside a field, border of fields and lines
-  --color-surface: #ffffff; // elements (cards, fields, lines, dialogs), text on dark buttons
-  --color-neutral: #cfcfcf; // grey ground under a group of pills, grey buttons, selected item, border of cards, scrollbar thumb
-  --color-hover: color-mix(
+  // Named by their shade, from the lightest; their roles in the comments (and DESIGN.md)
+  --color-white: #ffffff; // backgrounds and elements (page, panels, cards, fields, lines, dialogs), text on dark buttons
+  --color-grey-lighter: color-mix(
     in srgb,
-    var(--color-neutral) 45%,
-    var(--color-surface)
-  ); // hover of white elements, read-only fields
+    var(--color-grey-light) 45%,
+    var(--color-white)
+  ); // read-only fields
+  --color-grey-light: #cfcfcf; // grey ground under a group of pills, grey buttons, selected item, border of cards, scrollbar thumb
+  --color-grey: #9e9e9e; // border of fields and lines, placeholders, labels inside a field
+  --color-grey-dark: #3a3a3a; // secondary text (dates, counts, hints); ground of the dark pills and buttons (main menu, main actions)
+  --color-black: #000000; // text, icons, outlines, focus ring
 
   // ---- Colors: status -----------------------------------------------------
   // The colours of racing flags, and the colour says whose turn it is: yellow = the garage acts
   // (planned line, invoice to bill), blue = waiting for the client (invoice awaiting payment),
   // green = finished (done line, paid invoice, ordered item), red = problems (overdue invoice,
-  // damage marks). The flags for the grounds and solid fills, darker shades of them for text and
-  // icons so they stay readable. Light grounds: 20% of the flag; borders: 32%.
-  --flag-yellow: #ffd100;
-  --flag-green: #00a651;
-  --flag-blue: #1d5bbf;
-  --flag-red: #c4271b;
-
-  --color-info: #7a5c00;
-  --color-info-bg: color-mix(in srgb, var(--flag-yellow) 20%, var(--color-surface));
-  --color-info-line: var(--flag-yellow); // solid: the garage acts (to bill, cash payment)
-
-  --color-sent: var(--flag-blue);
-  --color-sent-bg: color-mix(in srgb, var(--flag-blue) 20%, var(--color-surface));
-  --color-sent-line: color-mix(in srgb, var(--flag-blue) 32%, var(--color-surface));
-
-  --color-success: #006b31;
-  --color-success-bg: color-mix(in srgb, var(--flag-green) 20%, var(--color-surface));
-  --color-success-line: var(--flag-green);
-
-  --color-error: var(--flag-red);
-  --color-error-bg: color-mix(in srgb, var(--flag-red) 20%, var(--color-surface));
-  --color-error-line: color-mix(in srgb, var(--flag-red) 32%, var(--color-surface));
-  --color-error-hover: color-mix(
+  // damage marks). Named like the neutrals, by their shade, from the lightest; their roles in the
+  // comments (and DESIGN.md): -flag the colour of the flag, -lighter 20% of it (grounds; 15% for
+  // green, so a green that is not too dark stays readable on it).
+  --color-yellow-lighter: color-mix(
     in srgb,
-    var(--color-error) 80%,
-    var(--color-on-background)
-  ); // hover of the red buttons
+    var(--color-yellow-flag) 20%,
+    var(--color-white)
+  ); // ground: planned line, warning
+  --color-yellow-flag: #ffd100; // solid: the garage acts (to bill, cash payment, listening)
+
+  --color-green-lighter: color-mix(
+    in srgb,
+    var(--color-green-flag) 15%,
+    var(--color-white)
+  ); // ground: done line, paid, ordered
+  --color-green-flag: #00783a; // text of the light green chips (paid, ordered), base of their ground
+
+  --color-blue-lighter: color-mix(
+    in srgb,
+    var(--color-blue-flag) 20%,
+    var(--color-white)
+  ); // ground: waiting for the client
+  --color-blue-flag: #1d5bbf; // text of the light blue chip (awaiting payment), base of its ground
+
+  --color-red-lighter: color-mix(
+    in srgb,
+    var(--color-red-flag) 20%,
+    var(--color-white)
+  ); // ground: an answer not applied
+  --color-red-flag: #c4271b; // solid: overdue, notifications, delete button; damage marks; border of an answer not applied
 
   // Scrollbars: wide enough to be grabbed with the mouse, thumb on a transparent track,
   // arrow buttons at both ends
-  --scrollbar-size: 16px;
+  --scrollbar-size: 20px;
   --scrollbar-button-size: 20px; // length of an arrow button along the scrollbar
 
   // ---- Typography ---------------------------------------------------------
@@ -80,6 +83,7 @@
   --line-height-single: 1;
   --line-height-body: 1.375; // 22px at 16px: whole pixels, so heights add up exactly on the grid
   --line-height-heading: 1.2;
+  --line-height-print: 1.2; // the invoice on paper: compact, like a printed invoice
 
   // ---- Spacing scale ------------------------------------------------------
   // Five steps, chosen by how close the things are
@@ -104,6 +108,9 @@
   --stroke-border: 1px;
   --stroke-strong: 2px; // focus ring, selection, highlight, drop area (dashed)
   --opacity-disabled: 0.5;
+  // Hover: the ground one step darker. A neutral takes the next shade (white → grey-lighter, grey
+  // light → grey, grey dark → black); a colour is mixed with this much black (the red buttons)
+  --hover-darken: 20%;
 
   // ---- Sizes --------------------------------------------------------------
   // One size per use (see the Icons section of the design system page)

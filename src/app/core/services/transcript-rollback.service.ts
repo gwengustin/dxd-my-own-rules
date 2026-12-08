@@ -6,6 +6,8 @@ import { ShoppingListItem } from '../models/shopping-list.model';
 import { WorksheetStore, isLocked } from './worksheet.store';
 import { EditableItemFields, InvoiceStore } from './invoice.store';
 import { ShoppingListService } from './shopping-list.service';
+import { ClientService } from './client.service';
+import { Client } from '../models/client.model';
 
 /**
  * Where a change of the assistant stands, read from the current data (so it stays right after an
@@ -25,6 +27,7 @@ export class TranscriptRollbackService {
   private readonly worksheets = inject(WorksheetStore);
   private readonly invoices = inject(InvoiceStore);
   private readonly shoppingList = inject(ShoppingListService);
+  private readonly clients = inject(ClientService);
 
   constructor() {
     // The transcript is shown on pages that do not load both (both loads are done once)
@@ -53,13 +56,29 @@ export class TranscriptRollbackService {
   }
 
   /**
+   * A change said now: its previous values read from the data as it is (the fields it changes),
+   * so that it can be applied (reapply) and rolled back. A created worksheet or client keeps its
+   * previous value null (not there)
+   */
+  capture(change: TranscriptChange): TranscriptChange {
+    const patch = change.patch;
+    if (!patch?.after || patch.before === null) return change;
+    const current = this.current(change);
+    if (!current) return change;
+    const before = Object.fromEntries(Object.keys(patch.after).map((key) => [key, structuredClone(current[key] ?? '')]));
+    return { ...change, patch: { before, after: patch.after } };
+  }
+
+  /**
    * Current values of what the change is about: the worksheet or its line, the invoice item, the
    * shopping-list item (null = not on the list); undefined = it cannot be edited
    */
-  private current({ target, area }: TranscriptChange): Values | null | undefined {
+  private current(change: TranscriptChange): Values | null | undefined {
+    const { target, area } = change;
     switch (target.type) {
       case 'worksheet': {
         const worksheet = this.worksheets.getById(target.id);
+        if (isWhole(change)) return worksheet ? (isLocked(worksheet) ? undefined : toValues(worksheet)) : null;
         if (!worksheet || isLocked(worksheet)) return undefined;
         const line = areaKey(area, 'line');
         return line ? toValues(this.worksheets.lineState(worksheet, line)) : toValues(worksheet);
@@ -74,12 +93,22 @@ export class TranscriptRollbackService {
         const item = this.shoppingList.items().find((candidate) => candidate.id === target.id);
         return item ? toValues(item) : null;
       }
+      case 'client': {
+        const client = this.clients.getById(target.id);
+        return client ? toValues(client) : null;
+      }
     }
   }
 
-  private apply({ target, area }: TranscriptChange, values: Values | null): void {
+  private apply(change: TranscriptChange, values: Values | null): void {
+    const { target, area } = change;
     switch (target.type) {
       case 'worksheet': {
+        if (isWhole(change)) {
+          if (values) this.worksheets.restore(values as unknown as Worksheet);
+          else this.worksheets.remove(target.id);
+          return;
+        }
         const line = areaKey(area, 'line');
         if (line) this.worksheets.updateLine(target.id, line, values as Partial<LineState>);
         else this.worksheets.update(target.id, values as Partial<Omit<Worksheet, 'id' | 'lines'>>);
@@ -95,9 +124,17 @@ export class TranscriptRollbackService {
         if (values) this.shoppingList.restore(values as unknown as ShoppingListItem);
         else this.shoppingList.remove(target.id);
         return;
+      case 'client':
+        if (values) this.clients.restore(values as unknown as Client);
+        else this.clients.remove(target.id);
+        return;
     }
   }
 }
+
+/** A worksheet created (or removed): its whole values, null when it is not there */
+const isWhole = ({ target, patch }: TranscriptChange): boolean =>
+  target.type === 'worksheet' && !!patch && (patch.before === null || patch.after === null);
 
 /** "line:engineOil" → "engineOil" for the prefix "line"; null for another kind of area */
 function areaKey(area: string, prefix: string): string | null {

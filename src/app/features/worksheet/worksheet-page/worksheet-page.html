@@ -166,7 +166,7 @@
       <app-carried-over-dialog
         [groups]="groups"
         (confirmed)="answerCarriedOver(ws, $event)"
-        (cancelled)="answerCarriedOver(ws, { imported: [], deleted: [] })"
+        (cancelled)="cancelCarriedOver(ws)"
       />
     }
   } @empty {

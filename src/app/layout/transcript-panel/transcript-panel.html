@@ -14,14 +14,26 @@
       [attr.title]="'common.resizePanel' | translate"
     ></div>
     <div class="panel__head">
-      <button type="button" class="panel__title" [attr.aria-expanded]="true" (click)="close()">
-        <span class="icon-button icon-button--secondary panel__button"><app-icon [name]="leave.leaving() ? 'transcript' : 'right-panel-close'" /></span>
+      <!-- A click on the title row closes the panel (its round button for the keyboard), except on
+           the red badge: it goes to the oldest answer to check (a button of its own, beside the title) -->
+      <div class="panel__title" (click)="close()">
+        <button type="button" class="icon-button icon-button--secondary panel__button" [attr.aria-expanded]="true">
+          <app-icon [name]="leave.leaving() ? 'transcript' : 'right-panel-close'" />
+          <span class="visually-hidden">{{ 'common.collapse' | translate }}</span>
+        </button>
         <h2 class="text-heading">{{ 'transcript.title' | translate }}</h2>
         @if (problemCount(); as count) {
-          <span class="problem-badge" [attr.aria-label]="'transcript.problems' | translate: { count }">{{ count }}</span>
+          <button
+            type="button"
+            class="problem-badge next-problem"
+            [attr.aria-label]="'transcript.nextProblem' | translate: { count }"
+            [attr.title]="'transcript.nextProblem' | translate: { count }"
+            (click)="$event.stopPropagation(); showOldestProblem()"
+          >
+            {{ count }}
+          </button>
         }
-        <span class="visually-hidden">{{ 'common.collapse' | translate }}</span>
-      </button>
+      </div>
 
       <div class="search-row">
         <div class="search">
@@ -47,12 +59,19 @@
         <button type="button" class="filter-chip" [attr.aria-label]="'transcript.clearDate' | translate" (click)="dateFilter.set(null)">
           <app-icon name="calendar" size="small" />
           {{ date | date: 'dd.MM.yyyy' }}
-          <app-icon name="close" />
+          <app-icon name="close" size="small" />
         </button>
       }
     </div>
 
     <div #scroller class="panel__scroll" aria-live="polite" (scroll)="transcript.scrollTop = scroller.scrollTop">
+      <!-- A month of history; older messages: one more month at a time -->
+      @if (hasOlder()) {
+        <button type="button" class="button-subtle load-more" (click)="loadMore()">
+          <app-icon name="history" />
+          {{ 'common.loadMore' | translate }}
+        </button>
+      }
       @for (day of days(); track day.date) {
         <section class="day" [class.day--today]="day.date === today">
           <h3 class="day__date text-subheading">
@@ -68,7 +87,7 @@
           }
           @for (message of day.messages; track message.id) {
             @if (message.userId) {
-              <div class="message message--user">
+              <div class="message message--user" [attr.data-message]="message.id">
                 <time class="message__time text-small" [attr.datetime]="message.timestamp">
                   {{ message.timestamp | date: 'HH:mm' }}
                 </time>
@@ -77,17 +96,33 @@
             } @else {
               @let problem = transcript.isProblem(message);
               @let choice = transcript.choice(message);
-              <div class="message message--assistant" [class.message--problem]="problem">
+              <div
+                class="message message--assistant"
+                [class.message--problem]="problem"
+                [attr.data-message]="message.id"
+              >
                 <div class="message__body">
-                  @if (problem) {
+                  @if (message.pending) {
+                    <p class="thinking" [attr.aria-label]="'transcript.thinking' | translate">
+                      <span></span><span></span><span></span>
+                    </p>
+                  }
+                  <!-- Nothing done (only a question, no changes): said above the answer -->
+                  @if (problem && !message.changes?.length) {
                     <p class="message__no-action text-small text-strong">
                       <app-icon name="close" />
                       {{ 'transcript.noAction' | translate }}
                     </p>
                   }
-                  <p>{{ transcript.text(message) }}</p>
-                  <!-- Not understood: the two most likely answers (what they change is applied), or
-                       just marked as read -->
+                  @if (!message.pending) {
+                    <p>{{ transcript.text(message) }}</p>
+                  }
+                  <!-- What was changed: click to open the worksheet / invoice on that element -->
+                  @for (change of message.changes ?? []; track $index) {
+                    <app-transcript-change [attr.data-change]="message.id + '/' + $index" [change]="change" (show)="show(change, $event)" />
+                  }
+                  <!-- Not understood (all or part of it, after what was done): the most likely
+                       answers (what they change is applied), or just marked as read -->
                   @if (problem) {
                     <div class="message__answers">
                       @for (option of message.options ?? []; track $index) {
@@ -100,10 +135,6 @@
                         {{ 'transcript.validate' | translate }}
                       </button>
                     </div>
-                  }
-                  <!-- What was changed: click to open the worksheet / invoice on that element -->
-                  @for (change of message.changes ?? []; track $index) {
-                    <app-transcript-change [attr.data-change]="message.id + '/' + $index" [change]="change" (show)="show(change, $event)" />
                   }
                   <!-- The answer chosen: what was then done -->
                   @if (choice) {
@@ -124,6 +155,25 @@
       } @empty {
         <p class="empty text-secondary">{{ 'transcript.empty' | translate }}</p>
       }
+    </div>
+
+    <!-- Listening: waves on the grid, from the button to speak -->
+    <app-listening-grid [active]="listening()" [origin]="speakButton" />
+
+    <!-- Speak: plays the next step of the scripted demo (DemoScriptService, `?demo`), then listens
+         for real (LiveVoiceService); again while listening: what was said at once -->
+    <div class="panel__foot">
+      <button
+        #speakButton
+        type="button"
+        class="button button--primary speak"
+        [class.speak--listening]="listening()"
+        [disabled]="speakDisabled()"
+        (click)="speak()"
+      >
+        <app-icon name="mic" />
+        {{ (listening() ? 'transcript.listening' : 'transcript.speak') | translate }}
+      </button>
     </div>
   </aside>
 }

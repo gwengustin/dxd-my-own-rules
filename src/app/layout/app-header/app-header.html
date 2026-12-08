@@ -80,7 +80,7 @@
   </button>
 
   @if (account.open()) {
-    <div class="dropdown-menu" role="menu">
+    <div appTopLayer class="dropdown-menu" role="menu">
       @if (user.currentUser(); as currentUser) {
         <p class="account__name">{{ currentUser.firstName }} {{ currentUser.lastName }}</p>
       }
@@ -111,6 +111,20 @@
             </button>
           }
         </div>
+      </div>
+
+      <!-- The voice that reads the answers of the vocal notes aloud: heard when chosen -->
+      <!-- The voice used: the one chosen, else the one taken by default -->
+      <div class="dropdown-menu__item account__voice">
+        <app-icon name="voice" />
+        <span>{{ 'account.voice' | translate }}</span>
+        <app-select
+          class="voice"
+          [value]="voices.voice()?.name ?? ''"
+          [options]="voiceOptions()"
+          [ariaLabel]="'account.voice' | translate"
+          (valueChange)="voices.choose($event)"
+        />
       </div>
     </div>
   }

@@ -16,6 +16,11 @@ export interface CardLinkOptions {
    * the link going under it and up into it (LinkOptions.elbow)
    */
   elbow?: boolean;
+  /**
+   * A card not facing the target otherwise (not under the end of a band: the invoice, a card above
+   * the band) is joined to it all the same, in an S (LinkOptions.bend)
+   */
+  bend?: boolean;
 }
 
 export interface CardLink {
@@ -34,7 +39,7 @@ export interface CardLink {
  * search is cleared, moved to another group…). Desktop only: below, the open panel covers the work
  * area. To be called in an injection context (a field or the constructor of the page)
  */
-export function cardLink({ shown, open, target, elbow = false }: CardLinkOptions): CardLink {
+export function cardLink({ shown, open, target, elbow = false, bend = false }: CardLinkOptions): CardLink {
   const links = inject(FluidLinkService);
   const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   const selectedCard = () => host.querySelector<HTMLElement>('.side-card--selected');
@@ -61,7 +66,7 @@ export function cardLink({ shown, open, target, elbow = false }: CardLinkOptions
       }
       joined = card;
       // Over the border of the card (grey like the link): no light seam along its round corners
-      links.connect(KEY, { element: card, overlap: 1 }, end, { follow: true, elbow });
+      links.connect(KEY, { element: card, overlap: 1 }, end, { follow: true, elbow, bend });
     });
   };
 
