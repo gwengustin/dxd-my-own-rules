@@ -707,6 +707,38 @@
               </span>
             </div>
           </div>
+          <div class="state-sample">
+            <span class="text-small text-secondary">{{
+              'designSystem.states.link' | translate
+            }}</span>
+            <!-- Supplier (shopping list): a link to its site, opened in a new tab; its menu (edit,
+                 delete) over its end -->
+            <div class="side-card-item">
+              <a
+                class="side-card"
+                href="https://www.esa.ch/"
+                target="_blank"
+                rel="noopener noreferrer"
+                [attr.title]="'common.openInNewTab' | translate"
+              >
+                <app-site-logo url="https://www.esa.ch/" />
+                <span class="side-card__body">
+                  <span class="side-card__head"><span class="side-card__title">ESA</span></span>
+                  <span class="side-card__meta"><span class="side-card__subtitle">esa.ch</span></span>
+                </span>
+              </a>
+              <span class="side-card__more">
+                <button
+                  type="button"
+                  class="icon-button icon-button--inline"
+                  [attr.aria-label]="'suppliers.actions' | translate"
+                  [attr.title]="'suppliers.actions' | translate"
+                >
+                  <app-icon name="more" />
+                </button>
+              </span>
+            </div>
+          </div>
         </div>
       </section>
 

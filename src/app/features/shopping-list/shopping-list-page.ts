@@ -12,20 +12,38 @@ import { Icon } from '../../shared/icon/icon';
 import { VehicleDialog } from '../../shared/vehicle-dialog/vehicle-dialog';
 import { Combobox } from '../../shared/combobox/combobox';
 import { WorksheetStore } from '../../core/services/worksheet.store';
+import { SupplierService } from '../../core/services/supplier.service';
+import { CardAction, VehicleCardGroup, VehicleSidebar } from '../../shared/vehicle-sidebar/vehicle-sidebar';
+import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
+import { SupplierDialog } from './supplier-dialog/supplier-dialog';
 import { scrollIntoArea, scrollableParent } from '../../shared/scroll-into-area';
 
 /** Ordered items shown at first, and added by each "Load more" */
 const ORDERED_PAGE = 10;
 
 /**
- * Shopping list: items in the order they were added, each optionally linked to a client (link to
+ * Shopping list, with the suppliers of the garage in the side panel (links to their website, in
+ * alphabetical order; added or edited in a dialog, deleted after a confirmation). Items in the order they were added, each optionally linked to a client (link to
  * its page) and / or one of its vehicles (opens its vehicle info), checked once ordered. The
  * ordered ones above (the latest 10, "Load more" for older ones), then "To order" and the others; opens on that title (the ordered ones above
  * it); new items are added at the bottom.
  */
 @Component({
   selector: 'app-shopping-list-page',
-  imports: [NgTemplateOutlet, RouterLink, TranslatePipe, PanelsLayout, VehicleLogo, Icon, VehicleDialog, SnapToGrid, Combobox],
+  imports: [
+    NgTemplateOutlet,
+    RouterLink,
+    TranslatePipe,
+    PanelsLayout,
+    VehicleSidebar,
+    VehicleLogo,
+    Icon,
+    VehicleDialog,
+    SupplierDialog,
+    ConfirmDialog,
+    SnapToGrid,
+    Combobox,
+  ],
   templateUrl: './shopping-list-page.html',
   styleUrl: './shopping-list-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,6 +53,48 @@ export class ShoppingListPage {
   protected readonly clients = inject(ClientService);
   protected readonly worksheets = inject(WorksheetStore);
   private readonly host = inject(ElementRef<HTMLElement>);
+  protected readonly suppliers = inject(SupplierService);
+
+  /** The suppliers as cards of the side panel: a link to their site, its address under the name */
+  protected readonly supplierCards = computed<VehicleCardGroup[]>(() => [
+    {
+      id: 'suppliers',
+      titleKey: null,
+      cards: this.suppliers.suppliers().map((supplier) => ({
+        id: supplier.id,
+        vehicle: '',
+        client: '',
+        date: null,
+        title: supplier.name,
+        subtitle: siteName(supplier.url),
+        href: supplier.url,
+        actions: SUPPLIER_ACTIONS,
+      })),
+    },
+  ]);
+
+  /** The supplier dialog: a new one ('new') or the one edited (its id); null: closed */
+  protected readonly supplierDialog = signal<string | null>(null);
+  protected readonly editedSupplier = computed(() => {
+    const id = this.supplierDialog();
+    return id && id !== 'new' ? (this.suppliers.getById(id) ?? null) : null;
+  });
+  /** The supplier to delete, asked to confirm */
+  protected readonly supplierToDelete = signal<{ id: string; name: string } | null>(null);
+
+  protected supplierAction({ cardId, action }: { cardId: string; action: string }): void {
+    const supplier = this.suppliers.getById(cardId);
+    if (!supplier) return;
+    if (action === 'edit') this.supplierDialog.set(supplier.id);
+    else if (action === 'delete') this.supplierToDelete.set({ id: supplier.id, name: supplier.name });
+  }
+
+  protected saveSupplier({ name, url }: { name: string; url: string }): void {
+    const edited = this.editedSupplier();
+    if (edited) this.suppliers.update(edited.id, name, url);
+    else this.suppliers.add(name, url);
+    this.supplierDialog.set(null);
+  }
 
   /** Already ordered (above), then the ones to order; both in the order they were added */
   protected readonly ordered = computed(() => this.list.items().filter((item) => item.ordered));
@@ -142,5 +202,20 @@ export class ShoppingListPage {
       const added = this.host.nativeElement.querySelector(`[data-area="item:${item.id}"]`);
       if (added) scrollIntoArea(added, { block: 'center', smooth: true });
     });
+  }
+}
+
+/** The menu of a supplier card */
+const SUPPLIER_ACTIONS: CardAction[] = [
+  { id: 'edit', icon: 'edit', labelKey: 'suppliers.edit' },
+  { id: 'delete', icon: 'delete', labelKey: 'suppliers.delete' },
+];
+
+/** The address of a site as shown under its name: "https://www.esa.ch/" → "esa.ch" */
+function siteName(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
   }
 }

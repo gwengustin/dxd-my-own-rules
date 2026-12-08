@@ -83,7 +83,7 @@ The user stories ("As a user, I want…") and their state at V0.4.
 | 32 | FEAT | to flag problematic customers (cash payment only), so that I see a warning as soon as I open their worksheet | Must | Done V0.4 |
 | 33 | FEAT | to add images to a worksheet, so that I keep job photos with the vehicle instead of on my phone | Must | Backlog |
 | 34 | FEAT | to create a price quote from a worksheet, so that I don't have to send a photo of the worksheet | Must | Backlog |
-| 35 | FEAT | to see my suppliers (with links) on the shopping list page, so that I can order directly on their website | Could | Backlog |
+| 35 | FEAT | to see my suppliers (with links) on the shopping list page, so that I can order directly on their website | Could | Done V0.5 |
 | 36 | FEAT | a compact invoice PDF, so that most invoices fit on one page | Should | Backlog |
 | 37 | FEAT | to export my invoiced amounts to Excel for a chosen period, so that I can do my accounting and see my yearly figures | Must | Backlog |
 | 38 | UX | the transcript to understand what I am talking about even when I use a synonym or mechanics' slang, so that my voice notes end up on the right line | Must | Backlog |

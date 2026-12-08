@@ -52,6 +52,7 @@ const MATERIAL_SYMBOLS = {
   send: 'send',
   settings: 'settings',
   sort: 'sort',
+  store: 'storefront',
   tool: 'build',
   transcript: 'speech_to_text_2',
   upload: 'add_photo_alternate',
