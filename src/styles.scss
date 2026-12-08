@@ -995,6 +995,12 @@ button {
     background: var(--color-black);
     color: var(--color-white);
   }
+
+  // The check as in a checkbox (.choice): the glyph as big as the box, not an icon of a button
+  app-icon {
+    --glyph-size: var(--checkbox-size);
+    margin: 0;
+  }
 }
 
 // One item of a side panel (worksheet, invoice, client): a pill as high as a control, stacked
