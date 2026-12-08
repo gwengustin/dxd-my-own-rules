@@ -3,13 +3,13 @@
     "id": "start",
     "worksheetId": "ws-1006",
     "said": {
-      "en": "I started on Fabrice's Kia five minutes ago. Add a note: these summer tyres will only last one more season.",
-      "fr": "J'ai commencé il y a 5 min sur la Kia de Fabrice, ajoute une note : ces pneus été ne feront plus qu'une saison."
+      "en": "I started on Fabrice's Kia five minutes ago. Add a comment: these summer tyres will only last one more season.",
+      "fr": "J'ai commencé il y a 5 min sur la Kia de Fabrice, ajoute une observation : ces pneus été ne feront plus qu'une saison."
     },
     "reply": {
       "text": {
-        "en": "Hours started five minutes ago on Fabrice's Kia, and noted for the client: summer tyres, one more season.",
-        "fr": "Heures lancées il y a 5 minutes sur la Kia de Fabrice, et noté pour le client : pneus été, encore 1 saison."
+        "en": "Hours started five minutes ago on Fabrice's Kia. “Summer tyres, one more season” added as comments.",
+        "fr": "Heures lancées il y a 5 minutes sur la Kia de Fabrice. « Pneus été, encore 1 saison » ajouté aux observations."
       },
       "changes": [
         {
@@ -56,13 +56,13 @@
     "worksheetId": "ws-1006",
     "later": 30,
     "said": {
-      "en": "Gotta run. On the Kia, wheels tightened, tyre pressure to check again.",
-      "fr": "Je m'absente. Sur la Kia, roues serrées, la pression est à recontrôler."
+      "en": "Gotta run. On the Kia, wheels tightened, check the front right tyre pressure again.",
+      "fr": "Je m'absente. Sur la Kia, roues serrées, revérifier la pression du pneu avant droit."
     },
     "reply": {
       "text": {
-        "en": "Hours stopped. Noted on the wheel change of Fabrice's Kia: wheels tightened, tyre pressure to check again.",
-        "fr": "Heures arrêtées. Noté sur la pose des roues de la Kia de Fabrice : roues serrées, pression à recontrôler."
+        "en": "Hours stopped. Noted on the wheel change of Fabrice's Kia: check the front right tyre pressure again.",
+        "fr": "Heures arrêtées. Noté sur la pose des roues de la Kia de Fabrice : revérifier la pression du pneu avant droit."
       },
       "changes": [
         {
@@ -89,16 +89,16 @@
           "labelKey": "template.labour.wheelChange",
           "before": "",
           "after": {
-            "en": "Wheels tightened · tyre pressure to check again",
-            "fr": "Roues serrées · pression à recontrôler"
+            "en": "Check the front right tyre pressure again",
+            "fr": "Revérifier la pression du pneu avant droit"
           },
           "statusBefore": "planned",
           "statusAfter": "planned",
           "patch": {
             "after": {
               "note": {
-                "en": "Wheels tightened · tyre pressure to check again",
-                "fr": "Roues serrées · pression à recontrôler"
+                "en": "Check the front right tyre pressure again",
+                "fr": "Revérifier la pression du pneu avant droit"
               }
             }
           }
@@ -116,8 +116,8 @@
     },
     "reply": {
       "text": {
-        "en": "Hours started again. On Fabrice's Kia, the tyre pressure still needs checking again, the wheels are tightened. Then the 120,000 km service: oil change with oil filter and drain plug washer, air and cabin air filters, brake fluid and washer fluid, and cleaning the rear brakes.",
-        "fr": "Heures relancées. Sur la Kia de Fabrice, il reste à recontrôler la pression, les roues sont serrées. Puis le service des 120'000 : vidange avec filtre à huile et joint de bouchon, filtres à air et à pollen, liquide de frein et lave-glace, et le nettoyage des freins AR."
+        "en": "Hours started again. On Fabrice's Kia, the front right tyre pressure still needs checking again, the wheels are tightened. Then the 120,000 km service: oil change with oil filter and drain plug washer, air and cabin air filters, brake fluid and washer fluid, and cleaning the rear brakes.",
+        "fr": "Heures relancées. Sur la Kia de Fabrice, il reste à revérifier la pression du pneu avant droit, les roues sont serrées. Puis le service des 120'000 : vidange avec filtre à huile et joint de bouchon, filtres à air et à pollen, liquide de frein et lave-glace, et le nettoyage des freins AR."
       },
       "changes": [
         {
@@ -141,6 +141,7 @@
   {
     "id": "oil",
     "worksheetId": "ws-1006",
+    "later": 10,
     "said": {
       "en": "Which oil goes in the Kia, and how much?",
       "fr": "Quelle huile je mets dans la Kia, et combien ?"
@@ -160,17 +161,18 @@
     }
   },
   {
-    "id": "pressureOk",
+    "id": "kiaDone",
     "worksheetId": "ws-1006",
     "silent": true,
+    "later": 90,
     "said": {
-      "en": "Tyre pressure checked again, all good.",
-      "fr": "Pression recontrôlée, c'est bon."
+      "en": "Tyre pressure checked again, all good. Oil change done with 4.2 litres, oil filter and drain plug washer replaced, and the pollen filter too.",
+      "fr": "Pression recontrôlée, c'est bon. Vidange faite avec 4,2 litres, filtre à huile et joint de bouchon changés, et le filtre d'habitacle aussi."
     },
     "reply": {
       "text": {
-        "en": "Wheel change marked as done on Fabrice's Kia worksheet, tyre pressure checked.",
-        "fr": "Pose des roues cochée « Fait » sur la fiche de la Kia de Fabrice, pression contrôlée."
+        "en": "Wheel change, engine oil, oil filter and drain plug washer marked as done on Fabrice's Kia worksheet. “Pollen filter”: which one do you mean?",
+        "fr": "Pose des roues, huile moteur, filtre à huile et joint de bouchon cochés « Fait » sur la fiche de la Kia de Fabrice. « Filtre d'habitacle » : lequel ?"
       },
       "changes": [
         {
@@ -181,8 +183,8 @@
           "area": "line:wheelChange",
           "labelKey": "template.labour.wheelChange",
           "before": {
-            "en": "Wheels tightened · tyre pressure to check again",
-            "fr": "Roues serrées · pression à recontrôler"
+            "en": "Check the front right tyre pressure again",
+            "fr": "Revérifier la pression du pneu avant droit"
           },
           "after": {
             "en": "Tyre pressure checked",
@@ -199,24 +201,7 @@
               }
             }
           }
-        }
-      ]
-    }
-  },
-  {
-    "id": "kiaDone",
-    "worksheetId": "ws-1006",
-    "silent": true,
-    "said": {
-      "en": "Oil change done with 4.2 litres, oil filter and drain plug washer replaced, and the pollen filter too.",
-      "fr": "Vidange faite avec 4,2 litres, filtre à huile et joint de bouchon changés, et le filtre d'habitacle aussi."
-    },
-    "reply": {
-      "text": {
-        "en": "Engine oil, oil filter and drain plug washer marked as done on Fabrice's Kia worksheet. “Pollen filter”: which one do you mean?",
-        "fr": "Huile moteur, filtre à huile et joint de bouchon cochés « Fait » sur la fiche de la Kia de Fabrice. « Filtre d'habitacle » : lequel ?"
-      },
-      "changes": [
+        },
         {
           "target": {
             "type": "worksheet",
@@ -379,14 +364,15 @@
     "id": "ducati",
     "worksheetId": "ws-1007",
     "silent": true,
+    "later": 20,
     "said": {
-      "en": "Check of Corentin’s Ducati: the chain kit must be replaced, 15/43. The battery is weak, to replace. The front brake pads too. And some screws have rusted. Order the chain kit, the battery and the pads.",
-      "fr": "Contrôle de la Ducati de Corentin : le kit chaîne est à changer, en 15/43. La batterie est faible, à changer. Les plaquettes avant aussi. Et il y a de la rouille sur la visserie. Commande le kit chaîne, la batterie et les plaquettes."
+      "en": "Check of Corentin’s Ducati: the chain kit must be replaced, 15/43. The battery is weak, to replace. And some screws have rusted. Order the chain kit and the battery.",
+      "fr": "Contrôle de la Ducati de Corentin : le kit chaîne est à changer, en 15/43. La batterie est faible, à changer. Et il y a de la rouille sur la visserie. Commande le kit chaîne et la batterie."
     },
     "reply": {
       "text": {
-        "en": "Chain kit, battery and front brakes planned on Corentin’s Ducati worksheet, rust noted; chain kit, battery and front brake pads added to the shopping list.",
-        "fr": "Kit chaîne, batterie et freins avant prévus sur la fiche de la Ducati de Corentin, rouille notée ; kit chaîne, batterie et plaquettes avant ajoutés à la liste d’achats."
+        "en": "Chain kit and battery planned on Corentin’s Ducati worksheet, rust noted; chain kit and battery added to the shopping list.",
+        "fr": "Kit chaîne et batterie prévus sur la fiche de la Ducati de Corentin, rouille notée ; kit chaîne et batterie ajoutés à la liste d’achats."
       },
       "changes": [
         {
@@ -421,30 +407,6 @@
             "after": {
               "planned": true,
               "values": {}
-            }
-          }
-        },
-        {
-          "target": {
-            "type": "worksheet",
-            "id": "ws-1007"
-          },
-          "area": "line:brakes",
-          "labelKey": "template.labour.brakes",
-          "before": "",
-          "after": {
-            "en": "Front",
-            "fr": "Avant"
-          },
-          "statusAfter": "planned",
-          "patch": {
-            "after": {
-              "planned": true,
-              "values": {
-                "axle": [
-                  "front"
-                ]
-              }
             }
           }
         },
@@ -524,42 +486,14 @@
               "ordered": false
             }
           }
-        },
-        {
-          "target": {
-            "type": "shopping-list",
-            "id": "sl-14"
-          },
-          "area": "item:sl-14",
-          "labelKey": "shoppingList.item",
-          "before": "",
-          "after": {
-            "en": "1 × Brake pads (front) · Ducati Monster 937 – Corentin Despont",
-            "fr": "1 × Plaquettes de frein (avant) · Ducati Monster 937 – Corentin Despont"
-          },
-          "patch": {
-            "before": null,
-            "after": {
-              "id": "sl-14",
-              "label": {
-                "en": "Brake pads (front)",
-                "fr": "Plaquettes de frein (avant)"
-              },
-              "quantity": 1,
-              "addedAt": "{{nowIso}}",
-              "clientId": "client-2",
-              "vehicleId": "vehicle-2",
-              "ordered": false
-            }
-          }
         }
       ],
       "show": {
         "target": {
-          "type": "worksheet",
-          "id": "ws-1007"
+          "type": "shopping-list",
+          "id": "sl-5"
         },
-        "area": "line:chainKit"
+        "area": "item:sl-5"
       }
     }
   }

@@ -9,8 +9,8 @@
     "kilometers": "119'850",
     "hours": "",
     "comments": {
-      "en": "• Oil level at minimum before the oil change!\n• Rear brakes → inspection",
-      "fr": "• Niv. d'huile au mini avant la vidange !\n• Frein AR → expertise"
+      "en": "• Oil level at minimum before the oil change!",
+      "fr": "• Niv. d'huile au mini avant la vidange !"
     },
     "damages": [],
     "lines": {
@@ -169,6 +169,16 @@
         "note": "",
         "values": {
           "grade": "15W/50"
+        }
+      },
+      "brakes": {
+        "planned": true,
+        "done": false,
+        "note": "",
+        "values": {
+          "axle": [
+            "front"
+          ]
         }
       }
     }

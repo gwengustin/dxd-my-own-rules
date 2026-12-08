@@ -14,6 +14,7 @@ import { nowIso } from '../utils/dates';
 import { DEMO_MODE, DEMO_TO_END, endDemoMode } from '../utils/demo-mode';
 import { skipMinutes } from '../utils/demo-clock';
 import { AssistantReplyService, THINK_MS, wait } from './assistant-reply.service';
+import { LiveVoiceService } from './live-voice.service';
 import { ShoppingListService } from './shopping-list.service';
 import { TranscriptService } from './transcript.service';
 import { UserService } from './user.service';
@@ -85,7 +86,9 @@ const FIVE_MINUTES = 5 * 60_000;
  * (AssistantReplyService). A silent step (`silent`) writes what is said at once and does not read
  * its answer aloud. Reloading the page starts the demo again from its data. Only with
  * `?demo` in the address (DEMO_MODE), and until its last step: then (and without `?demo`) the
- * button listens for real (LiveVoiceService) and the keys of the remote are left to the page.
+ * button listens for real (LiveVoiceService), the "next" key of the remote too (in that tab; without
+ * `?demo`, the keys are left to the page). A question still open when "next" is pressed: its first
+ * answer is chosen, the next press plays the next step.
  * `?demo=end` (DEMO_TO_END): all the steps played at once, once the data is loaded, to try the app
  * from the state at the end of the presentation.
  */
@@ -97,6 +100,7 @@ export class DemoScriptService {
   private readonly replies = inject(AssistantReplyService);
   private readonly worksheets = inject(WorksheetStore);
   private readonly shoppingList = inject(ShoppingListService);
+  private readonly live = inject(LiveVoiceService);
   private readonly users = inject(UserService);
   private readonly language = inject(LanguageService);
 
@@ -132,21 +136,29 @@ export class DemoScriptService {
         untracked(() => void this.playToEnd());
       });
     }
+    // The "next" key of the remote: the next step; after the last one (the demo played, or
+    // `?demo=end`), the button to speak, listening for real
     this.document.addEventListener('keydown', (event) => {
-      if (!this.active() || !isRemoteNext(event)) return;
+      if (!isRemoteNext(event)) return;
       event.preventDefault();
-      this.next();
+      if (this.active()) this.next();
+      else this.live.press();
     });
   }
 
-  /** The next step; while listening, what was said at once */
+  /**
+   * The next step; while listening, what was said at once; a question of the step before still
+   * open: its first answer chosen (as at the presentation), the next press plays the next step
+   */
   next(): void {
     if (this.listening()) {
       this.allWords = true;
       return;
     }
+    if (this.playing()) return;
+    if (this.answerFirst(this.steps()[this.index() - 1])) return;
     const step = this.steps()[this.index()];
-    if (!step || this.playing()) return;
+    if (!step) return;
     this.index.update((index) => index + 1);
     void this.play(step);
   }
@@ -157,10 +169,17 @@ export class DemoScriptService {
     for (const step of this.steps()) {
       this.index.update((index) => index + 1);
       await this.play(step);
-      const reply = this.transcript.messages().find((message) => message.id === `demo-${step.id}-reply`);
-      if (reply?.options?.length) this.transcript.choose(reply, 0);
+      this.answerFirst(step);
     }
     this.atOnce = false;
+  }
+
+  /** The question of a step still open (not answered, not marked as read): its first answer chosen */
+  private answerFirst(step: DemoStep | undefined): boolean {
+    const reply = step && this.transcript.messages().find((message) => message.id === `demo-${step.id}-reply`);
+    if (!reply?.options?.length || !this.transcript.isProblem(reply)) return false;
+    this.transcript.choose(reply, 0);
+    return true;
   }
 
   private async play(step: DemoStep): Promise<void> {
