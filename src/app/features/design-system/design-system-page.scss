@@ -379,6 +379,12 @@ $page-max-width: 1400px;
   min-width: 0;
 }
 
+// A list on its own: as wide as the voice in the user menu
+.select-alone {
+  width: calc(7 * var(--cell-size));
+  max-width: 100%;
+}
+
 // Vehicle rows (shown, hidden, hover) and the button adding one, one under the other
 .vehicle-samples {
   display: flex;

@@ -22,7 +22,9 @@ Sources: tokens in `src/styles/_tokens.scss`, shared styles in `src/styles.scss`
 - Everything is a pill: rounded by one cell (`--radius-200`). Only small marks inside a control are
   square (`--radius-100`), only real circles are `--radius-circle`.
 - Pills that touch share one line (`shared-border` mixin): fields of a form, lines of a worksheet,
-  rows, side panel cards.
+  rows, side panel cards. A pill that touches nothing and frames its content (the invoice, its
+  hours, the line editor, a rule, a change card) is a frame (`frame` mixin): white, a grey border
+  of its own.
 - No raw values: colours, spaces, radii, fonts, strokes and timings come from tokens. The only
   exceptions are the scrollbar arrows (a data URI cannot use a variable).
 
@@ -84,7 +86,7 @@ Sources: tokens in `src/styles/_tokens.scss`, shared styles in `src/styles.scss`
 | Confirm a deletion | Red `button--danger`, **only** in the confirmation dialog |
 | Add an item (worksheet, client, vehicle, field, option, rule, line) | Outlined `button button--outlined` with `plus-circle` |
 | Insert a line between two lines (settings) | the small `+` on the edge between them: the only other way to add |
-| Validate (vocal notes), Load more | Subtle `button-subtle`, with an icon; nothing else |
+| Validate (vocal notes), Load more, remove an option of a field (settings) | Subtle `button-subtle`, with an icon, or alone as an icon `icon-button`; nothing else |
 | An action inside a line | `icon-button icon-button--inline` (one cell) |
 | An action inside a field (clear, arrow of a list, hide) | `field-button` |
 

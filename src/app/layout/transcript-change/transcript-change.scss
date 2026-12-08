@@ -1,3 +1,5 @@
+@use 'frame';
+
 // A change: a card that opens the worksheet / invoice on the changed element
 :host {
   position: relative;
@@ -12,9 +14,7 @@
   flex-direction: column;
   gap: var(--space-100);
   padding: var(--space-400);
-  background: var(--color-white);
-  border: var(--stroke-border) solid var(--color-grey);
-  border-radius: var(--radius-200);
+  @include frame.frame;
   color: var(--color-black);
   text-align: left;
   transition: background-color var(--transition-fast);

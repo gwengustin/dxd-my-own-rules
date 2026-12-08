@@ -1,4 +1,5 @@
 @use 'breakpoints' as bp;
+@use 'frame';
 
 // The invoice is a "sheet of paper" centred in the work area
 .invoice {
@@ -9,9 +10,7 @@
   max-width: var(--page-max-width);
   margin-inline: auto;
   padding: var(--space-800);
-  background: var(--color-white);
-  border: var(--stroke-border) solid var(--color-grey);
-  border-radius: var(--radius-200);
+  @include frame.frame;
 
   @include bp.area-below(bp.$width-sm) {
     padding: var(--space-400);

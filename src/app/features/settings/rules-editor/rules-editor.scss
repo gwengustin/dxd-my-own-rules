@@ -1,5 +1,6 @@
 @use 'breakpoints' as bp;
 @use 'shared-border';
+@use 'frame';
 
 :host {
   display: flex;
@@ -106,9 +107,7 @@
 // It touches nothing: its own border, in its box (not a shared line, drawn one line out of it, over
 // which the link would go). The link stops on its edge, under its border
 .rule {
-  background: var(--color-white);
-  border: var(--stroke-border) solid var(--color-grey);
-  border-radius: var(--radius-200);
+  @include frame.frame;
   display: flex;
   flex-direction: column;
   gap: var(--space-400);

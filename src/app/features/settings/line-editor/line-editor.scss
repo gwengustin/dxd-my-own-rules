@@ -1,10 +1,10 @@
+@use 'frame';
+
 // Editor of the selected line, as a card
 :host {
   display: flex;
   padding: var(--space-400);
-  background: var(--color-white);
-  border: var(--stroke-border) solid var(--color-grey);
-  border-radius: var(--radius-200);
+  @include frame.frame;
 }
 
 .body {
@@ -51,14 +51,6 @@
   display: flex;
   align-items: center;
   gap: var(--space-200);
-
-  > input {
-    flex: none;
-    width: var(--checkbox-size);
-    height: var(--checkbox-size);
-    margin: 0;
-    accent-color: var(--color-black);
-  }
 }
 
 .add-option {

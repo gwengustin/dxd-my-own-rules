@@ -14,6 +14,8 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { DesignToken, DesignTokensService } from '../../core/services/design-tokens.service';
 import { ICON_NAMES, Icon, IconName, IconSize } from '../../shared/icon/icon';
 import { VehicleLogo } from '../../shared/vehicle-logo/vehicle-logo';
+import { VehicleRow } from '../../shared/vehicle-row/vehicle-row';
+import { AutoGrow } from '../../shared/auto-grow/auto-grow';
 import { Combobox } from '../../shared/combobox/combobox';
 import { Clearable } from '../../shared/clearable/clearable';
 import { HideableField } from '../invoice/hideable-field/hideable-field';
@@ -234,6 +236,8 @@ const DEV_ICONS: IconName[] = ['grid', 'grid-off'];
     Select,
     TaskLine,
     ListeningGrid,
+    VehicleRow,
+    AutoGrow,
   ],
   templateUrl: './design-system-page.html',
   styleUrl: './design-system-page.scss',
@@ -307,6 +311,11 @@ export class DesignSystemPage {
   /** The button to speak, then listening: the liquid around it, still */
   protected readonly speakStates = ['normal', 'listening'] as const;
   protected readonly vehicleStates = ['shown', 'hidden', 'hover'] as const;
+  protected readonly sampleVehicle = {
+    name: 'Triumph Street Triple RS',
+    plate: 'VD 5841',
+    kind: 'motorcycle',
+  } as const;
   protected readonly rowStates = ['normal', 'hover'] as const;
   protected readonly sideCardStates = ['normal', 'hover', 'selected'] as const;
   protected readonly iconSizes = ['small', 'medium', 'large', 'xlarge'] as const;

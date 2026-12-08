@@ -287,6 +287,19 @@
         </div>
         <div class="spec spec--wide">
           <span class="spec__name">
+            <span class="text-strong">{{ 'designSystem.samples.selectAlone' | translate }}</span>
+          </span>
+          <!-- On its own (no field around it): a pill one cell high, its name said beside it -->
+          <app-select
+            class="select-alone"
+            [value]="selectValue()"
+            [options]="selectOptions"
+            [ariaLabel]="'clients.rate' | translate"
+            (valueChange)="selectValue.set($event)"
+          />
+        </div>
+        <div class="spec spec--wide">
+          <span class="spec__name">
             <span class="text-strong">{{ 'designSystem.samples.date' | translate }}</span>
           </span>
           <label class="field">
@@ -324,7 +337,6 @@
         <div class="spec spec--wide">
           <span class="spec__name">
             <span class="text-strong">{{ 'designSystem.samples.combobox' | translate }}</span>
-            <span class="usage">{{ 'designSystem.samples.comboboxUsage' | translate }}</span>
           </span>
           <div class="field">
             <span class="field__label">{{ 'worksheet.client' | translate }}</span>
@@ -361,24 +373,22 @@
         <div class="spec spec--wide">
           <span class="spec__name">
             <span class="text-strong">{{ 'designSystem.samples.hideableField' | translate }}</span>
-            <span class="usage">{{ 'designSystem.samples.hideableFieldUsage' | translate }}</span>
           </span>
-          <div class="field">
-            <span class="field__label">{{ 'line.note' | translate }}</span>
-            <app-hideable-field
-              [hidden]="noteHidden()"
-              [empty]="!noteText()"
-              (hiddenChange)="noteHidden.set($event)"
-              (remove)="noteText.set('')"
-            >
-              <textarea
-                class="textarea textarea--single-line"
-                rows="1"
-                [value]="noteText()"
-                (input)="noteText.set($any($event.target).value)"
-              ></textarea>
-            </app-hideable-field>
-          </div>
+          <!-- As on the invoice (the note of an item): a text area of its own, no label in it -->
+          <app-hideable-field
+            [hidden]="noteHidden()"
+            [empty]="!noteText()"
+            (hiddenChange)="noteHidden.set($event)"
+            (remove)="noteText.set('')"
+          >
+            <textarea
+              class="textarea textarea--single-line"
+              appAutoGrow
+              [attr.aria-label]="'line.note' | translate"
+              [value]="noteText()"
+              (input)="noteText.set($any($event.target).value)"
+            ></textarea>
+          </app-hideable-field>
         </div>
       </section>
 
@@ -727,38 +737,11 @@
                   <span class="text-small text-secondary">{{
                     'designSystem.states.' + state | translate
                   }}</span>
-                  <div class="vehicle-row" [class.vehicle-row--hidden]="state === 'hidden'">
-                    <span class="list-row vehicle-row__card" [class.is-hover]="state === 'hover'">
-                      <span class="vehicle-row__toggle">
-                        <span class="vehicle-row__check" aria-hidden="true">
-                          @if (state !== 'hidden') {
-                            <app-icon name="check" />
-                          }
-                        </span>
-                        <app-vehicle-logo vehicle="Triumph Street Triple RS" kind="motorcycle" />
-                        <span class="list-row__main">
-                          <span class="text-strong">Triumph Street Triple RS</span>
-                          <span class="text-secondary">VD 5841</span>
-                        </span>
-                      </span>
-                      <span class="vehicle-row__more">
-                        <button
-                          type="button"
-                          class="icon-button icon-button--inline"
-                          [attr.aria-label]="'clients.vehicleActions' | translate"
-                        >
-                          <app-icon name="more" />
-                        </button>
-                      </span>
-                    </span>
-                    <button
-                      type="button"
-                      class="icon-button icon-button--secondary"
-                      [attr.aria-label]="'designSystem.iconNames.registration' | translate"
-                    >
-                      <app-icon name="registration" />
-                    </button>
-                  </div>
+                  <app-vehicle-row
+                    [vehicle]="sampleVehicle"
+                    [checked]="state !== 'hidden'"
+                    [hover]="state === 'hover'"
+                  />
                 </div>
               }
               <div class="state-sample">
