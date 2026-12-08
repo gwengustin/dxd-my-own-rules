@@ -4,7 +4,6 @@ import {
   Component,
   ElementRef,
   Injector,
-  OnInit,
   afterNextRender,
   computed,
   effect,
@@ -58,7 +57,7 @@ const REVEAL_WINDOW = 800;
     '(animationend)': 'endReveal($event)',
   },
 })
-export class TaskLine implements OnInit {
+export class TaskLine {
   readonly line = input.required<TemplateLine>();
   readonly state = input.required<LineState>();
   readonly stateChange = output<Partial<LineState>>();
@@ -77,11 +76,6 @@ export class TaskLine implements OnInit {
   protected readonly canHaveNote = computed(() => !!this.line().titleKey);
 
   private readonly noteField = viewChild<ElementRef<HTMLTextAreaElement>>('noteField');
-
-  ngOnInit(): void {
-    // A line that already holds a note shows it when the worksheet is opened
-    this.noteOpen.set(this.state().note.trim() !== '');
-  }
 
   protected openNote(): void {
     this.noteOpen.set(true);
@@ -122,6 +116,17 @@ export class TaskLine implements OnInit {
   private revealClass: 'line--reveal-a' | 'line--reveal-b' = 'line--reveal-b';
 
   constructor() {
+    // A note shows its field: one already there when the worksheet is opened, one added from
+    // elsewhere (vocal notes, undo); emptied from elsewhere (rollback), the field closes, unless the
+    // note is being typed in it
+    effect(() => {
+      const hasNote = this.state().note.trim() !== '';
+      untracked(() => {
+        if (hasNote) this.noteOpen.set(true);
+        else if (this.noteField()?.nativeElement !== document.activeElement) this.noteOpen.set(false);
+      });
+    });
+
     let previousTone: string | undefined;
     effect(() => {
       const tone = this.tone();
