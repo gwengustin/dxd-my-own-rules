@@ -3,7 +3,7 @@
     "label": "Main navigation",
     "worksheet": "Worksheet",
     "invoice": "Invoice",
-    "clients": "Clients",
+    "client": "Client",
     "shoppingList": "Shopping list",
     "badgeCount": "{{count}} items",
     "menu": "Pages"

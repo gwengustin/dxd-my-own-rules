@@ -3,7 +3,7 @@
     "label": "Navigation principale",
     "worksheet": "Fiche de travail",
     "invoice": "Facture",
-    "clients": "Clients",
+    "client": "Client",
     "shoppingList": "Liste d’achats",
     "badgeCount": "{{count}} articles",
     "menu": "Pages"
