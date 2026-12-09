@@ -21,7 +21,7 @@ import { MoneyPipe } from '../../../shared/money/money.pipe';
 import { familyName, sameName } from '../../../core/utils/names';
 import { Select } from '../../../shared/select/select';
 import { rateOption } from '../../../core/models/company.model';
-import { cardLink } from '../../../shared/vehicle-sidebar/card-link';
+import { bandScale, cardLink } from '../../../shared/vehicle-sidebar/card-link';
 import { LinkBox } from '../../../core/services/fluid-link.service';
 
 
@@ -74,6 +74,7 @@ export class ClientsPage {
     },
     elbow: true,
     bend: true,
+    bands: () => [...(this.sheet()?.nativeElement.querySelectorAll<HTMLElement>('.client-fields, .client-vehicles') ?? [])],
   });
 
   protected readonly sortOptions: SortOption[] = [
@@ -302,11 +303,13 @@ function bandBox(sheet: HTMLElement): LinkBox {
   const start = sheet.querySelector('.client-fields__name')?.getBoundingClientRect() ?? rect;
   const end = sheet.querySelector('.client-vehicles')?.getBoundingClientRect() ?? rect;
   const cell = parseFloat(getComputedStyle(sheet).getPropertyValue('--cell-size'));
+  // As wide as it is now: narrowing to the right as the side panel closes
+  const width = cell * bandScale(sheet.querySelector<HTMLElement>('.client-fields'));
   return {
-    left: rect.left - cell,
+    left: rect.left - width,
     right: rect.left,
     top: start.top,
     bottom: end.bottom,
-    radii: [cell, 0, 0, cell],
+    radii: [width, 0, 0, width],
   };
 }

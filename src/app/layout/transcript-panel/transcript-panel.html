@@ -179,6 +179,9 @@
         {{ (listening() ? 'transcript.listening' : 'transcript.speak') | translate }}
       </button>
     </div>
+    <!-- Closing: the link of the change shown is drawn here, cut with the panel as it goes
+         into its button (HighlightService.letGo) -->
+    <svg class="fluid-link-layer" aria-hidden="true"></svg>
   </aside>
 }
 @if (!open()) {

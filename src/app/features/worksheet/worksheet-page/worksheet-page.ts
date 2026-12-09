@@ -31,7 +31,7 @@ import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
 import { SnapToGrid } from '../../../shared/snap-to-grid/snap-to-grid';
 import { CarriedOverDialog, CarriedOverGroup, CarriedOverResult } from '../carried-over-dialog/carried-over-dialog';
 import { LinkBox } from '../../../core/services/fluid-link.service';
-import { cardLink } from '../../../shared/vehicle-sidebar/card-link';
+import { bandScale, cardLink } from '../../../shared/vehicle-sidebar/card-link';
 import { todayIso } from '../../../core/utils/dates';
 
 @Component({
@@ -110,6 +110,7 @@ export class WorksheetPage {
     },
     elbow: true,
     bend: true,
+    bands: () => (this.content() ? [this.content()!.nativeElement] : []),
   });
 
   constructor() {
@@ -355,11 +356,13 @@ function bandBox(content: HTMLElement): LinkBox {
   const style = getComputedStyle(content);
   const cell = parseFloat(style.getPropertyValue('--cell-size'));
   const right = rect.left + parseFloat(style.paddingLeft);
+  // As wide as it is now: narrowing to the right as the side panel closes
+  const width = cell * bandScale(content);
   return {
-    left: right - cell,
+    left: right - width,
     right,
     top: rect.top + parseFloat(style.paddingTop),
     bottom: rect.bottom - parseFloat(style.paddingBottom),
-    radii: [cell, 0, 0, cell],
+    radii: [width, 0, 0, width],
   };
 }

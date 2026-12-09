@@ -85,11 +85,13 @@ export class HighlightService {
   }
 
   /**
-   * The transcript closing: the link goes with it, into the card, to the right as it slides out
-   * (`away`), or at once (already closed). The element stays shown
+   * The transcript closing: the link goes with it, into the card, to the right as it shrinks into
+   * its button (`away`: drawn in the panel from then on, cut with it), or at once (already closed). The element
+   * stays shown
    */
   letGo(away = false): void {
-    this.links.disconnect('highlight', away ? { toward: 'right' } : { now: true });
+    const into = this.document.querySelector<SVGSVGElement>('app-transcript-panel .panel > .fluid-link-layer');
+    this.links.disconnect('highlight', away ? { toward: 'right', into } : { now: true });
   }
 
   private clear(): void {

@@ -103,12 +103,20 @@ export class PanelsLayout {
         const now = this.panels();
         if (now.key !== panels.key && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
           // As the panel: it slides out (closing) or in (opening)
-          const [duration, easing] = cssTransition(now.count < panels.count ? '--transition-panel-out' : '--transition-panel');
+          const closing = now.count < panels.count;
+          const [duration, easing] = cssTransition(closing ? '--transition-panel-out' : '--transition-panel');
+          // Closing: once what is joined to the panel went into it (--duration-link-away), as the panel
+          const [delay] = closing ? cssTransition('--duration-link-away') : [0];
           for (const child of Array.from(area.children)) {
             const before = starts.get(child);
             const shift = before === undefined ? 0 : before - contentStart(child as HTMLElement);
             if (Math.abs(shift) > 1) {
-              child.animate([{ transform: `translateX(${shift}px)` }, { transform: 'none' }], { duration, easing });
+              child.animate([{ transform: `translateX(${shift}px)` }, { transform: 'none' }], {
+                duration,
+                easing,
+                delay,
+                fill: 'backwards',
+              });
             }
           }
         }

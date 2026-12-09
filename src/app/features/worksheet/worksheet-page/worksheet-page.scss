@@ -21,8 +21,10 @@
   padding-block: var(--space-800) var(--page-bottom-space);
 
   // The last cell on the left of the column. 1px under the grey grounds on both sides (the fields,
-  // the card shown): no light seam between them at fractional sizes. It fades in / out as the side
-  // panel opens / closes
+  // the card shown): no light seam between them at fractional sizes. It fades in as the side panel
+  // opens, after the grounds joined it; closing, it goes away to the right first, as the link
+  // goes into the card (cardLink.letGo), the grounds still joined to it until the panel is gone (--band without
+  // --band-shown): the opening in reverse
   &::before {
     content: '';
     position: absolute;
@@ -33,12 +35,12 @@
     background: var(--color-grey-light);
     border-radius: var(--radius-200) 0 0 var(--radius-200);
     opacity: 0;
-    transition: opacity var(--transition-panel-out);
     pointer-events: none;
   }
 
-  &--band::before {
+  &--band-shown::before {
     opacity: 1;
+    transition: opacity var(--transition-panel-out);
   }
 }
 

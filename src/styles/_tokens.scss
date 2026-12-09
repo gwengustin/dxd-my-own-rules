@@ -189,7 +189,11 @@
   --overlay-backdrop: rgb(0 0 0 / 0.32);
   --transition-fast: 120ms ease; // hover, open / close
   --transition-panel: 200ms ease-out; // a side panel or a dialog opened (and the backdrop behind it)
-  --transition-panel-out: 220ms ease-in; // a side panel closed: it slides out to its side
+  --transition-panel-out: 220ms ease-in; // a side panel closed: it goes back into its button
+  // A side panel closed: first what is joined to it (its link, the band of the page) goes into it,
+  // then it goes into its button and the page follows (the opening in reverse)
+  --duration-link-away: 200ms;
+  --transition-link-away: var(--duration-link-away) ease-in;
   --transition-reveal: 400ms ease-out; // new colour of a line, spreading from where it was pressed
   // The tab of the current page moving to another page: the edge on its way goes ahead, the other
   // one follows a little later and catches up (the tab stretches, then shrinks)

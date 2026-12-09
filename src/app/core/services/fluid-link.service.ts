@@ -94,8 +94,8 @@ interface Link {
   last: number[] | null;
   /** Areas that cut each end (scrolling ancestors) */
   clips: [HTMLElement[], HTMLElement[]];
-  /** Breaking, it goes into that end (its panel closing) */
-  toward?: Side;
+  /** Breaking, it goes into that end (its panel closing), or into both at that pace (`apart`) */
+  toward?: Side | 'apart';
   /** What is between the ends (a field, a title…): the link passes under them */
   under: HTMLElement[];
   /**
@@ -155,7 +155,7 @@ type Side = 'left' | 'right';
 const SVG = 'http://www.w3.org/2000/svg';
 const DURATION_IN = 520;
 const DURATION_OUT = 380;
-/** Going into one end, as fast as its panel slides out (--transition-panel-out) */
+/** Going into one end, before its panel closes (--duration-link-away) */
 const DURATION_AWAY = 200;
 /** Frames the ends must stay in place before they are joined (page still loading, scrolling…) */
 const STABLE_FRAMES = 5;
@@ -246,14 +246,29 @@ export class FluidLinkService {
 
   /**
    * The link breaks: it pinches, then goes back into its ends; or, `toward` one end (its panel
-   * sliding out), it lets go of the other one and goes into that end; or it disappears at once
-   * (`now`: its panel closed without sliding out), unless it is already going into its end
+   * sliding out), it lets go of the other one and goes into that end; or `apart`, it pinches and
+   * goes into both, as fast (its panel closing, the other end going away too); drawn from then on
+   * `into` a layer of that panel if given (cut with the panel as it goes); or it disappears at
+   * once (`now`: its panel closed without sliding out), unless it is already going into its end
    */
-  disconnect(key: string, { now = false, toward }: { now?: boolean; toward?: Side } = {}): void {
+  disconnect(
+    key: string,
+    {
+      now = false,
+      toward,
+      into,
+    }: { now?: boolean; toward?: Side | 'apart'; into?: SVGSVGElement | null } = {},
+  ): void {
     const time = performance.now();
     for (const link of this.links.filter((l) => l.key === key && !l.toward && (now || l.phase !== 'out'))) {
       if (now || link.phase === 'pending') this.remove(link);
-      else this.break(link, time, toward);
+      else {
+        if (toward && into) {
+          link.layer = into;
+          if (link.group) into.append(link.group);
+        }
+        this.break(link, time, toward);
+      }
     }
   }
 
@@ -373,7 +388,7 @@ export class FluidLinkService {
     return [...found];
   }
 
-  private break(link: Link, now: number, toward?: Side): void {
+  private break(link: Link, now: number, toward?: Side | 'apart'): void {
     link.phase = 'out';
     link.start = now;
     link.from = link.progress;

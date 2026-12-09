@@ -152,7 +152,11 @@ A grey link (FluidLinkService) joins the **selected item** to **where it is show
   high as the whole element.
 - **Over or under**: it passes under what is between its ends (fields, titles: cut out), but over
   the damage diagram and its legend (`data-link-over`), a picture it would otherwise cut in two.
-- **Motion**: grows from both ends, pinches to break, goes with a panel that slides out.
+- **Motion**: grows from both ends, pinches to break, goes with a panel that closes: first the link
+  goes into the card (drawn in the panel from then on, never left alone over the page) while the
+  band of the page goes away to the right, into the page; then the panel goes back into its button
+  and the page follows (the opening in reverse). What joins the band (fields, tabs, lines) stays
+  joined until the panel is gone.
 - **Drawing**: in a layer that moves with the selected item (`LinkOptions.layer`) when the item
   scrolls with the page, so the link never trails behind; else in the layer over the page
   (FluidLinks).
