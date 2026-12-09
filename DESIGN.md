@@ -38,20 +38,20 @@ Sources: tokens in `src/styles/_tokens.scss`, shared styles in `src/styles.scss`
 - `--color-white`: the background and the elements on it (cards, fields, lines, dialogs); text on
   dark buttons.
 - Text and icons: `--color-black`; `--color-grey-dark` for secondary text (dates, counts, hints),
-  also the ground of the dark pills and buttons (main menu, main actions); `--color-grey` for
+  also the background of the dark pills and buttons (main menu, main actions); `--color-grey` for
   placeholders and the borders of fields and lines.
-- `--color-grey-light`: the ground under a group of pills, title tabs, grey buttons and chips, the
+- `--color-grey-light`: the background under a group of pills, title tabs, grey buttons and chips, the
   **selected item** and the **grey link** joining it. `--color-grey-lighter`: read-only fields.
-  Their hover: see States. A field never takes a grey ground to be noticed: grey says read-only.
+  Their hover: see States. A field never takes a grey background to be noticed: grey says read-only.
 - Status colours say whose turn it is: yellow the garage acts (planned, to bill, the button to
   speak while listening), red a problem or overdue, blue waiting for the client, green finished.
 - Small marks (chips, count badges, dots, damage marks, the button to speak): solid when the garage
   has to act (to bill, overdue, items to order), light otherwise (awaiting payment, paid), their
-  text then in the colour (blue, green: dark enough to be read on their light ground).
+  text then in the colour (blue, green: dark enough to be read on their light background).
 - Large surfaces (lines, change cards, warnings, the bubble of an answer not applied): always
-  light, black text and icons: the ground alone carries the colour.
+  light, black text and icons: the background alone carries the colour.
 - They are named like the neutrals, by their shade: `--color-<colour>-flag` the colour of the
-  flag (red: also the border of an answer not applied); `-lighter` 20% of it (grounds; 15% for
+  flag (red: also the border of an answer not applied); `-lighter` 20% of it (backgrounds; 15% for
   green, so its text stays readable on it).
 
 ## Typography
@@ -69,7 +69,7 @@ Sources: tokens in `src/styles/_tokens.scss`, shared styles in `src/styles.scss`
 
 | State | Look |
 | --- | --- |
-| Hover | the ground one step darker: a neutral takes the next shade (white → `--color-grey-lighter`, grey light → `--color-grey`, grey dark → `--color-black`); a colour is mixed with `--hover-darken` of black (the red buttons) |
+| Hover | the background one step darker: a neutral takes the next shade (white → `--color-grey-lighter`, grey light → `--color-grey`, grey dark → `--color-black`); a colour is mixed with `--hover-darken` of black (the red buttons) |
 | Hover of a box (checkbox, radio) in a line, a row or an item of a dialog | a grey pill one cell high behind the box and its text (`choice.round-hover`), like the round buttons of the line |
 | Selected (an item shown or edited elsewhere) | grey (`--color-grey-light`), its line grey too, no outline; joined to where it is shown by a grey link |
 | Current choice among a few (segmented control, menu of choices) | dark (segmented) / grey and bold (menu) |
@@ -79,8 +79,8 @@ Sources: tokens in `src/styles/_tokens.scss`, shared styles in `src/styles.scss`
 | Shown from a voice note change | dark strong border (`.is-highlighted`) |
 | Disabled (a button or a box that cannot be used) | `--opacity-disabled` |
 | Waiting for an answer (voice notes) | grey drops (`app-thinking`, `--color-grey-light`) merging and parting like the grey links; still when motion is reduced |
-| Read-only field (a disabled field) | `--color-grey-lighter` ground, its value stays readable; never faded |
-| Field to fill in (a price still 0 on an invoice) | `--color-yellow-lighter` ground (`.input--to-fill`): the garage acts |
+| Read-only field (a disabled field) | `--color-grey-lighter` background, its value stays readable; never faded |
+| Field to fill in (a price still 0 on an invoice) | `--color-yellow-lighter` background (`.input--to-fill`): the garage acts |
 
 `--stroke-strong` is never the selection.
 
@@ -126,9 +126,9 @@ open `app-date-picker` under them, a menu holding one month on the grid (a day p
 first, six weeks), the chosen day grey and bold like the current choice of a menu, today circled,
 the days of the months around in `--color-grey`, the days after the last one allowed disabled.
 
-## Groups and grounds
+## Groups and backgrounds
 
-- Lines and rows of a group touch each other on a grey ground, one cell in from the edges.
+- Lines and rows of a group touch each other on a grey background, one cell in from the edges.
 - A group that opens / closes has a grey **title tab** with its round arrow (`.title-tab-toggle`),
   joined to its lines (`fillet.tab-join`: a round inner corner of one cell). A group that does not
   open has a plain title (`.group-title`), no tab.

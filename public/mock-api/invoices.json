@@ -15,8 +15,8 @@
             "id": "service",
             "lineId": "service",
             "text": {
-              "en": "intermediate 105'000 km with engine oil change (small)",
-              "fr": "intermédiaire 105'000 km avec vidange de l'huile moteur (petit)"
+              "en": "interim 105'000 km with engine oil change (minor)",
+              "fr": "intermédiaire 105'000 km avec vidange de l’huile moteur (petit)"
             },
             "quantity": 1.5,
             "unit": "hour",
@@ -32,7 +32,7 @@
             "lineId": "wheelChange",
             "text": {
               "en": "winter",
-              "fr": "d'hiver"
+              "fr": "d’hiver"
             },
             "quantity": 0.5,
             "unit": "hour",
@@ -126,7 +126,7 @@
           {
             "id": "engineOil",
             "lineId": "engineOil",
-            "text": "5W/30",
+            "text": { "en": "5W-30", "fr": "5W/30" },
             "quantity": 4.2,
             "unit": "litre",
             "price": 25,
@@ -193,7 +193,7 @@
             "price": 110,
             "discount": 0,
             "note": {
-              "en": "Rear pads at 30%, to check at the next inspection",
+              "en": "Rear pads at 30%: check at the next inspection",
               "fr": "Plaquettes AR à 30 %, à contrôler à la prochaine expertise"
             }
           }
@@ -272,7 +272,7 @@
             "lineId": "wheelChange",
             "text": {
               "en": "winter",
-              "fr": "d'hiver"
+              "fr": "d’hiver"
             },
             "quantity": 0.5,
             "unit": "hour",
@@ -386,7 +386,7 @@
             "id": "service",
             "lineId": "service",
             "text": {
-              "en": "60'000 km (big)",
+              "en": "60'000 km (major)",
               "fr": "60'000 km (grand)"
             },
             "quantity": 2.5,
@@ -431,7 +431,7 @@
           {
             "id": "engineOil",
             "lineId": "engineOil",
-            "text": "5W/30",
+            "text": { "en": "5W-30", "fr": "5W/30" },
             "quantity": 7.5,
             "unit": "litre",
             "price": 25,
@@ -482,7 +482,7 @@
             "id": "service",
             "lineId": "service",
             "text": {
-              "en": "45'000 km (small)",
+              "en": "45'000 km (minor)",
               "fr": "45'000 km (petit)"
             },
             "quantity": 1,
@@ -519,7 +519,7 @@
           {
             "id": "engineOil",
             "lineId": "engineOil",
-            "text": "0W/20",
+            "text": { "en": "0W-20", "fr": "0W/20" },
             "quantity": 4.2,
             "unit": "litre",
             "price": 26,
@@ -568,7 +568,7 @@
             "lineId": "wheelChange",
             "text": {
               "en": "winter",
-              "fr": "d'hiver"
+              "fr": "d’hiver"
             },
             "quantity": 0.5,
             "unit": "hour",
@@ -697,7 +697,7 @@
             "id": "engineOil",
             "lineId": "engineOil",
             "text": {
-              "en": "10W/40 motorcycle",
+              "en": "10W-40 motorcycle",
               "fr": "10W/40 moto"
             },
             "quantity": 3.5,

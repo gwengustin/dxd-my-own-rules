@@ -10,7 +10,7 @@
     "hours": "",
     "comments": {
       "en": "• Oil level at minimum before the oil change!",
-      "fr": "• Niv. d'huile au mini avant la vidange !"
+      "fr": "• Niv. d’huile au mini avant la vidange !"
     },
     "damages": [],
     "lines": {
@@ -74,7 +74,7 @@
         "done": false,
         "note": "",
         "values": {
-          "grade": "5W/30"
+          "grade": { "en": "5W-30", "fr": "5W/30" }
         },
         "quantity": ""
       },
@@ -168,7 +168,7 @@
         "done": false,
         "note": "",
         "values": {
-          "grade": "15W/50"
+          "grade": { "en": "15W-50", "fr": "15W/50" }
         }
       },
       "brakes": {
@@ -340,7 +340,7 @@
       "fr": "• 10h → 10h30\n• 11h15 → 11h45 pneus"
     },
     "comments": {
-      "en": "• Chain kit worn: to replace next time",
+      "en": "• Chain kit worn: replace next time",
       "fr": "• Kit chaîne usé : à changer à la prochaine intervention"
     },
     "damages": [],
@@ -381,7 +381,7 @@
     "hours": "",
     "comments": {
       "en": "• Check the oil level every 5'000 km!\n• Service every 15'000 km or every year.",
-      "fr": "• Niveau d'huile à contrôler tous les 5'000 km !\n• Service tous les 15'000 km ou 1 année."
+      "fr": "• Niveau d’huile à contrôler tous les 5'000 km !\n• Service tous les 15'000 km ou 1 année."
     },
     "damages": [],
     "lines": {
@@ -474,7 +474,7 @@
         "done": true,
         "note": "",
         "values": {
-          "grade": "5W/30"
+          "grade": { "en": "5W-30", "fr": "5W/30" }
         },
         "quantity": "4.2"
       },
@@ -512,7 +512,7 @@
     "kilometers": "61'240",
     "hours": "",
     "comments": {
-      "en": "• Front winter tyres worn: to replace at the next fitting",
+      "en": "• Front winter tyres worn: replace at the next fitting",
       "fr": "• Pneus hiver avant usés : à remplacer au prochain montage"
     },
     "damages": [],
@@ -549,7 +549,7 @@
         "done": true,
         "note": "",
         "values": {
-          "grade": "5W/30"
+          "grade": { "en": "5W-30", "fr": "5W/30" }
         },
         "quantity": "7.5"
       },
@@ -611,7 +611,7 @@
         "done": true,
         "note": "",
         "values": {
-          "grade": "0W/20"
+          "grade": { "en": "0W-20", "fr": "0W/20" }
         },
         "quantity": "4.2"
       },
@@ -642,7 +642,7 @@
     "kilometers": "128'760",
     "hours": "",
     "comments": {
-      "en": "• Rear discs to watch",
+      "en": "• Watch the rear discs",
       "fr": "• Disques arrière à surveiller"
     },
     "damages": [],
@@ -746,7 +746,7 @@
         "note": "",
         "values": {
           "grade": {
-            "en": "10W/40 motorcycle",
+            "en": "10W-40 motorcycle",
             "fr": "10W/40 moto"
           }
         },
