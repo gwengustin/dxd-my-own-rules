@@ -45,7 +45,8 @@ interface DemoStep {
   answers?: string;
   /**
    * Silent demo: what is said written at once (no listening), the answer shown after a short pause
-   * and not read aloud (its changes applied and shown as usual)
+   * and not read aloud (its changes applied and shown as usual). A step that answers a question by
+   * voice (`answers`) is still listened to: the presenter says it, only its answer is not read aloud
    */
   silent?: boolean;
   /**
@@ -86,8 +87,8 @@ const FIVE_MINUTES = 5 * 60_000;
  * `demo-script.json`. The panel opens, listens (waves on the grid, ListeningGrid) for about the time
  * it takes to say the sentence (a second press: at once), writes it, then the answer
  * (AssistantReplyService). A silent step (`silent`) writes what is said at once and does not read
- * its answer aloud. Reloading the page starts the demo again from its data. Only with
- * `?demo` in the address (DEMO_MODE), and until its last step: then (and without `?demo`) the
+ * its answer aloud (one that answers a question by voice is still listened to). Reloading the page
+ * starts the demo again from its data. Only with `?demo` in the address (DEMO_MODE), and until its last step: then (and without `?demo`) the
  * button listens for real (LiveVoiceService), the "next" key of the remote too (in that tab; without
  * `?demo`, the keys are left to the page). A question still open when "next" is pressed: its first
  * answer is chosen, the next press plays the next step; unless the next step answers it by voice
@@ -219,7 +220,7 @@ export class DemoScriptService {
   /** What is said: listened to for about the time it takes to say it, then written at once */
   private async hear(step: DemoStep, vars: Record<string, string>): Promise<void> {
     const said = resolve(step.said, vars);
-    if (!step.silent && !this._atOnce()) {
+    if ((!step.silent || step.answers) && !this._atOnce()) {
       const words = this.transcript.localized(said).split(' ').length;
       this.allWords = false;
       this.listening.set(true);
