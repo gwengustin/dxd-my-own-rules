@@ -247,24 +247,40 @@ export class TranscriptPanel {
 
     // A message said now, its answer: scrolled down to what was said (the grey bubble at the top of
     // the panel, its answer under it), not further (at once: a smooth scroll would break the link
-    // of the change shown right after). Found by its id: messages of a later day (the data dated
-    // for the presentation, rehearsed before) may come after it. An answer asking a question:
-    // further if needed, its question and its answers to choose above the button to speak
+    // of the change shown right after); once, when it is said (not again at each message after
+    // it). Found by its id: messages of a later day (the data dated for the presentation,
+    // rehearsed before) may come after it. Its answer asking a question: further if needed, its
+    // question and its answers to choose above the button to speak. An answer of its own, after
+    // the answer of what was said (the example online, nothing heard): its bottom in view. The
+    // demo played at once (`?demo=end`): at the bottom, ready to speak
+    let saidShown: string | undefined;
+    let toEndShown = false;
     afterRenderEffect(() => {
       const live = this.transcript.live();
-      const saidId = live.filter((message) => message.userId).at(-1)?.id;
-      if (!saidId) return;
+      const playedToEnd = this.demo.playedToEnd();
       const scroller = this.scroller()?.nativeElement;
-      const last = scroller?.querySelector<HTMLElement>(`[data-message="${CSS.escape(saidId)}"]`);
-      if (!scroller || !last) return;
-      scroller.scrollTop += last.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
-      const reply = live.at(-1);
-      if (!reply || reply.userId || !this.transcript.isProblem(reply)) return;
+      if (!scroller) return;
+      const saidIndex = live.map((message) => !!message.userId).lastIndexOf(true);
+      const said = live[saidIndex];
+      const last = live.at(-1);
+      if (playedToEnd && !toEndShown) {
+        toEndShown = true;
+        if (saidIndex < playedToEnd) saidShown = said?.id;
+        scroller.scrollTop = scroller.scrollHeight;
+        return;
+      }
+      if (said && said.id !== saidShown) {
+        saidShown = said.id;
+        const bubble = scroller.querySelector<HTMLElement>(`[data-message="${CSS.escape(said.id)}"]`);
+        if (bubble) scroller.scrollTop += bubble.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+      }
+      if (!last || last.userId) return;
       const answer = scroller.querySelector<HTMLElement>(
-        `.message:not(.message--user)[data-message="${CSS.escape(reply.id)}"]`,
+        `.message:not(.message--user)[data-message="${CSS.escape(last.id)}"]`,
       );
       const below = answer ? answer.getBoundingClientRect().bottom - viewBottom(scroller) : 0;
-      if (below > 0) scroller.scrollTop += below;
+      const ownAnswer = live.length - 1 > saidIndex + 1;
+      if ((ownAnswer || this.transcript.isProblem(last)) && below > 0) scroller.scrollTop += below;
     });
   }
 }
