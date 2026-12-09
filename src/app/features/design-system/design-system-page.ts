@@ -12,6 +12,7 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { DesignToken, DesignTokensService } from '../../core/services/design-tokens.service';
+import { GridService } from '../../core/services/grid.service';
 import { ICON_NAMES, Icon, IconName, IconSize } from '../../shared/icon/icon';
 import { VehicleLogo } from '../../shared/vehicle-logo/vehicle-logo';
 import { SiteLogo } from '../../shared/site-logo/site-logo';
@@ -24,6 +25,7 @@ import { TranscriptChangeCard } from '../../layout/transcript-change/transcript-
 import { Thinking } from '../../shared/thinking/thinking';
 import { DatePicker } from '../../shared/date-picker/date-picker';
 import { DateInput } from '../../shared/date-input/date-input';
+import { SnapToGrid } from '../../shared/snap-to-grid/snap-to-grid';
 import { TranscriptChange } from '../../core/models/transcript.model';
 import { WorksheetStore } from '../../core/services/worksheet.store';
 import { WorksheetSettingsStore } from '../../core/services/worksheet-settings.store';
@@ -220,7 +222,7 @@ const ICON_GROUPS: { id: string; icons: IconName[] }[] = [
   },
 ];
 
-/** Icons of the developer tools only (the grid of the header): not part of the visual language */
+/** Icons of the tool of this page only (the button of the grid): not part of the visual language */
 const DEV_ICONS: IconName[] = ['grid', 'grid-off'];
 
 /**
@@ -243,6 +245,7 @@ const DEV_ICONS: IconName[] = ['grid', 'grid-off'];
     Thinking,
     DatePicker,
     DateInput,
+    SnapToGrid,
     Select,
     TaskLine,
     ListeningGrid,
@@ -255,6 +258,8 @@ const DEV_ICONS: IconName[] = ['grid', 'grid-off'];
 })
 export class DesignSystemPage {
   protected readonly ds = inject(DesignTokensService);
+  /** The grid of the layout behind the app: its button is on this page only */
+  protected readonly grid = inject(GridService);
   private readonly translate = inject(TranslateService);
   // Real data for the transcript changes (a worksheet and one of its lines)
   private readonly worksheets = inject(WorksheetStore);

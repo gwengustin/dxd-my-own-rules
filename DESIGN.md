@@ -13,6 +13,8 @@ Sources: tokens in `src/styles/_tokens.scss`, shared styles in `src/styles.scss`
 - Everything sits on a grid of square cells (`--cell-size`, 32px wanted, 28px on phones, fitted so
   the window is a whole number of cells). Sizes and positions are whole cells; widths are rounded up
   with `appSnap` (SnapToGrid).
+- The grid can be drawn behind the app to see what is off it: its button is on the design system
+  page only (in its head); shown, it stays on every page until hidden there (remembered).
 - A control is two cells high (`--control-height`); a field inside a row, one cell
   (`--control-height-inline`).
 - The column of a page (worksheet, client, invoice) is placed by one mixin (`page-column`): at most

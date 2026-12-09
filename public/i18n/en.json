@@ -432,10 +432,7 @@
     "forward": "Forward",
     "edits": "Edits",
     "undo": "Undo (Ctrl+Z)",
-    "redo": "Redo (Ctrl+Y)",
-    "showGrid": "Show the grid",
-    "hideGrid": "Hide the grid",
-    "view": "View"
+    "redo": "Redo (Ctrl+Y)"
   },
   "datePicker": {
     "previousMonth": "Previous month",
@@ -443,6 +440,8 @@
     "nextMonth": "Next month"
   },
   "designSystem": {
+    "showGrid": "Show the grid",
+    "hideGrid": "Hide the grid",
     "title": "Design system",
     "intro": "Shared tokens and components, in their states. Tokens: src/styles/_tokens.scss; rules: DESIGN.md.",
     "groups": {

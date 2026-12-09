@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, effect, signal } from '@angular/core';
+import { readPreference, writePreference } from '../utils/local-storage';
 
 /** The browsers lay out in 1/64 px */
 const LAYOUT_UNITS = 64;
@@ -9,14 +10,27 @@ const LAYOUT_UNITS = 64;
  * made to fit in two cells (a line of the worksheet: its padding and buttons in px) would no longer
  * fit and take three (zoomed out to 90%, a cell of 31.75px). The cell used
  * is set on <html> as --grid-cell-fit; the tokens read it through --cell-size.
+ *
+ * Also shows the grid behind the whole app (class show-grid on <html>), to see what is off it:
+ * turned on and off on the design system page only, it stays shown on the other pages,
+ * remembered.
  */
 @Injectable({ providedIn: 'root' })
 export class GridService {
   private readonly root = document.documentElement;
 
+  /** The grid drawn behind the app */
+  readonly shown = signal(readPreference('grid') === 'on');
+
   constructor() {
     this.fit();
     window.addEventListener('resize', () => this.fit());
+    effect(() => this.root.classList.toggle('show-grid', this.shown()));
+  }
+
+  toggle(): void {
+    this.shown.update((shown) => !shown);
+    writePreference('grid', this.shown() ? 'on' : null);
   }
 
   private fit(): void {

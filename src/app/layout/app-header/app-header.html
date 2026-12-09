@@ -26,24 +26,7 @@
   </div>
 </div>
 
-<!-- Right: the grid (development only), undo / redo (edits of the whole app), then the user menu
-     (settings, language) -->
-<!-- Development only (not in the built app): shows / hides the grid of the layout behind it -->
-@if (devMode) {
-  <div class="tools tools--view" role="group" [attr.aria-label]="'header.view' | translate">
-    <button
-      type="button"
-      class="icon-button icon-button--secondary"
-      [attr.aria-pressed]="grid()"
-      [attr.aria-label]="(grid() ? 'header.hideGrid' : 'header.showGrid') | translate"
-      [attr.title]="(grid() ? 'header.hideGrid' : 'header.showGrid') | translate"
-      (click)="toggleGrid()"
-    >
-      <app-icon [name]="grid() ? 'grid-off' : 'grid'" />
-    </button>
-  </div>
-}
-
+<!-- Right: undo / redo (edits of the whole app), then the user menu (settings, language) -->
 <div class="tools" role="group" [attr.aria-label]="'header.edits' | translate">
   <button
     type="button"

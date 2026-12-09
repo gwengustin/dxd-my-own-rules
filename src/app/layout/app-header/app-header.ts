@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, isDevMode, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Location, UpperCasePipe } from '@angular/common';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -12,7 +12,6 @@ import { Select, SelectOption } from '../../shared/select/select';
 import { UserService } from '../../core/services/user.service';
 import { UndoService } from '../../core/services/undo.service';
 import { VoiceService } from '../../core/services/voice.service';
-import { readPreference, writePreference } from '../../core/utils/local-storage';
 import { TopLayer } from '../../shared/top-layer/top-layer';
 
 /** Navigation API (Chromium): tells whether there is a page to go back / forward to */
@@ -47,14 +46,7 @@ export class AppHeader {
   protected readonly canGoBack = signal(true);
   protected readonly canGoForward = signal(true);
 
-  /** Development only: the button of the grid is not in the built app */
-  protected readonly devMode = isDevMode();
-  /** The grid of the layout shown behind the app (class show-grid on <html>), remembered; never in the built app */
-  protected readonly grid = signal(this.devMode && readPreference('grid') !== 'off');
-
   constructor() {
-    effect(() => document.documentElement.classList.toggle('show-grid', this.grid()));
-
     inject(Router)
       .events.pipe(
         filter((event) => event instanceof NavigationEnd),
@@ -72,11 +64,6 @@ export class AppHeader {
   protected readonly voiceOptions = computed<SelectOption[]>(() =>
     this.voices.voices().map((voice) => ({ value: voice.name, label: voiceLabel(voice) })),
   );
-
-  protected toggleGrid(): void {
-    this.grid.update((shown) => !shown);
-    writePreference('grid', this.grid() ? null : 'off');
-  }
 
 }
 

@@ -424,10 +424,7 @@
     "forward": "Suivant",
     "edits": "Modifications",
     "undo": "Annuler (Ctrl+Z)",
-    "redo": "Rétablir (Ctrl+Y)",
-    "showGrid": "Afficher la grille",
-    "hideGrid": "Masquer la grille",
-    "view": "Affichage"
+    "redo": "Rétablir (Ctrl+Y)"
   },
   "datePicker": {
     "previousMonth": "Mois précédent",
@@ -435,6 +432,8 @@
     "nextMonth": "Mois suivant"
   },
   "designSystem": {
+    "showGrid": "Afficher la grille",
+    "hideGrid": "Masquer la grille",
     "title": "Design system",
     "intro": "Tokens et composants partagés, dans leurs états. Tokens : src/styles/_tokens.scss ; règles : DESIGN.md.",
     "groups": {

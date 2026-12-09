@@ -35,10 +35,8 @@
   // Its buttons are grey circles (.icon-button--secondary) on the same grey
   background: var(--color-grey-light);
 
-  // Phones: the browser has its own back / forward, and the grid is checked on a wide screen; keep
-  // the room for the rest
-  &--history,
-  &--view {
+  // Phones: the browser has its own back / forward; keep the room for the rest
+  &--history {
     @include bp.mobile {
       display: none;
     }

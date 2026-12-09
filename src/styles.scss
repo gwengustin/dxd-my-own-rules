@@ -1957,8 +1957,8 @@ $scrollbar-arrow-ground-hover: '%23cfcfcf'; // --color-grey-light, as the thumb 
 }
 
 // ---------------------------------------------------------------------------
-// TEMPORARY: the grid of the layout behind the whole app (class show-grid on <html>, button in the
-// header next to undo), to see what is off the grid. Cells of --cell-size; circles of one cell radius centred on the
+// The grid of the layout behind the whole app (class show-grid on <html>, GridService; its button
+// is on the design system page only, it stays shown on the other pages), to see what is off it. Cells of --cell-size; circles of one cell radius centred on the
 // grid (the round ends of the pills follow them). Fixed to the window, from its top left corner,
 // at every size; the white areas let it show through
 // ---------------------------------------------------------------------------

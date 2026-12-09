@@ -1,17 +1,28 @@
 <div class="content">
   <div class="page">
-    <header class="page__head">
+    <header class="page__head" appSnap>
       <div class="page__intro">
         <h1 class="text-heading">{{ 'designSystem.title' | translate }}</h1>
         <p class="text-secondary">{{ 'designSystem.intro' | translate }}</p>
       </div>
+      <!-- The grid of the layout behind the whole app, to see what is off it: turned on and off
+           here only, it stays shown on the other pages (GridService, remembered) -->
+      <button
+        type="button"
+        class="button"
+        [attr.aria-pressed]="grid.shown()"
+        (click)="grid.toggle()"
+      >
+        <app-icon [name]="grid.shown() ? 'grid-off' : 'grid'" />
+        {{ (grid.shown() ? 'designSystem.hideGrid' : 'designSystem.showGrid') | translate }}
+      </button>
     </header>
 
     <!-- Bento grid: one tile per theme, side by side -->
     <div class="bento">
       <!-- Colours: the palette (one colour per swatch, its name, value and tokens), then examples
            of colours put together (the sample uses exactly the tokens listed) -->
-      <section class="tile tile--12" aria-labelledby="ds-colors">
+      <section class="tile tile--12" appSnap aria-labelledby="ds-colors">
         <h2 class="tile__title" id="ds-colors">{{ 'designSystem.groups.colors' | translate }}</h2>
         <!-- The neutrals across, then the status colours two by two -->
         <div class="palette-rows">
@@ -73,7 +84,7 @@
       </section>
 
       <!-- Spacing -->
-      <section class="tile tile--6" aria-labelledby="ds-spacing">
+      <section class="tile tile--6" appSnap aria-labelledby="ds-spacing">
         <h2 class="tile__title" id="ds-spacing">{{ 'designSystem.groups.spacing' | translate }}</h2>
         @for (token of spaces; track token.name) {
           <div class="spec">
@@ -95,7 +106,7 @@
 
       <!-- Strokes, then radii: each on its own sample (a pill for the default radius, a circle for
            the real circles) -->
-      <section class="tile tile--6" aria-labelledby="ds-shapes">
+      <section class="tile tile--6" appSnap aria-labelledby="ds-shapes">
         <h2 class="tile__title" id="ds-shapes">{{ 'designSystem.groups.shapes' | translate }}</h2>
         @for (token of strokes; track token.name) {
           <div class="spec">
@@ -130,7 +141,7 @@
 
       <!-- Typography: the titles (title font) on the left, the other texts (body font) on the
            right; each font, then its text styles with their size / line height -->
-      <section class="tile tile--7" aria-labelledby="ds-typography">
+      <section class="tile tile--7" appSnap aria-labelledby="ds-typography">
         <h2 class="tile__title" id="ds-typography">
           {{ 'designSystem.groups.typography' | translate }}
         </h2>
@@ -169,7 +180,7 @@
 
       <!-- Choices: checkbox (several), radio button (one), segmented control (one among a few);
            the samples on the right, like the chips -->
-      <section class="tile tile--5" aria-labelledby="ds-choices">
+      <section class="tile tile--5" appSnap aria-labelledby="ds-choices">
         <h2 class="tile__title" id="ds-choices">
           {{ 'designSystem.components.choices' | translate }}
         </h2>
@@ -243,7 +254,7 @@
       </section>
 
       <!-- Fields: name and use on the left, the real field on the right (with a label of the app) -->
-      <section class="tile tile--5" aria-labelledby="ds-fields">
+      <section class="tile tile--5" appSnap aria-labelledby="ds-fields">
         <h2 class="tile__title" id="ds-fields">
           {{ 'designSystem.components.fields' | translate }}
         </h2>
@@ -411,7 +422,7 @@
       </section>
 
       <!-- Buttons: every kind in each state, then the button to speak -->
-      <section class="tile tile--7" aria-labelledby="ds-buttons">
+      <section class="tile tile--7" appSnap aria-labelledby="ds-buttons">
         <h2 class="tile__title" id="ds-buttons">
           {{ 'designSystem.components.buttons' | translate }}
         </h2>
@@ -532,7 +543,7 @@
       </section>
 
       <!-- The list of a select, shown open in place (it floats under its field in the app) -->
-      <section class="tile tile--4" aria-labelledby="ds-open-list">
+      <section class="tile tile--4" appSnap aria-labelledby="ds-open-list">
         <h2 class="tile__title" id="ds-open-list">
           {{ 'designSystem.components.openList' | translate }}
         </h2>
@@ -563,7 +574,7 @@
 
       <!-- Date picker (app-date-picker), shown open in place under its field (app-date-input,
            where it opens in the app); it works: months, days, keyboard -->
-      <section class="tile tile--4" aria-labelledby="ds-date-picker">
+      <section class="tile tile--4" appSnap aria-labelledby="ds-date-picker">
         <h2 class="tile__title" id="ds-date-picker">
           {{ 'designSystem.samples.datePicker' | translate }}
         </h2>
@@ -583,7 +594,7 @@
 
       <!-- Drop zone of a file (photo of the registration document): dropped on it, or chosen by a
            click; side by side, down to the bottom of the tile -->
-      <section class="tile tile--4" aria-labelledby="ds-drop-zone">
+      <section class="tile tile--4" appSnap aria-labelledby="ds-drop-zone">
         <h2 class="tile__title" id="ds-drop-zone">
           {{ 'designSystem.samples.dropZone' | translate }}
         </h2>
@@ -603,7 +614,7 @@
       </section>
 
       <!-- Chips: named by colour family (the same chip serves several statuses) -->
-      <section class="tile tile--5" aria-labelledby="ds-chips">
+      <section class="tile tile--5" appSnap aria-labelledby="ds-chips">
         <h2 class="tile__title" id="ds-chips">{{ 'designSystem.components.chips' | translate }}</h2>
         <div class="spec">
           <span class="spec__name">
@@ -677,7 +688,7 @@
       </section>
 
       <!-- Lines to check: the real TaskLine, in a group that opens / closes -->
-      <section class="tile tile--7" aria-labelledby="ds-lines">
+      <section class="tile tile--7" appSnap aria-labelledby="ds-lines">
         <h2 class="tile__title" id="ds-lines">
           {{ 'designSystem.components.lines' | translate }}
         </h2>
@@ -708,7 +719,7 @@
       </section>
 
       <!-- Cards of the side panels, as wide as in a panel -->
-      <section class="tile tile--4" aria-labelledby="ds-side-cards">
+      <section class="tile tile--4" appSnap aria-labelledby="ds-side-cards">
         <h2 class="tile__title" id="ds-side-cards">
           {{ 'designSystem.components.sideCards' | translate }}
         </h2>
@@ -817,7 +828,7 @@
       </section>
 
       <!-- Vehicle rows (client page) -->
-      <section class="tile tile--4" aria-labelledby="ds-vehicle-rows">
+      <section class="tile tile--4" appSnap aria-labelledby="ds-vehicle-rows">
         <h2 class="tile__title" id="ds-vehicle-rows">
           {{ 'designSystem.components.vehicleTiles' | translate }}
         </h2>
@@ -848,7 +859,7 @@
       </section>
 
       <!-- Link rows, under a plain title -->
-      <section class="tile tile--4" aria-labelledby="ds-link-rows">
+      <section class="tile tile--4" appSnap aria-labelledby="ds-link-rows">
         <h2 class="tile__title" id="ds-link-rows">
           {{ 'designSystem.components.listRows' | translate }}
         </h2>
@@ -910,7 +921,7 @@
       </section>
 
       <!-- Transcript: what was said, the answer and its changes, an answer not applied -->
-      <section class="tile tile--6" aria-labelledby="ds-transcript">
+      <section class="tile tile--6" appSnap aria-labelledby="ds-transcript">
         <h2 class="tile__title" id="ds-transcript">
           {{ 'designSystem.components.transcript' | translate }}
         </h2>
@@ -964,7 +975,7 @@
 
       <!-- Dialogs (shown in place instead of floating) and notices: the confirmation of a deletion
            (its warning, the red button), a dialog with a count; then a notice on a page -->
-      <section class="tile tile--6" aria-labelledby="ds-dialog">
+      <section class="tile tile--6" appSnap aria-labelledby="ds-dialog">
         <h2 class="tile__title" id="ds-dialog">
           {{ 'designSystem.components.dialog' | translate }}
         </h2>
@@ -1020,7 +1031,7 @@
       </section>
 
       <!-- Grey links: real fluid links (FluidLinkService), drawn in each scene (its own layer) -->
-      <section class="tile tile--12" aria-labelledby="ds-links">
+      <section class="tile tile--12" appSnap aria-labelledby="ds-links">
         <h2 class="tile__title" id="ds-links">{{ 'designSystem.components.links' | translate }}</h2>
         <p class="usage">{{ 'designSystem.samples.linksUsage' | translate }}</p>
         <div class="link-scenes">
@@ -1063,7 +1074,7 @@
       </section>
 
       <!-- Icons -->
-      <section class="tile tile--12" aria-labelledby="ds-icons">
+      <section class="tile tile--12" appSnap aria-labelledby="ds-icons">
         <h2 class="tile__title" id="ds-icons">{{ 'designSystem.groups.icons' | translate }}</h2>
         <!-- Where the icons come from -->
         <p class="usage">{{ 'designSystem.samples.iconSource' | translate }}</p>
