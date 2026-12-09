@@ -343,7 +343,7 @@ export class FluidLinkService {
 
   /**
    * What is between the ends, e.g. the field next to the one joined (not what it passes over,
-   * `data-link-over`: the damage diagram): in the area of each end (its panel), what is found there
+   * `data-link-over`: the actions of a page, the damage diagram and its legend): in the area of each end (its panel), what is found there
    * apart from that end and what holds it. For each one, the nearest box that shows (a background,
    * a border), or the text itself
    */
@@ -375,7 +375,8 @@ export class FluidLinkService {
     for (const [x, y] of points) {
       {
         const hit = document.elementFromPoint(x, y);
-        // What the link passes over (`data-link-over`: the damage diagram) is not cut out
+        // What the link passes over (`data-link-over`: the actions of a page, the damage diagram)
+        // is not cut out
         if (!(hit instanceof HTMLElement) || hit.closest('[data-link-over]')) continue;
         link.ends.forEach((end, i) => {
           const area = link.clips[i][0];

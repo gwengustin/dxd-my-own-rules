@@ -112,12 +112,12 @@
   </div>
 </div>
 
-<!-- Right column: the page's actions (projected), then the damage diagram -->
-<div class="aside">
+<!-- Right column: the page's actions (projected), then the damage diagram. A grey link
+     (FluidLinkService) passes over all of it (the buttons, the diagram, its legend), not under -->
+<div class="aside" data-link-over>
   <ng-content select="[actions]" />
 
-  <!-- A grey link (FluidLinkService) passes over the diagram and its legend, not under them -->
-  <figure class="damage" data-link-over>
+  <figure class="damage">
     <div
       class="damage__diagram"
       [class.damage__diagram--placing]="activeDamage() && !locked()"

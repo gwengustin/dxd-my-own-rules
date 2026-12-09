@@ -161,7 +161,8 @@ A grey link (FluidLinkService) joins the **selected item** to **where it is show
   of an invoice taller than the window), like the elbow rising into a band: never a grey block as
   high as the whole element.
 - **Over or under**: it passes under what is between its ends (fields, titles: cut out), but over
-  the damage diagram and its legend (`data-link-over`), a picture it would otherwise cut in two.
+  the actions of a page (its buttons: grey like the link, they would no longer show as buttons) and
+  the damage diagram with its legend, a picture it would otherwise cut in two (`data-link-over`).
 - **Motion**: grows from both ends, pinches to break, goes with a panel that closes: first the link
   goes into the card (drawn in the panel from then on, never left alone over the page) while the
   band of the page goes away to the right, into the page; then the panel goes back into its button

@@ -43,7 +43,7 @@
             (observationHiddenChange)="store.setObservationHidden(inv.id, $event)"
           />
         </div>
-        <div class="actions no-print">
+        <div class="actions no-print" data-link-over>
           <button type="button" class="button" (click)="saveAsPdf(inv, clients.nameOf(ws?.clientId))">
             <app-icon name="pdf" />
             {{ 'invoice.savePdf' | translate }}
