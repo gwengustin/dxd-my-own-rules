@@ -14,7 +14,8 @@
     (cardAction)="supplierAction($event)"
   />
 
-  <div class="page-content">
+  <!-- Its rows as wide as the work area: they grow and shrink with a side panel (PanelsLayout) -->
+  <div class="page-content" data-width-follows-panel>
     <h1 class="visually-hidden">{{ 'nav.shoppingList' | translate }}</h1>
 
     <!-- Ordered items above (the older ones), no title: the page opens on "To order". The latest

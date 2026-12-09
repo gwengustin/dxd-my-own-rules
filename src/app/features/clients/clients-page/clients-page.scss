@@ -58,7 +58,7 @@
   top: 0;
   bottom: calc(-1 * var(--space-800) - 1px);
 
-  @include bp.area-below(bp.$width-md) {
+  @include bp.area-below(bp.$width-xs) {
     top: var(--control-height);
   }
 
@@ -87,8 +87,8 @@
 // other), on a grey ground that fills the gaps between their round ends inside the grid: under the
 // name and under the rows below it, not under the actions; the gaps on the edges stay open. With
 // the band, on the left the ground joins it, and under the fields the white space rounds into it
-// (hollow quarter circle of one cell: .client-fields::before). Narrower, the actions are on a row
-// of their own above the name (the ground under the rows below); one column: a field per row
+// (hollow quarter circle of one cell: .client-fields::before). One column: a field per row, the
+// actions on a row of their own above the name (the ground under the rows below)
 .client-fields {
   position: relative;
   display: grid;
@@ -111,7 +111,7 @@
         calc(100% - var(--control-height) - 2 * var(--cell-size)) no-repeat;
   }
 
-  @include bp.area-below(bp.$width-md) {
+  @include bp.area-below(bp.$width-xs) {
     background: linear-gradient(var(--color-grey-light), var(--color-grey-light)) var(--cell-size)
       calc(var(--control-height) + var(--cell-size)) / calc(100% - 2 * var(--cell-size))
       calc(100% - var(--control-height) - 2 * var(--cell-size)) no-repeat;
@@ -134,19 +134,39 @@
 .client-fields__name {
   grid-column: span 2;
 
-  @include bp.area-below(bp.$width-md) {
+  @include bp.area-below(bp.$width-xs) {
     grid-column: 1 / -1;
   }
 }
 
 // Archive / delete / restore: at the top right, on the right of the name (one control high, like
-// it); narrower, on their own row above it, still on the right
+// it). Narrower, still there: only its icon (its name for screen readers and in its tooltip). On
+// one column: on their own row above the name, its name shown again
 .client-actions {
   display: flex;
   justify-content: flex-end;
   align-items: flex-start;
 
   @include bp.area-below(bp.$width-md) {
+    @include bp.area-from(bp.$width-xs) {
+      .button {
+        width: var(--control-height);
+        padding: 0;
+        justify-content: center;
+      }
+
+      .client-actions__label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+    }
+  }
+
+  @include bp.area-below(bp.$width-xs) {
     grid-column: 1 / -1;
     order: -1;
   }
