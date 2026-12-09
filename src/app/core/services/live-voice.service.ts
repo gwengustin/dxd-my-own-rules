@@ -14,6 +14,10 @@ import { UserService } from './user.service';
 import { WorksheetSettingsStore } from './worksheet-settings.store';
 import { WorksheetStore, isLocked } from './worksheet.store';
 
+/** Listening stops after this long without a new word (the browser alone stops at the first short
+ * pause), or at a press */
+const SILENCE_MS = 1000;
+
 /** The speech recognition of the browser (Web Speech API: not in the DOM types of TypeScript) */
 interface Recognition {
   lang: string;
@@ -31,7 +35,7 @@ interface Recognition {
  * - served on this computer (`npm start`, localhost): the speech recognition of the browser (Chrome,
  *   Edge) writes it once said, then Claude understands it (AssistantService: the Claude API with
  *   a key, else Claude Code on this computer) and the answer is given like any other
- *   (AssistantReplyService). A press while listening stops it.
+ *   (AssistantReplyService). It stops after SILENCE_MS without a new word, or at a press.
  * - online (GitHub Pages): no key to call Claude. The assistant says it is a prototype, and shows an
  *   example: a planned line of an open worksheet marked as done (it can be rolled back).
  */
@@ -77,11 +81,18 @@ export class LiveVoiceService {
     const id = `live-${Date.now()}-${++this.count}`;
     let said = '';
     recognition.lang = this.language.active() === 'fr' ? 'fr-FR' : 'en-US';
-    // The words heard so far kept (a press stops it before the end), written only once said
+    // The words heard so far kept (a press stops it before the end), written only once said.
+    // Continuous: the browser does not stop at a pause, the silence does (SILENCE_MS after the
+    // last word); its pieces make one message
     recognition.interimResults = true;
-    recognition.continuous = false;
+    recognition.continuous = true;
+    let silence = 0;
     recognition.onresult = (event) => {
-      said = Array.from(event.results, (result) => result[0].transcript).join('').trim();
+      said = Array.from(event.results, (result) => result[0].transcript.trim())
+        .filter(Boolean)
+        .join(' ');
+      clearTimeout(silence);
+      silence = window.setTimeout(() => recognition.stop(), SILENCE_MS);
     };
     let error = '';
     recognition.onerror = (event) => {
@@ -89,6 +100,7 @@ export class LiveVoiceService {
       error = event.error;
     };
     recognition.onend = () => {
+      clearTimeout(silence);
       this.recognition = null;
       this.listening.set(false);
       if (said) {
