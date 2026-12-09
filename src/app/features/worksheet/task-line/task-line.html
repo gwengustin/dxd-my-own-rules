@@ -118,16 +118,12 @@
       </span>
     }
     @case ('date') {
-      <span class="date-field">
-        <input
-          class="input line__date"
-          type="date"
-          [value]="value(field) ?? ''"
-          [attr.aria-label]="(line().titleKey ?? '') | translate"
-          (input)="setValue(field, $any($event.target).value)"
-        />
-        <app-icon name="calendar" size="small" />
-      </span>
+      <app-date-input
+        class="line__date"
+        [value]="$any(value(field)) ?? ''"
+        [ariaLabel]="(line().titleKey ?? '') | translate"
+        (valueChange)="setValue(field, $event || null)"
+      />
     }
     @default {
       <!-- Text: grows with its content (wider up to the row, then on several rows) -->

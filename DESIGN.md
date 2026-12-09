@@ -118,6 +118,12 @@ carries the `appTopLayer` directive: drawn in the browser's top layer, it is nev
 scrolls and never grows a scrollbar. It opens under its button, above it when there is no room
 below, and follows it while the page scrolls. Nothing has to be aligned for its menus to fit.
 
+Dates are never picked with the browser's picker: a date field is `app-date-input` (the day as
+DD.MM.YYYY, the calendar icon on its right), the filter of the voice notes `app-date-filter`; both
+open `app-date-picker` under them, a menu holding one month on the grid (a day per cell, Monday
+first, six weeks), the chosen day grey and bold like the current choice of a menu, today circled,
+the days of the months around in `--color-grey`, the days after the last one allowed disabled.
+
 ## Groups and grounds
 
 - Lines and rows of a group touch each other on a grey ground, one cell in from the edges.

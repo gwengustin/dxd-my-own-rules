@@ -429,6 +429,11 @@
     "hideGrid": "Masquer la grille",
     "view": "Affichage"
   },
+  "datePicker": {
+    "previousMonth": "Mois précédent",
+    "placeholder": "jj.mm.aaaa",
+    "nextMonth": "Mois suivant"
+  },
   "designSystem": {
     "title": "Design system",
     "intro": "Tokens et composants partagés, dans leurs états. Tokens : src/styles/_tokens.scss ; règles : DESIGN.md.",
@@ -482,6 +487,7 @@
     },
     "oneCell": "1 case de la grille ({{px}})",
     "components": {
+      "openList": "Liste ouverte",
       "buttons": "Boutons",
       "lines": "Lignes à cocher",
       "menu": "Menu",
@@ -493,7 +499,6 @@
       "listRows": "Lignes-liens",
       "sideCards": "Cartes des panneaux latéraux",
       "transcript": "Notes vocales",
-      "dropdown": "Menu de choix",
       "links": "Liens gris",
       "speak": "Bouton pour parler"
     },
@@ -563,14 +568,15 @@
       "groupTitle": "Section",
       "groupsUsage": "Onglet gris : le groupe s’ouvre et se ferme.",
       "menuUsage": "Page courante : onglet blanc joint à la page.",
-      "dropdownGroup": "Trier",
-      "dropdownUsage": "Par-dessus tout ; défile si long.",
       "noticeUsage": "Un état à connaître, sans action.",
       "noticeWarning": "Ses fiches et ses factures sont supprimées aussi.",
       "noticeWarningUsage": "Une conséquence, avant de confirmer.",
       "linksUsage": "Joint l’élément sélectionné à l’endroit où il est montré.",
       "textField": "Champ texte",
       "searchUsage": "Sans libellé.",
+      "openListUsage": "La liste d’un select : le choix actuel gris et gras, avec sa coche ; le survol gris clair.",
+      "datePicker": "Sélecteur de date",
+      "datePickerUsage": "Un mois sur la grille, lundi en premier ; le jour choisi gris et gras, aujourd’hui cerclé. Sous chaque champ date, et le filtre des notes vocales.",
       "focusedField": "Focus",
       "focusedFieldUsage": "En cours de saisie : sa ligne forte.",
       "readOnlyField": "Lecture seule",

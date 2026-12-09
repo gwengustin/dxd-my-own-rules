@@ -12,6 +12,7 @@ const MATERIAL_SYMBOLS = {
   car: 'directions_car',
   check: 'check',
   'chevron-down': 'keyboard_arrow_down',
+  'chevron-left': 'keyboard_arrow_right',
   'chevron-right': 'keyboard_arrow_right',
   grid: 'grid_on',
   'grid-off': 'grid_off',
@@ -63,7 +64,7 @@ const MATERIAL_SYMBOLS = {
 export type IconName = keyof typeof MATERIAL_SYMBOLS;
 
 /** Drawn mirrored (left / right): Material Symbols has no glyph for them */
-const FLIPPED: ReadonlySet<IconName> = new Set<IconName>(['left-panel-open', 'right-panel-close']);
+const FLIPPED: ReadonlySet<IconName> = new Set<IconName>(['chevron-left', 'left-panel-open', 'right-panel-close']);
 
 /** Every icon of the app (design system page) */
 export const ICON_NAMES = Object.keys(MATERIAL_SYMBOLS) as IconName[];

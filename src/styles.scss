@@ -193,7 +193,7 @@ button {
 // box of its own. Clicking anywhere in the pill focuses the control (the field is a <label>)
 .field {
   // The buttons of the control (clear, list, calendar) are centred on the pill, not on its text
-  // row (see Clearable, Combobox, .date-field); at the top for a text area
+  // row (see Clearable, Combobox, DateInput); at the top for a text area
   --field-button-top: calc(var(--control-height) / 2 - var(--stroke-border));
   --field-button-right: calc(var(--space-200) + var(--space-100));
   // Label and value fill exactly two cells; taller (text area): rounded up to whole cells, the
@@ -240,7 +240,7 @@ button {
   > .clearable,
   > app-combobox,
   > app-select,
-  > .date-field {
+  > app-date-input {
     position: static;
   }
 }
@@ -316,55 +316,6 @@ button {
 
   &--medium {
     width: var(--control-width-medium);
-  }
-}
-
-// Date picker: <span class="date-field"><input type="date"> <app-icon name="calendar"></span>
-// The browser icon is hidden but still covers the whole field, so a click opens the picker.
-.date-field {
-  position: relative;
-  display: inline-block;
-
-  &--full {
-    display: block;
-  }
-
-  .input {
-    position: relative;
-    padding-right: calc(var(--space-200) + var(--field-button-size) + var(--space-200));
-
-    &::-webkit-calendar-picker-indicator {
-      position: absolute;
-      inset: 0;
-      width: auto;
-      height: auto;
-      opacity: 0;
-      cursor: pointer;
-    }
-  }
-
-  // Centred where the button of a field is (see <app-clearable>), like the other field icons
-  > app-icon {
-    position: absolute;
-    right: calc(
-      var(--field-button-right, var(--space-200)) +
-        (var(--field-button-size) - var(--icon-size-small)) / 2
-    );
-    top: 50%;
-    transform: translateY(-50%);
-    pointer-events: none;
-  }
-
-  // Firefox always draws its own calendar button (it cannot be hidden and is what
-  // opens the picker): keep it and hide ours to avoid a double icon
-  @supports (-moz-appearance: none) {
-    .input {
-      padding-right: var(--space-400);
-    }
-
-    > app-icon {
-      display: none;
-    }
   }
 }
 
@@ -1752,10 +1703,11 @@ $scrollbar-arrow-ground-hover: '%23cfcfcf'; // --color-grey-light, as the thumb 
   cursor: pointer;
   transition: background-color var(--transition-fast);
 
+  // Hover, a file over it: the next shade of its white ground (see States in DESIGN.md)
   &:hover,
   &.is-hover,
   &--over {
-    background: var(--color-grey-light);
+    background: var(--color-grey-lighter);
   }
 
   // The file input is visually hidden: show the focus on the area

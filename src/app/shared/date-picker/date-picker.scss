@@ -1,0 +1,90 @@
+// The app's menu (as global .dropdown-menu): white, its line grey, rounded by one cell
+:host {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--space-100);
+  padding: var(--space-200);
+  background: var(--color-white);
+  border: var(--stroke-border) solid var(--color-grey);
+  border-radius: var(--radius-200);
+}
+
+// In the top layer (TopLayer directive): placed by the directive, not by the browser's popover
+// styles (centred in the window), as global .dropdown-menu
+:host([popover]) {
+  inset: auto;
+  margin: 0;
+  overflow: visible;
+  color: var(--color-black);
+}
+
+// The month between its two arrows, on the same row as the days (one cell high)
+.date-picker__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.date-picker__title {
+  line-height: var(--line-height-single);
+}
+
+// The days on the grid: one cell each, seven a week
+.date-picker__week {
+  display: grid;
+  grid-template-columns: repeat(7, var(--cell-size));
+}
+
+.date-picker__weekday {
+  display: grid;
+  place-content: center;
+  height: var(--cell-size);
+  text-decoration: none;
+  cursor: default;
+}
+
+// A day, and the arrows of the month: round, the hover of a menu item
+.date-picker__day,
+.date-picker__turn {
+  display: grid;
+  place-content: center;
+  width: var(--cell-size);
+  height: var(--cell-size);
+  border-radius: var(--radius-circle);
+  color: var(--color-black);
+  line-height: var(--line-height-single);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--color-grey-lighter);
+  }
+
+  // After the last day that can be chosen (a filter up to today)
+  &:disabled {
+    opacity: var(--opacity-disabled);
+    cursor: default;
+  }
+}
+
+// The weeks are filled with the days before and after the month: lighter (as a placeholder)
+.date-picker__day--outside {
+  color: var(--color-grey);
+}
+
+// Today: circled (a mark, not a choice)
+.date-picker__day--today {
+  box-shadow: inset 0 0 0 var(--stroke-border) var(--color-grey-dark);
+}
+
+// The chosen day: the current choice of a menu (grey and bold)
+.date-picker__day--chosen,
+.date-picker__day--chosen:hover {
+  background: var(--color-grey-light);
+  font-weight: var(--font-weight-strong);
+}
+
+// Remove the day chosen (an optional date), under the month
+.date-picker__foot {
+  display: flex;
+  justify-content: flex-end;
+}

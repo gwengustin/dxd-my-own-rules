@@ -315,10 +315,7 @@
           </span>
           <label class="field">
             <span class="field__label">{{ 'worksheet.date' | translate }}</span>
-            <span class="date-field date-field--full">
-              <input class="input" type="date" />
-              <app-icon name="calendar" size="small" />
-            </span>
+            <app-date-input [value]="fieldDate()" (valueChange)="fieldDate.set($event)" />
           </label>
         </div>
         <div class="spec spec--wide">
@@ -411,25 +408,6 @@
             ></textarea>
           </app-hideable-field>
         </div>
-        <!-- A file (photo of the registration document): dropped on it, or chosen by a click -->
-        <div class="spec spec--wide">
-          <span class="spec__name">
-            <span class="text-strong">{{ 'designSystem.samples.dropZone' | translate }}</span>
-          </span>
-          <div class="drop-samples">
-            @for (over of [false, true]; track over) {
-              <div class="state-sample">
-                <span class="text-small text-secondary">{{
-                  'designSystem.states.' + (over ? 'fileOver' : 'normal') | translate
-                }}</span>
-                <span class="drop-zone" [class.drop-zone--over]="over">
-                  <app-icon name="upload" size="xlarge" />
-                  <span>{{ 'registration.upload' | translate }}</span>
-                </span>
-              </div>
-            }
-          </div>
-        </div>
       </section>
 
       <!-- Buttons: every kind in each state, then the button to speak -->
@@ -512,6 +490,116 @@
             </div>
           }
         </div>
+        <!-- Menu: the real one (global .pills, as MainNav): the current page, a page on hover, a
+             page with a count; the name of each state above its pill -->
+        <hr class="tile__rule" />
+        <span class="spec__name">
+          <span class="text-strong">{{ 'designSystem.components.menu' | translate }}</span>
+          <span class="usage">{{ 'designSystem.samples.menuUsage' | translate }}</span>
+        </span>
+        <div class="menu-sample">
+          <div class="menu-sample__states">
+            @for (state of menuStates; track state; let index = $index) {
+              <span class="text-small text-secondary" [style.left.px]="menuStateLeft()[index]">{{
+                'designSystem.states.' + state | translate
+              }}</span>
+            }
+          </div>
+          <div class="pills" #menuSample>
+            <ng-container *ngTemplateOutlet="menuPills; context: { $implicit: true }" />
+            <span class="pills__current pills__current--first" aria-hidden="true">
+              <span class="pills__names">
+                <ng-container *ngTemplateOutlet="menuPills; context: { $implicit: false }" />
+              </span>
+            </span>
+          </div>
+        </div>
+        <ng-template #menuPills let-states>
+          <span class="pill">
+            <app-icon name="tool" />
+            {{ 'nav.worksheet' | translate }}
+          </span>
+          <span class="pill" [class.is-hover]="states">
+            <app-icon name="invoice" />
+            {{ 'nav.invoice' | translate }}
+          </span>
+          <span class="pill">
+            <app-icon name="cart" />
+            {{ 'nav.shoppingList' | translate }}
+            <span class="problem-badge problem-badge--to-do">3</span>
+          </span>
+        </ng-template>
+      </section>
+
+      <!-- The list of a select, shown open in place (it floats under its field in the app) -->
+      <section class="tile tile--4" aria-labelledby="ds-open-list">
+        <h2 class="tile__title" id="ds-open-list">
+          {{ 'designSystem.components.openList' | translate }}
+        </h2>
+        <p class="usage">{{ 'designSystem.samples.openListUsage' | translate }}</p>
+        <div class="open-sample" inert>
+          <label class="field is-focus">
+            <span class="field__label">{{ 'clients.rate' | translate }}</span>
+            <app-select [value]="selectValue()" [options]="selectOptions" />
+          </label>
+          <ul class="dropdown-menu in-place-menu" role="listbox">
+            @for (option of selectOptions; track option.value) {
+              <li
+                role="option"
+                class="dropdown-menu__item"
+                [class.dropdown-menu__item--active]="option.value === selectValue()"
+                [class.is-hover]="option.value !== selectValue()"
+                [attr.aria-selected]="option.value === selectValue()"
+              >
+                {{ option.labelKey | translate }}{{ option.suffix }}
+                @if (option.value === selectValue()) {
+                  <app-icon name="check" />
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      </section>
+
+      <!-- Date picker (app-date-picker), shown open in place under its field (app-date-input,
+           where it opens in the app); it works: months, days, keyboard -->
+      <section class="tile tile--4" aria-labelledby="ds-date-picker">
+        <h2 class="tile__title" id="ds-date-picker">
+          {{ 'designSystem.samples.datePicker' | translate }}
+        </h2>
+        <p class="usage">{{ 'designSystem.samples.datePickerUsage' | translate }}</p>
+        <div class="open-sample">
+          <label class="field is-focus" inert>
+            <span class="field__label">{{ 'worksheet.date' | translate }}</span>
+            <app-date-input [value]="pickedDate()" />
+          </label>
+          <app-date-picker
+            [value]="pickedDate()"
+            [clearable]="true"
+            (valueChange)="pickedDate.set($event)"
+          />
+        </div>
+      </section>
+
+      <!-- Drop zone of a file (photo of the registration document): dropped on it, or chosen by a
+           click; side by side, down to the bottom of the tile -->
+      <section class="tile tile--4" aria-labelledby="ds-drop-zone">
+        <h2 class="tile__title" id="ds-drop-zone">
+          {{ 'designSystem.samples.dropZone' | translate }}
+        </h2>
+        <div class="drop-samples">
+          @for (over of [false, true]; track over) {
+            <div class="state-sample">
+              <span class="text-small text-secondary">{{
+                'designSystem.states.' + (over ? 'fileOver' : 'normal') | translate
+              }}</span>
+              <span class="drop-zone" [class.drop-zone--over]="over">
+                <app-icon name="upload" size="xlarge" />
+                <span>{{ 'registration.upload' | translate }}</span>
+              </span>
+            </div>
+          }
+        </div>
       </section>
 
       <!-- Chips: named by colour family (the same chip serves several statuses) -->
@@ -588,67 +676,35 @@
         </div>
       </section>
 
-      <!-- Menu: the real one (global .pills, as MainNav): the current page, a page on hover, a
-           page with a count; the name of each state above its pill -->
-      <section class="tile tile--7" aria-labelledby="ds-menu">
-        <h2 class="tile__title" id="ds-menu">{{ 'designSystem.components.menu' | translate }}</h2>
-        <p class="usage">{{ 'designSystem.samples.menuUsage' | translate }}</p>
-        <div class="menu-sample">
-          <div class="menu-sample__states">
-            @for (state of menuStates; track state; let index = $index) {
-              <span class="text-small text-secondary" [style.left.px]="menuStateLeft()[index]">{{
-                'designSystem.states.' + state | translate
-              }}</span>
-            }
-          </div>
-          <div class="pills" #menuSample>
-            <ng-container *ngTemplateOutlet="menuPills; context: { $implicit: true }" />
-            <span class="pills__current pills__current--first" aria-hidden="true">
-              <span class="pills__names">
-                <ng-container *ngTemplateOutlet="menuPills; context: { $implicit: false }" />
-              </span>
-            </span>
-          </div>
+      <!-- Lines to check: the real TaskLine, in a group that opens / closes -->
+      <section class="tile tile--7" aria-labelledby="ds-lines">
+        <h2 class="tile__title" id="ds-lines">
+          {{ 'designSystem.components.lines' | translate }}
+        </h2>
+        <p class="usage">{{ 'designSystem.samples.linesUsage' | translate }}</p>
+        <p class="usage">{{ 'designSystem.samples.groupsUsage' | translate }}</p>
+        <div class="task-lines">
+          <section class="row-group">
+            <div class="row-group__head">
+              <h3 class="row-group__title">
+                <button
+                  type="button"
+                  class="title-tab-toggle"
+                  [attr.aria-expanded]="linesOpen()"
+                  (click)="linesOpen.set(!linesOpen())"
+                >
+                  <span class="title-tab">{{ 'designSystem.samples.groupTitle' | translate }}</span>
+                  <span class="title-tab__chevron"><app-icon name="chevron-down" /></span>
+                </button>
+              </h3>
+            </div>
+            <div class="row-group__rows" [hidden]="!linesOpen()">
+              @for (sample of lineSamples; track sample.line.id) {
+                <app-task-line [line]="sample.line" [state]="sample.state" inert />
+              }
+            </div>
+          </section>
         </div>
-        <!-- Menu of choices (global .dropdown-menu), shown in place -->
-        <hr class="tile__rule" />
-        <span class="spec__name">
-          <span class="text-strong">{{ 'designSystem.components.dropdown' | translate }}</span>
-          <span class="usage">{{ 'designSystem.samples.dropdownUsage' | translate }}</span>
-        </span>
-        <div class="dropdown-menu in-place-menu" role="menu">
-          <p class="dropdown-menu__title text-small text-secondary">
-            {{ 'designSystem.samples.dropdownGroup' | translate }}
-          </p>
-          <button
-            type="button"
-            role="menuitem"
-            class="dropdown-menu__item dropdown-menu__item--active"
-          >
-            {{ 'clients.sort.name' | translate }}
-          </button>
-          <button type="button" role="menuitem" class="dropdown-menu__item is-hover">
-            {{ 'clients.sort.date' | translate }}
-          </button>
-          <button type="button" role="menuitem" class="dropdown-menu__item">
-            {{ 'designSystem.samples.option' | translate: { number: 3 } }}
-          </button>
-        </div>
-        <ng-template #menuPills let-states>
-          <span class="pill">
-            <app-icon name="tool" />
-            {{ 'nav.worksheet' | translate }}
-          </span>
-          <span class="pill" [class.is-hover]="states">
-            <app-icon name="invoice" />
-            {{ 'nav.invoice' | translate }}
-          </span>
-          <span class="pill">
-            <app-icon name="cart" />
-            {{ 'nav.shoppingList' | translate }}
-            <span class="problem-badge problem-badge--to-do">3</span>
-          </span>
-        </ng-template>
       </section>
 
       <!-- Cards of the side panels, as wide as in a panel -->
@@ -760,39 +816,8 @@
         </div>
       </section>
 
-      <!-- Lines to check: the real TaskLine, in a group that opens / closes -->
-      <section class="tile tile--8" aria-labelledby="ds-lines">
-        <h2 class="tile__title" id="ds-lines">
-          {{ 'designSystem.components.lines' | translate }}
-        </h2>
-        <p class="usage">{{ 'designSystem.samples.linesUsage' | translate }}</p>
-        <p class="usage">{{ 'designSystem.samples.groupsUsage' | translate }}</p>
-        <div class="task-lines">
-          <section class="row-group">
-            <div class="row-group__head">
-              <h3 class="row-group__title">
-                <button
-                  type="button"
-                  class="title-tab-toggle"
-                  [attr.aria-expanded]="linesOpen()"
-                  (click)="linesOpen.set(!linesOpen())"
-                >
-                  <span class="title-tab">{{ 'designSystem.samples.groupTitle' | translate }}</span>
-                  <span class="title-tab__chevron"><app-icon name="chevron-down" /></span>
-                </button>
-              </h3>
-            </div>
-            <div class="row-group__rows" [hidden]="!linesOpen()">
-              @for (sample of lineSamples; track sample.line.id) {
-                <app-task-line [line]="sample.line" [state]="sample.state" inert />
-              }
-            </div>
-          </section>
-        </div>
-      </section>
-
       <!-- Vehicle rows (client page) -->
-      <section class="tile tile--6" aria-labelledby="ds-vehicle-rows">
+      <section class="tile tile--4" aria-labelledby="ds-vehicle-rows">
         <h2 class="tile__title" id="ds-vehicle-rows">
           {{ 'designSystem.components.vehicleTiles' | translate }}
         </h2>
@@ -823,7 +848,7 @@
       </section>
 
       <!-- Link rows, under a plain title -->
-      <section class="tile tile--6" aria-labelledby="ds-link-rows">
+      <section class="tile tile--4" aria-labelledby="ds-link-rows">
         <h2 class="tile__title" id="ds-link-rows">
           {{ 'designSystem.components.listRows' | translate }}
         </h2>

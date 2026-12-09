@@ -22,6 +22,8 @@ import { Clearable } from '../../shared/clearable/clearable';
 import { HideableField } from '../invoice/hideable-field/hideable-field';
 import { TranscriptChangeCard } from '../../layout/transcript-change/transcript-change';
 import { Thinking } from '../../shared/thinking/thinking';
+import { DatePicker } from '../../shared/date-picker/date-picker';
+import { DateInput } from '../../shared/date-input/date-input';
 import { TranscriptChange } from '../../core/models/transcript.model';
 import { WorksheetStore } from '../../core/services/worksheet.store';
 import { WorksheetSettingsStore } from '../../core/services/worksheet-settings.store';
@@ -158,6 +160,7 @@ const ICON_GROUPS: { id: string; icons: IconName[] }[] = [
       'back',
       'forward',
       'chevron-down',
+      'chevron-left',
       'chevron-right',
       'menu',
       'more',
@@ -238,6 +241,8 @@ const DEV_ICONS: IconName[] = ['grid', 'grid-off'];
     HideableField,
     TranscriptChangeCard,
     Thinking,
+    DatePicker,
+    DateInput,
     Select,
     TaskLine,
     ListeningGrid,
@@ -325,6 +330,9 @@ export class DesignSystemPage {
   protected readonly sideCardStates = ['normal', 'hover', 'selected'] as const;
   /** The pills of the menu sample, in order: the current page, a page on hover, a page */
   protected readonly menuStates = ['selected', 'hover', 'normal'] as const;
+  /** The day chosen in the date picker sample (shown in its field), and in the date field */
+  protected readonly pickedDate = signal('2026-12-15');
+  protected readonly fieldDate = signal('');
   /** Where each pill of the menu sample starts: its state named above it */
   protected readonly menuStateLeft = signal<number[]>([]);
   protected readonly iconSizes = ['small', 'medium', 'large', 'xlarge'] as const;

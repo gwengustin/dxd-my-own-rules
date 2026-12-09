@@ -19,6 +19,7 @@ import { LineField, TemplateLine } from '../../../core/models/worksheet-template
 import { LineFieldValue, LineState, hasLineValues } from '../../../core/models/worksheet.model';
 import { AutoGrow } from '../../../shared/auto-grow/auto-grow';
 import { Clearable } from '../../../shared/clearable/clearable';
+import { DateInput } from '../../../shared/date-input/date-input';
 import { Icon } from '../../../shared/icon/icon';
 import { SnapToGrid } from '../../../shared/snap-to-grid/snap-to-grid';
 
@@ -43,7 +44,7 @@ const REVEAL_WINDOW = 800;
  */
 @Component({
   selector: 'app-task-line',
-  imports: [NgTemplateOutlet, TranslatePipe, Icon, AutoGrow, Clearable],
+  imports: [NgTemplateOutlet, TranslatePipe, Icon, AutoGrow, Clearable, DateInput],
   templateUrl: './task-line.html',
   styleUrl: './task-line.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

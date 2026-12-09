@@ -5,6 +5,7 @@ import { AutoGrow } from '../../../shared/auto-grow/auto-grow';
 import { Clearable } from '../../../shared/clearable/clearable';
 import { BulletList } from '../../../shared/bullet-list/bullet-list';
 import { Combobox } from '../../../shared/combobox/combobox';
+import { DateInput } from '../../../shared/date-input/date-input';
 import { VehicleDialog } from '../../../shared/vehicle-dialog/vehicle-dialog';
 import { SnapToGrid } from '../../../shared/snap-to-grid/snap-to-grid';
 import { ClientService } from '../../../core/services/client.service';
@@ -23,7 +24,7 @@ interface DamageLegend {
 /** Top of the work area: general information + damage diagram. */
 @Component({
   selector: 'app-worksheet-details',
-  imports: [TranslatePipe, Icon, AutoGrow, BulletList, Clearable, Combobox, VehicleDialog, SnapToGrid],
+  imports: [TranslatePipe, Icon, AutoGrow, BulletList, Clearable, Combobox, DateInput, VehicleDialog, SnapToGrid],
   templateUrl: './worksheet-details.html',
   styleUrl: './worksheet-details.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -105,6 +106,11 @@ export class WorksheetDetails {
   protected update(field: EditableField, event: Event): void {
     const value = (event.target as HTMLInputElement | HTMLTextAreaElement).value;
     this.fieldChange.emit({ [field]: field === 'date' ? value || null : value });
+  }
+
+  /** No day: no date */
+  protected setDate(value: string): void {
+    this.fieldChange.emit({ date: value || null });
   }
 
   protected toggleDamage(type: DamageType): void {

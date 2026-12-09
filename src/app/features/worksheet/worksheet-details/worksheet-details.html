@@ -62,16 +62,7 @@
 
     <label class="field" appSnap data-area="date">
       <span class="field__label">{{ 'worksheet.date' | translate }}</span>
-      <span class="date-field date-field--full">
-        <input
-          class="input"
-          type="date"
-          [disabled]="locked()"
-          [value]="ws.date ?? ''"
-          (change)="update('date', $event)"
-        />
-        <app-icon name="calendar" size="small" />
-      </span>
+      <app-date-input [disabled]="locked()" [value]="ws.date" (valueChange)="setDate($event)" />
     </label>
 
     <label class="field" appSnap data-area="kilometers">

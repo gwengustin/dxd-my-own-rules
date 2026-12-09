@@ -472,16 +472,38 @@ $page-max-width: 1400px;
   }
 }
 
-// Menu of choices shown in place (it floats under its button in the app)
-.in-place-menu {
-  position: static;
-  align-self: flex-start;
-}
-
 .drop-samples {
+  flex: 1;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-200);
+
+  .drop-zone {
+    flex: 1;
+  }
+}
+
+// A list shown open under its field, as in the app (no gap)
+.open-sample {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+// The list of a select, shown in place (it floats under its field in the app)
+.in-place-menu {
+  position: static;
+  margin: 0;
+  list-style: none;
+
+  app-icon {
+    margin-left: auto;
+  }
+}
+
+// The date picker under its field, its own width
+app-date-picker {
+  align-self: flex-start;
 }
 
 // The button to speak glued to the bottom edge of a piece of panel, as at the bottom of the window
