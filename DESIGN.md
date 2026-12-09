@@ -73,8 +73,10 @@ Sources: tokens in `src/styles/_tokens.scss`, shared styles in `src/styles.scss`
 | Current choice among a few (segmented control, menu of choices) | dark (segmented) / grey and bold (menu) |
 | Current page (main menu) | white tab over the dark menu, its foot joined to the page |
 | Keyboard focus | `--stroke-strong` ring; on a pill sharing its line, that line strong instead |
+| Field being typed in (focused, by the keyboard or the mouse) | its line `--stroke-strong` (`.is-focus` gives the look in the design system page) |
 | Shown from a voice note change | dark strong border (`.is-highlighted`) |
 | Disabled (a button or a box that cannot be used) | `--opacity-disabled` |
+| Waiting for an answer (voice notes) | grey drops (`app-thinking`, `--color-grey-light`) merging and parting like the grey links; still when motion is reduced |
 | Read-only field (a disabled field) | `--color-grey-lighter` ground, its value stays readable; never faded |
 | Field to fill in (a price still 0 on an invoice) | `--color-yellow-lighter` ground (`.input--to-fill`): the garage acts |
 

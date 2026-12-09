@@ -103,9 +103,7 @@
               >
                 <div class="message__body">
                   @if (message.pending) {
-                    <p class="thinking" [attr.aria-label]="'transcript.thinking' | translate">
-                      <span></span><span></span><span></span>
-                    </p>
+                    <app-thinking [label]="'transcript.thinking' | translate" />
                   }
                   <!-- Nothing done (only a question, no changes): said above the answer -->
                   @if (problem && !message.changes?.length) {

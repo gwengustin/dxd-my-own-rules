@@ -455,7 +455,21 @@ $page-max-width: 1400px;
 // The real menu (global .pills): only its own width, not stretched by the tile
 .menu-sample {
   display: flex;
-  overflow-x: auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-100);
+}
+
+// The name of each state, above the start of its pill (placed by placeMenuTab)
+.menu-sample__states {
+  position: relative;
+  align-self: stretch;
+  height: 1lh;
+
+  > span {
+    position: absolute;
+    top: 0;
+  }
 }
 
 // Menu of choices shown in place (it floats under its button in the app)
@@ -553,25 +567,6 @@ $page-max-width: 1400px;
 .link-scene__page {
   flex: 1;
   height: calc(4 * var(--cell-size));
-  background: var(--color-white);
-  border: var(--stroke-border) solid var(--color-grey);
-  border-radius: var(--radius-200);
-}
-
-// Two frames one above the other, half a cell apart (the hours above the invoice): a vertical link
-.link-scene__area[data-scene='stacked'] {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  align-content: start;
-  row-gap: var(--space-400);
-  padding-inline: var(--space-200);
-}
-
-// The hours: a cell narrower on each side than the invoice, the link rounds into its top
-.link-scene__frame {
-  width: auto;
-  margin-inline: var(--cell-size);
-  height: calc(2 * var(--cell-size));
   background: var(--color-white);
   border: var(--stroke-border) solid var(--color-grey);
   border-radius: var(--radius-200);

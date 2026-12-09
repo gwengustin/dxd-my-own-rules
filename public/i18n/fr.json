@@ -548,7 +548,7 @@
       "combobox": "Liste avec suggestions",
       "clearable": "Champ avec bouton effacer",
       "hideableField": "Champ masquable",
-      "transcriptUsage": "Dit (gris) ; réponse et changements (blanc) : ancienne → nouvelle valeur, ou + ce qui est seulement ajouté ; non appliqué (rouge).",
+      "transcriptUsage": "Dit (gris) ; réponse et changements (blanc) : ancienne → nouvelle valeur, ou + ce qui est seulement ajouté ; non appliqué (rouge) ; en cours : gouttes grises qui se rejoignent comme les liens.",
       "userMessage": "Service fait sur la Kia, 61 240 km.",
       "assistantMessage": "Fiche mise à jour :",
       "userMessage2": "Ajoute un contrôle du frein à main sur la Fiat.",
@@ -571,6 +571,8 @@
       "linksUsage": "Joint l’élément sélectionné à l’endroit où il est montré.",
       "textField": "Champ texte",
       "searchUsage": "Sans libellé.",
+      "focusedField": "Focus",
+      "focusedFieldUsage": "En cours de saisie : sa ligne forte.",
       "readOnlyField": "Lecture seule",
       "toFillField": "À remplir",
       "toFillFieldUsage": "Une valeur encore manquante (un prix à 0). Jaune : le gris se lirait comme lecture seule."
@@ -691,9 +693,7 @@
       "band": "Vers une page sans cadre",
       "bandUsage": "Fiche, client : entre dans une bande grise à gauche.",
       "elbow": "Sous le bout d’une bande",
-      "elbowUsage": "Carte plus bas : passe sous la bande, monte dans son bout.",
-      "stacked": "Entre deux cadres",
-      "stackedUsage": "Les heures et la facture : à côté d’elle, ou au-dessus sur une page étroite (vertical)."
+      "elbowUsage": "Carte plus bas : passe sous la bande, monte dans son bout."
     }
   }
 }

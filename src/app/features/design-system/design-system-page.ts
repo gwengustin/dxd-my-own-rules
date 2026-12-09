@@ -21,6 +21,7 @@ import { Combobox } from '../../shared/combobox/combobox';
 import { Clearable } from '../../shared/clearable/clearable';
 import { HideableField } from '../invoice/hideable-field/hideable-field';
 import { TranscriptChangeCard } from '../../layout/transcript-change/transcript-change';
+import { Thinking } from '../../shared/thinking/thinking';
 import { TranscriptChange } from '../../core/models/transcript.model';
 import { WorksheetStore } from '../../core/services/worksheet.store';
 import { WorksheetSettingsStore } from '../../core/services/worksheet-settings.store';
@@ -40,7 +41,7 @@ import {
  * The grey links shown (FluidLinkService): into the band of a page without a frame, the same with
  * the card lower (up into the end of the band), into a framed element
  */
-const LINK_SCENES = ['band', 'elbow', 'edge', 'stacked'] as const;
+const LINK_SCENES = ['band', 'elbow', 'edge'] as const;
 type LinkScene = (typeof LINK_SCENES)[number];
 
 /** Text styles, in two columns: the titles (title font), the rest (body font) */
@@ -201,6 +202,7 @@ const ICON_GROUPS: { id: string; icons: IconName[] }[] = [
       'invoice',
       'person',
       'cart',
+      'store',
       'transcript',
       'registration',
       'calendar',
@@ -235,6 +237,7 @@ const DEV_ICONS: IconName[] = ['grid', 'grid-off'];
     Clearable,
     HideableField,
     TranscriptChangeCard,
+    Thinking,
     Select,
     TaskLine,
     ListeningGrid,
@@ -320,6 +323,10 @@ export class DesignSystemPage {
   } as const;
   protected readonly rowStates = ['normal', 'hover'] as const;
   protected readonly sideCardStates = ['normal', 'hover', 'selected'] as const;
+  /** The pills of the menu sample, in order: the current page, a page on hover, a page */
+  protected readonly menuStates = ['selected', 'hover', 'normal'] as const;
+  /** Where each pill of the menu sample starts: its state named above it */
+  protected readonly menuStateLeft = signal<number[]>([]);
   protected readonly iconSizes = ['small', 'medium', 'large', 'xlarge'] as const;
 
   /** Lines of a worksheet in their three states (the real TaskLine, not editable here) */
@@ -412,10 +419,13 @@ export class DesignSystemPage {
     });
   }
 
-  /** The white tab of the menu under its first pill, as MainNav.placeCurrent does */
+  /** The white tab of the menu under its first pill, as MainNav.placeCurrent does; the names of
+   * the states above the pills */
   private placeMenuTab(): void {
     const menu = this.menuSample()?.nativeElement;
-    const pill = menu?.querySelector<HTMLElement>(':scope > .pill');
+    const pills = [...(menu?.querySelectorAll<HTMLElement>(':scope > .pill') ?? [])];
+    this.menuStateLeft.set(pills.map((each) => each.offsetLeft));
+    const pill = pills[0];
     const tab = menu?.querySelector<HTMLElement>('.pills__current');
     if (!pill || !tab) return;
     tab.style.setProperty('--current-left', `${pill.offsetLeft}px`);
@@ -431,7 +441,6 @@ export class DesignSystemPage {
       band: {},
       elbow: { elbow: true },
       edge: {},
-      stacked: { vertical: true },
     };
     for (const scene of LINK_SCENES) {
       const area = this.host.querySelector<HTMLElement>(`.link-scene__area[data-scene="${scene}"]`);
@@ -442,8 +451,8 @@ export class DesignSystemPage {
       const joined = this.joinedScenes.get(scene);
       if (joined?.[0] === start && joined[1] === end) continue;
       this.joinedScenes.set(scene, [start, end]);
-      // The selected card: over its grey line (no light seam); a frame (the hours) keeps its border
-      const left: LinkEnd = { element: start, overlap: scene === 'stacked' ? 0 : 1 };
+      // The selected card: over its grey line (no light seam)
+      const left: LinkEnd = { element: start, overlap: 1 };
       // A band: grey like the link, its shape given (as the band of the worksheet), so the link
       // goes over its round corners instead of around them; a framed element: cut out of the link
       const right: LinkEnd = end.classList.contains('link-scene__band')

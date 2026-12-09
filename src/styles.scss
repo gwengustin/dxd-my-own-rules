@@ -223,7 +223,10 @@ button {
     --field-button-top: calc(var(--space-200) + var(--field-button-size) / 2);
   }
 
-  &:focus-within {
+  // Focused (with the keyboard or the mouse): its line strong. `.is-focus` gives that look
+  // without the focus (design system page)
+  &:focus-within,
+  &.is-focus {
     @include shared-border.strong;
   }
 

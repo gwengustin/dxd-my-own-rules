@@ -21,8 +21,6 @@ const SIDE = 4;
 const ABOVE = 2.5;
 /** Fading in and out, in seconds */
 const FADE_S = 0.35;
-/** The moment drawn when still (design system page), in seconds: the voice loud, a wave on its way */
-const STILL_T = 1.55;
 
 /**
  * Listening, drawn on the grid of the layout: liquid rises from the bottom of the window, under the
@@ -31,8 +29,7 @@ const STILL_T = 1.55;
  * their neighbours by necks and to the button itself, drawn behind the real one (one liquid shape:
  * metaballs, an SVG "goo" filter), always a little, more with the voice. The area is a half ellipse
  * on the bottom of the window around the button. Behind the foot of
- * the panel; nothing is drawn when the user prefers less motion. Still: one moment of it, drawn
- * once (and again when its size changes), without moving.
+ * the panel; nothing is drawn when the user prefers less motion.
  */
 @Component({
   selector: 'app-listening-grid',
@@ -50,8 +47,6 @@ const STILL_T = 1.55;
       position: absolute;
       inset: 0;
       pointer-events: none;
-      // The waves fade towards the top of the panel
-      mask-image: linear-gradient(to top, black 40%, transparent);
     }
 
     .filter {
@@ -76,8 +71,6 @@ export class ListeningGrid {
   readonly active = input(false);
   /** The button the liquid comes out of */
   readonly origin = input<HTMLElement | null>(null);
-  /** One moment of listening, drawn once, without moving (design system page) */
-  readonly still = input(false);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
@@ -95,30 +88,17 @@ export class ListeningGrid {
       const active = this.active();
       untracked(() => (active ? this.start() : this.stop()));
     });
-    // Still: drawn again when its size changes (layout, fonts loaded)
-    const resize = new ResizeObserver(() => {
-      if (this.still() && this.active()) this.start();
-    });
-    resize.observe(this.host);
-    inject(DestroyRef).onDestroy(() => {
-      cancelAnimationFrame(this.frame);
-      resize.disconnect();
-    });
+    inject(DestroyRef).onDestroy(() => cancelAnimationFrame(this.frame));
   }
 
   private start(): void {
-    // A still moment does not move: drawn even when the user prefers less motion
-    if (!this.still() && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const cell = parseFloat(getComputedStyle(this.host).getPropertyValue('--cell-size')) || 32;
     this.blur.set(Math.round(cell / 5));
     this.started = performance.now();
     this.stopped = 0;
     cancelAnimationFrame(this.frame);
-    this.frame = requestAnimationFrame((time) => {
-      // Still: as if listening had started that long ago
-      if (this.still()) this.started = time - STILL_T * 1000;
-      this.draw(time);
-    });
+    this.frame = requestAnimationFrame((time) => this.draw(time));
   }
 
   private stop(): void {
@@ -235,7 +215,7 @@ export class ListeningGrid {
     if (this.stopped) {
       context.clearRect(pill.left, pill.y - pill.radius, pill.right - pill.left, rect.height - pill.y + pill.radius);
     }
-    if (!this.still()) this.frame = requestAnimationFrame((next) => this.draw(next));
+    this.frame = requestAnimationFrame((next) => this.draw(next));
   }
 }
 

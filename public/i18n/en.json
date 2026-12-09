@@ -556,7 +556,7 @@
       "combobox": "List with suggestions",
       "clearable": "Field with a clear button",
       "hideableField": "Field that can be hidden",
-      "transcriptUsage": "Said (grey); answer and changes (white): old → new value, or + what was only added; not applied (red).",
+      "transcriptUsage": "Said (grey); answer and changes (white): old → new value, or + what was only added; not applied (red); on its way: grey drops merging like the links.",
       "userMessage": "Service done on the Kia, 61 240 km.",
       "assistantMessage": "Worksheet updated:",
       "userMessage2": "Add a parking brake check on the Fiat.",
@@ -579,6 +579,8 @@
       "linksUsage": "Joins the selected item to where it is shown.",
       "textField": "Text field",
       "searchUsage": "No label.",
+      "focusedField": "Focused",
+      "focusedFieldUsage": "Typing in it: its line strong.",
       "readOnlyField": "Read-only",
       "toFillField": "To fill in",
       "toFillFieldUsage": "A value still missing (a price at 0). Yellow: grey would read as read-only."
@@ -699,9 +701,7 @@
       "band": "To a page without a frame",
       "bandUsage": "Worksheet, client: into a grey band on the left.",
       "elbow": "Under the end of a band",
-      "elbowUsage": "Card lower: under the band, up into its end.",
-      "stacked": "Between two frames",
-      "stackedUsage": "The hours and the invoice: beside it, or above it on a narrow page (vertical)."
+      "elbowUsage": "Card lower: under the band, up into its end."
     }
   }
 }

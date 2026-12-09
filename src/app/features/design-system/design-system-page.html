@@ -260,6 +260,17 @@
             />
           </label>
         </div>
+        <!-- Focused: its line strong (.is-focus, the look without the focus) -->
+        <div class="spec spec--wide">
+          <span class="spec__name">
+            <span class="text-strong">{{ 'designSystem.samples.focusedField' | translate }}</span>
+            <span class="usage">{{ 'designSystem.samples.focusedFieldUsage' | translate }}</span>
+          </span>
+          <label class="field is-focus">
+            <span class="field__label">{{ 'clients.name' | translate }}</span>
+            <input class="input" type="text" value="Fabrice Favre" />
+          </label>
+        </div>
         <div class="spec spec--wide">
           <span class="spec__name">
             <span class="text-strong">{{ 'designSystem.samples.textarea' | translate }}</span>
@@ -471,7 +482,7 @@
           }
         </div>
         <!-- Button to speak (voice notes), glued to the bottom edge: normal, then listening (the
-             liquid around it, still) -->
+             liquid around it, moving) -->
         <span class="spec__name">
           <span class="text-strong">{{ 'designSystem.components.speak' | translate }}</span>
         </span>
@@ -483,7 +494,7 @@
               }}</span>
               <div class="speak-sample" [class.speak-sample--listening]="state === 'listening'">
                 @if (state === 'listening') {
-                  <app-listening-grid [active]="true" [still]="true" [origin]="speakButton" />
+                  <app-listening-grid [active]="true" [origin]="speakButton" />
                 }
                 <button
                   #speakButton
@@ -578,11 +589,18 @@
       </section>
 
       <!-- Menu: the real one (global .pills, as MainNav): the current page, a page on hover, a
-           page with a count -->
+           page with a count; the name of each state above its pill -->
       <section class="tile tile--7" aria-labelledby="ds-menu">
         <h2 class="tile__title" id="ds-menu">{{ 'designSystem.components.menu' | translate }}</h2>
         <p class="usage">{{ 'designSystem.samples.menuUsage' | translate }}</p>
         <div class="menu-sample">
+          <div class="menu-sample__states">
+            @for (state of menuStates; track state; let index = $index) {
+              <span class="text-small text-secondary" [style.left.px]="menuStateLeft()[index]">{{
+                'designSystem.states.' + state | translate
+              }}</span>
+            }
+          </div>
           <div class="pills" #menuSample>
             <ng-container *ngTemplateOutlet="menuPills; context: { $implicit: true }" />
             <span class="pills__current pills__current--first" aria-hidden="true">
@@ -910,6 +928,12 @@
               </div>
             </div>
           </div>
+          <!-- An answer on its way: the drops (app-thinking) -->
+          <div class="message message--assistant">
+            <div class="message__body">
+              <app-thinking [label]="'transcript.thinking' | translate" />
+            </div>
+          </div>
         </div>
       </section>
 
@@ -983,11 +1007,6 @@
               </figcaption>
               <div class="link-scene__area" [attr.data-scene]="scene">
                 <svg class="fluid-link-layer" aria-hidden="true"></svg>
-                @if (scene === 'stacked') {
-                  <!-- Two frames one above the other (the hours above the invoice, page narrow) -->
-                  <span class="link-scene__frame link-scene__start"></span>
-                  <span class="link-scene__page link-scene__end"></span>
-                } @else {
                 <div class="link-scene__left">
                   <span class="side-card side-card--selected link-scene__start">
                     <span class="side-card__body">
@@ -1012,7 +1031,6 @@
                     <span class="link-scene__page link-scene__end"></span>
                   }
                 </div>
-                }
               </div>
             </figure>
           }
