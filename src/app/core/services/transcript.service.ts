@@ -1,12 +1,11 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
 import { ApiService } from '../api/api.service';
 import { API_ENDPOINTS } from '../api/api.config';
 import { LocalizedText, TranscriptMessage, TranscriptOption } from '../models/transcript.model';
-import { LanguageService } from './language.service';
+import { LanguageService, onDataLanguageChange } from './language.service';
 import { TranscriptRollbackService } from './transcript-rollback.service';
-import { localizeData } from '../utils/localized';
+import { localizeData, mapTexts, relocalize, relocalizeClock } from '../utils/localized';
 import { monthsBeforeIso, todayIso } from '../utils/dates';
 
 @Injectable({ providedIn: 'root' })
@@ -17,20 +16,33 @@ export class TranscriptService {
 
   /**
    * What was said and answered, in each language (shown in the language of the moment); what was
-   * changed, in the language of the data (read when the app is loaded, see ApiService)
+   * changed, in the language of the data (of the moment too)
    */
-  private readonly loaded = toSignal(
-    this.api
-      .get<TranscriptMessage[]>(API_ENDPOINTS.transcripts, { localize: false })
-      .pipe(map((messages) => messages.map((message) => this.withDataLanguage(message)))),
-    { initialValue: [] as TranscriptMessage[] },
-  );
+  private readonly loadedAll = toSignal(this.api.get<TranscriptMessage[]>(API_ENDPOINTS.transcripts, { localize: false }), {
+    initialValue: [] as TranscriptMessage[],
+  });
+  private readonly loaded = computed(() => this.loadedAll().map((message) => this.withDataLanguage(message)));
 
   /** Messages said since the app was opened (DemoScriptService), after the loaded ones */
   private readonly _live = signal<TranscriptMessage[]>([]);
   readonly live = this._live.asReadonly();
 
   readonly messages = computed(() => [...this.loaded(), ...this._live()]);
+
+  constructor() {
+    // What the messages said now changed, written in the new language (the times of the hours too)
+    onDataLanguageChange((language) =>
+      this._live.update((messages) =>
+        messages.map((message) => {
+          const changes = message.changes?.map((change) => {
+            const written = relocalize(change, language);
+            return change.area === 'hours' ? mapTexts(written, (text) => relocalizeClock(text, language)) : written;
+          });
+          return { ...message, ...(changes ? { changes } : {}), ...(message.options ? { options: relocalize(message.options, language) } : {}) };
+        }),
+      ),
+    );
+  }
 
   /** The changes of a message (and of its answers to choose) in the language of the data */
   withDataLanguage(message: TranscriptMessage): TranscriptMessage {

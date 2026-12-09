@@ -7,6 +7,8 @@ import { CarryOverRef, Damage, LineState, Worksheet, WorksheetStatus, emptyLineS
 import { sameName } from '../utils/names';
 import { WorksheetSettingsStore } from './worksheet-settings.store';
 import { UndoService } from './undo.service';
+import { onDataLanguageChange } from './language.service';
+import { relocalize, relocalizeClock } from '../utils/localized';
 import { todayIso } from '../utils/dates';
 
 /**
@@ -25,6 +27,18 @@ export class WorksheetStore {
   private readonly _worksheets = signal<Worksheet[]>([]);
   private readonly _loaded = signal(false);
   private loading = false;
+
+  constructor() {
+    // The texts of the data, and the times of the hours, written in the new language
+    onDataLanguageChange((language) =>
+      this.history.rewrite(this._worksheets, (worksheets) =>
+        relocalize(worksheets, language).map((worksheet) => ({
+          ...worksheet,
+          hours: relocalizeClock(worksheet.hours ?? '', language),
+        })),
+      ),
+    );
+  }
 
   /** Worksheets created and not edited yet: dropped when left (see `discardIfUntouched`) */
   private readonly untouched = new Set<string>();
