@@ -13,6 +13,8 @@ Sources: tokens in `src/styles/_tokens.scss`, shared styles in `src/styles.scss`
 - Everything sits on a grid of square cells (`--cell-size`, 32px wanted, 28px on phones, fitted so
   the window is a whole number of cells). Sizes and positions are whole cells; widths are rounded up
   with `appSnap` (SnapToGrid).
+- The grid can be drawn behind the app to see what is off it: its button is on the design system
+  page only (in its head); shown, it stays on every page until hidden there (remembered).
 - A control is two cells high (`--control-height`); a field inside a row, one cell
   (`--control-height-inline`).
 - The column of a page (worksheet, client, invoice) is placed by one mixin (`page-column`): at most
@@ -73,8 +75,10 @@ Sources: tokens in `src/styles/_tokens.scss`, shared styles in `src/styles.scss`
 | Current choice among a few (segmented control, menu of choices) | dark (segmented) / grey and bold (menu) |
 | Current page (main menu) | white tab over the dark menu, its foot joined to the page |
 | Keyboard focus | `--stroke-strong` ring; on a pill sharing its line, that line strong instead |
+| Field being typed in (focused, by the keyboard or the mouse) | its line `--stroke-strong` (`.is-focus` gives the look in the design system page) |
 | Shown from a voice note change | dark strong border (`.is-highlighted`) |
 | Disabled (a button or a box that cannot be used) | `--opacity-disabled` |
+| Waiting for an answer (voice notes) | grey drops (`app-thinking`, `--color-grey-light`) merging and parting like the grey links; still when motion is reduced |
 | Read-only field (a disabled field) | `--color-grey-lighter` ground, its value stays readable; never faded |
 | Field to fill in (a price still 0 on an invoice) | `--color-yellow-lighter` ground (`.input--to-fill`): the garage acts |
 
@@ -116,6 +120,12 @@ carries the `appTopLayer` directive: drawn in the browser's top layer, it is nev
 scrolls and never grows a scrollbar. It opens under its button, above it when there is no room
 below, and follows it while the page scrolls. Nothing has to be aligned for its menus to fit.
 
+Dates are never picked with the browser's picker: a date field is `app-date-input` (the day as
+DD.MM.YYYY, the calendar icon on its right), the filter of the voice notes `app-date-filter`; both
+open `app-date-picker` under them, a menu holding one month on the grid (a day per cell, Monday
+first, six weeks), the chosen day grey and bold like the current choice of a menu, today circled,
+the days of the months around in `--color-grey`, the days after the last one allowed disabled.
+
 ## Groups and grounds
 
 - Lines and rows of a group touch each other on a grey ground, one cell in from the edges.
@@ -130,7 +140,10 @@ below, and follows it while the page scrolls. Nothing has to be aligned for its 
 A grey link (FluidLinkService) joins the **selected item** to **where it is shown or edited**.
 
 - **When**: one link per pair of areas, only while both are side by side; none when they are
-  stacked or when a panel covers the page.
+  stacked or when a panel covers the page. Two frames that go together (the hours of the worksheet
+  and the invoice) are joined beside each other, and also stacked (the hours above the invoice on a
+  narrow page): a vertical link, the same turned a quarter round. The hours are then a cell
+  narrower on each side, so the link rounds into the top of the invoice as into its side.
 - **Ends**: the selected item is grey with a grey line (the link goes over it by 1px); the other end
   keeps its border over the grey.
 - **What it enters**: an element with a border of its own (invoice, line editor, rule) takes the
@@ -139,7 +152,9 @@ A grey link (FluidLinkService) joins the **selected item** to **where it is show
 - **Shape**: as high as where both ends face each other, rounding into their edges (quarter circles
   of one cell where an end goes on above or under it).
 - **Not facing** (the selected item lower than the end of the other one): into a framed element,
-  an S through the space between the two columns, into its side; into a band, across under the
+  an S through the space between the two columns, into its side (columns close together: the
+  part going down against the column of the item, its inside along the round corner of the pill
+  under the item, never a pinch between two curves); into a band, across under the
   band, then up into its end (the band seems to go on down to the item). An S goes across each
   end along its height (a line and a change card); an end more than twice as high as the other
   one is entered by a part as thin as the one going down, on the side of the other end (the top
@@ -147,7 +162,11 @@ A grey link (FluidLinkService) joins the **selected item** to **where it is show
   high as the whole element.
 - **Over or under**: it passes under what is between its ends (fields, titles: cut out), but over
   the damage diagram and its legend (`data-link-over`), a picture it would otherwise cut in two.
-- **Motion**: grows from both ends, pinches to break, goes with a panel that slides out.
+- **Motion**: grows from both ends, pinches to break, goes with a panel that closes: first the link
+  goes into the card (drawn in the panel from then on, never left alone over the page) while the
+  band of the page goes away to the right, into the page; then the panel goes back into its button
+  and the page follows (the opening in reverse). What joins the band (fields, tabs, lines) stays
+  joined until the panel is gone.
 - **Drawing**: in a layer that moves with the selected item (`LinkOptions.layer`) when the item
   scrolls with the page, so the link never trails behind; else in the layer over the page
   (FluidLinks).
@@ -156,6 +175,7 @@ A grey link (FluidLinkService) joins the **selected item** to **where it is show
 | --- | --- | --- |
 | Worksheets, clients | card of the side panel | the grey band on the left of the page (no frame) |
 | Invoices | card of the side panel | the invoice (framed: its edge) |
+| Invoices, while billing | the hours of the worksheet (framed, not selected) | the invoice: beside it, or under it (vertical) |
 | Settings: lines | line of the preview | its editor (framed), which stays in view while the preview scrolls |
 | Settings: rules | card of the rule (the list stays in view) | the rule (framed) |
 

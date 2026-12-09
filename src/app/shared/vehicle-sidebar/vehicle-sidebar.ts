@@ -142,6 +142,11 @@ export class VehicleSidebar {
 
   /** Closing: the rail takes its place at once, the panel slides out to the left over it */
   protected readonly leave = panelLeave(() => this.openChange.emit(false));
+  /**
+   * Going back into its button (already closed for the page): what joins the band of the page
+   * stays joined until it is gone, as it was joined at once when it opened (the opening in reverse)
+   */
+  readonly closing = this.leave.leaving;
 
   protected close(): void {
     this.closeStart.emit();

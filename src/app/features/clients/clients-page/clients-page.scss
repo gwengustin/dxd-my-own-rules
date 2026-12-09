@@ -30,7 +30,9 @@
 
 // The band, in two parts: along the details (and the space under them), along the vehicles. 1px
 // under the grey grounds on both sides (the fields, the card shown) and over each other: no light
-// seam at fractional sizes. It fades in / out as the side panel opens / closes
+// seam at fractional sizes. It fades in as the side panel opens, after the grounds joined it;
+// closing, it goes away to the right first, as the link goes into the card (cardLink.letGo), the
+// grounds still joined until the panel is gone (the opening in reverse)
 .client-fields::before,
 .client-vehicles::before {
   content: '';
@@ -39,11 +41,11 @@
   width: calc(var(--cell-size) + 2px);
   background: var(--color-grey-light);
   opacity: 0;
-  transition: opacity var(--transition-panel-out);
   pointer-events: none;
 
-  .client-sheet--band & {
+  .client-sheet--band-shown & {
     opacity: 1;
+    transition: opacity var(--transition-panel-out);
   }
 }
 

@@ -32,6 +32,7 @@ import { monthsBeforeIso, todayIso } from '../../core/utils/dates';
 import { DemoScriptService } from '../../core/services/demo-script.service';
 import { LiveVoiceService } from '../../core/services/live-voice.service';
 import { ListeningGrid } from '../listening-grid/listening-grid';
+import { Thinking } from '../../shared/thinking/thinking';
 
 interface TranscriptDay {
   date: string;
@@ -46,7 +47,18 @@ interface TranscriptDay {
  */
 @Component({
   selector: 'app-transcript-panel',
-  imports: [DatePipe, TranslatePipe, Icon, Clearable, TranscriptChangeCard, DateFilter, PanelResize, SnapToGrid, ListeningGrid],
+  imports: [
+    DatePipe,
+    TranslatePipe,
+    Icon,
+    Clearable,
+    TranscriptChangeCard,
+    DateFilter,
+    PanelResize,
+    SnapToGrid,
+    ListeningGrid,
+    Thinking,
+  ],
   templateUrl: './transcript-panel.html',
   styleUrl: './transcript-panel.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

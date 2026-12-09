@@ -51,11 +51,13 @@
   }
 
   // Closed by the user (class .is-closing on the host, see PanelLeave): the rail takes its place at
-  // once, the page follows (PanelsLayout); the panel goes back into its button over them, what is
-  // joined to it going with it
+  // once, the panel stays over it. The opening in reverse: first what is joined to it goes into it
+  // (its link, the band of the page: see cardLink.letGo, --duration-link-away), then it goes back
+  // into its button and the page follows (PanelsLayout)
   @media (prefers-reduced-motion: no-preference) {
     :host(.is-closing) .panel {
       animation: panel-out-#{$side} var(--transition-panel-out) forwards;
+      animation-delay: var(--duration-link-away);
       pointer-events: none;
 
       // Over the work area, under the fluid links (they go with it)

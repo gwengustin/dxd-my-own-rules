@@ -1,0 +1,63 @@
+<div class="date-picker__head" (keydown.escape)="closed.emit()">
+  <button
+    type="button"
+    class="date-picker__turn"
+    [attr.aria-label]="'datePicker.previousMonth' | translate"
+    (click)="turn(-1)"
+  >
+    <app-icon name="chevron-left" size="small" />
+  </button>
+  <span class="date-picker__title text-strong" aria-live="polite">{{ title() }}</span>
+  <button
+    type="button"
+    class="date-picker__turn"
+    [attr.aria-label]="'datePicker.nextMonth' | translate"
+    [disabled]="lastMonth()"
+    (click)="turn(1)"
+  >
+    <app-icon name="chevron-right" size="small" />
+  </button>
+</div>
+
+<div class="date-picker__grid" role="grid" [attr.aria-label]="title()" (keydown)="onKeydown($event)">
+  <div class="date-picker__week" role="row">
+    @for (weekday of weekdays(); track $index) {
+      <abbr
+        class="date-picker__weekday text-small text-secondary"
+        role="columnheader"
+        [title]="weekday.long"
+        >{{ weekday.short }}</abbr
+      >
+    }
+  </div>
+  @for (week of weeks(); track week[0].iso) {
+    <div class="date-picker__week" role="row">
+      @for (day of week; track day.iso) {
+        <span role="gridcell" [attr.aria-selected]="day.iso === value()">
+          <button
+            type="button"
+            class="date-picker__day"
+            [class.date-picker__day--outside]="day.outside"
+            [class.date-picker__day--today]="day.today"
+            [class.date-picker__day--chosen]="day.iso === value()"
+            [disabled]="day.late"
+            [attr.tabindex]="day.iso === focused() ? 0 : -1"
+            [attr.aria-label]="day.label"
+            [attr.aria-current]="day.today ? 'date' : null"
+            (click)="pick(day)"
+          >
+            {{ day.number }}
+          </button>
+        </span>
+      }
+    </div>
+  }
+</div>
+
+@if (clearable() && value()) {
+  <div class="date-picker__foot" (keydown.escape)="closed.emit()">
+    <button type="button" class="button-subtle" (click)="clear()">
+      {{ 'common.clear' | translate }}
+    </button>
+  </div>
+}

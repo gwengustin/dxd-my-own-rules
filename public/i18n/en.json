@@ -432,12 +432,16 @@
     "forward": "Forward",
     "edits": "Edits",
     "undo": "Undo (Ctrl+Z)",
-    "redo": "Redo (Ctrl+Y)",
-    "showGrid": "Show the grid",
-    "hideGrid": "Hide the grid",
-    "view": "View"
+    "redo": "Redo (Ctrl+Y)"
+  },
+  "datePicker": {
+    "previousMonth": "Previous month",
+    "placeholder": "dd.mm.yyyy",
+    "nextMonth": "Next month"
   },
   "designSystem": {
+    "showGrid": "Show the grid",
+    "hideGrid": "Hide the grid",
     "title": "Design system",
     "intro": "Shared tokens and components, in their states. Tokens: src/styles/_tokens.scss; rules: DESIGN.md.",
     "groups": {
@@ -490,6 +494,7 @@
     },
     "oneCell": "1 grid cell ({{px}})",
     "components": {
+      "openList": "Open list",
       "buttons": "Buttons",
       "lines": "Lines to check",
       "menu": "Menu",
@@ -501,7 +506,6 @@
       "listRows": "Link rows",
       "sideCards": "Side panel cards",
       "transcript": "Voice notes",
-      "dropdown": "Menu of choices",
       "links": "Grey links",
       "speak": "Button to speak"
     },
@@ -556,7 +560,7 @@
       "combobox": "List with suggestions",
       "clearable": "Field with a clear button",
       "hideableField": "Field that can be hidden",
-      "transcriptUsage": "Said (grey); answer and changes (white): old → new value, or + what was only added; not applied (red).",
+      "transcriptUsage": "Said (grey); answer and changes (white): old → new value, or + what was only added; not applied (red); on its way: grey drops merging like the links.",
       "userMessage": "Service done on the Kia, 61 240 km.",
       "assistantMessage": "Worksheet updated:",
       "userMessage2": "Add a parking brake check on the Fiat.",
@@ -571,14 +575,17 @@
       "groupTitle": "Section",
       "groupsUsage": "Grey tab: the group opens and closes.",
       "menuUsage": "Current page: a white tab joined to the page.",
-      "dropdownGroup": "Sort",
-      "dropdownUsage": "Over everything; scrolls when long.",
       "noticeUsage": "A state to know, no action.",
       "noticeWarning": "Its worksheets and invoices are deleted too.",
       "noticeWarningUsage": "A consequence, before confirming.",
       "linksUsage": "Joins the selected item to where it is shown.",
       "textField": "Text field",
       "searchUsage": "No label.",
+      "openListUsage": "The list of a select: the current choice grey and bold, with its check; the hover light grey.",
+      "datePicker": "Date picker",
+      "datePickerUsage": "One month on the grid, Monday first; the chosen day grey and bold, today circled. Under every date field, and the filter of the voice notes.",
+      "focusedField": "Focused",
+      "focusedFieldUsage": "Typing in it: its line strong.",
       "readOnlyField": "Read-only",
       "toFillField": "To fill in",
       "toFillFieldUsage": "A value still missing (a price at 0). Yellow: grey would read as read-only."

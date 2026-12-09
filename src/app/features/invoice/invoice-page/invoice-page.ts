@@ -32,6 +32,8 @@ import { Icon } from '../../../shared/icon/icon';
 
 import { cardLink } from '../../../shared/vehicle-sidebar/card-link';
 
+import { selectionLink } from '../../../shared/selection-link';
+
 
 
 /** Invoices: list on the left (open, sent, paid), the selected invoice in the middle. */
@@ -143,6 +145,14 @@ export class InvoicePage {
 
 
   constructor() {
+
+    // While billing, the hours joined to the invoice by a grey link: beside it, or above it on a
+
+    // narrow page (vertical); both are framed: each keeps its border, the link stops on it
+
+    selectionLink('hours', 'aside.hours', 'article.invoice', { overlap: 0, stacked: true });
+
+
 
     // The hours (while billing) face the labour lines, or the first lines without labour: where
 

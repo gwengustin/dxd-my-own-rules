@@ -21,12 +21,22 @@ export interface CardLinkOptions {
    * the band) is joined to it all the same, in an S (LinkOptions.bend)
    */
   bend?: boolean;
+  /**
+   * The elements whose ::before is the band of the page the card joins: the panel closing, the
+   * band goes away to the right while the link goes into the card, before the panel closes
+   */
+  bands?: () => HTMLElement[];
 }
 
 export interface CardLink {
   /** Joins the card shown again (a card clicked, even the one already shown) */
   join: () => void;
-  /** The side panel slides out: the link goes with it, into the card, to the left */
+  /**
+   * The side panel closes: the link pinches, its left part going into the card (drawn in the panel
+   * from then on: never left alone over the page), its right part into the band of the page, which
+   * goes away to the right, into the page (--transition-link-away); then the panel goes into its
+   * button
+   */
   letGo: () => void;
 }
 
@@ -39,7 +49,7 @@ export interface CardLink {
  * search is cleared, moved to another group…). Desktop only: below, the open panel covers the work
  * area. To be called in an injection context (a field or the constructor of the page)
  */
-export function cardLink({ shown, open, target, elbow = false, bend = false }: CardLinkOptions): CardLink {
+export function cardLink({ shown, open, target, elbow = false, bend = false, bands }: CardLinkOptions): CardLink {
   const links = inject(FluidLinkService);
   const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   const selectedCard = () => host.querySelector<HTMLElement>('.side-card--selected');
@@ -90,5 +100,53 @@ export function cardLink({ shown, open, target, elbow = false, bend = false }: C
     links.disconnect(KEY, { now: true });
   });
 
-  return { join, letGo: () => links.disconnect(KEY, { toward: 'left' }) };
+  const panelLayer = () => host.querySelector<SVGSVGElement>('app-vehicle-sidebar .panel > .fluid-link-layer');
+  const letGo = (): void => {
+    const card = joined?.isConnected ? joined : null;
+    // Pinched: its left part into the card, its right part into the band, which goes away to the
+    // right (the band box of the page follows it: bandScale)
+    links.disconnect(KEY, { toward: 'apart', into: panelLayer() });
+    if (card && bands && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      for (const band of bands()) bandAway(band);
+    }
+  };
+  return { join, letGo };
+}
+
+/**
+ * The band (the ::before of `element`) goes away to the right, into the page: it narrows from its
+ * left edge to nothing (--transition-link-away), as the link goes into the card. Over at once: the
+ * band is already hidden (opacity 0) once its panel is closed
+ */
+function bandAway(element: HTMLElement): void {
+  const style = getComputedStyle(element, '::before');
+  if (style.content === 'none' || parseFloat(style.opacity) === 0) return;
+  const [time = '200ms', ...easing] = getComputedStyle(element)
+    .getPropertyValue('--transition-link-away')
+    .trim()
+    .split(/\s+/);
+  element.animate(
+    [
+      { transform: 'scaleX(1)', transformOrigin: 'right center', opacity: 1 },
+      { transform: 'scaleX(0)', transformOrigin: 'right center', opacity: 1 },
+    ],
+    {
+      duration: parseFloat(time) * (time.endsWith('ms') ? 1 : 1000),
+      easing: easing.join(' ') || 'ease-in',
+      pseudoElement: '::before',
+    },
+  );
+}
+
+/**
+ * How wide the band (the ::before of `element`) is now, from 1 (whole) to 0: it narrows to the
+ * right as its panel closes (bandAway). The band box of the page is that wide, so the part of the
+ * link going into it stays joined to it
+ */
+export function bandScale(element: HTMLElement | null | undefined): number {
+  if (!element) return 1;
+  const transform = getComputedStyle(element, '::before').transform;
+  if (!transform || transform === 'none') return 1;
+  const scale = new DOMMatrixReadOnly(transform).a;
+  return Number.isFinite(scale) ? Math.max(0, Math.min(1, scale)) : 1;
 }

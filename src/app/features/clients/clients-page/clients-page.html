@@ -1,5 +1,6 @@
 <app-panels-layout #layout>
   <app-vehicle-sidebar
+    #sidebar
     sidebar
     titleKey="clients.title"
     searchKey="clients.search"
@@ -25,7 +26,12 @@
       }
       <!-- The client: its details, vehicles, worksheets and invoices. With the side panel open, like
            the worksheet: on their left a grey band, joined by the card shown -->
-      <div class="client-sheet" [class.client-sheet--band]="layout.sidebarOpen()" #sheet>
+      <div
+        class="client-sheet"
+        [class.client-sheet--band]="layout.sidebarOpen() || sidebar.closing()"
+        [class.client-sheet--band-shown]="layout.sidebarOpen()"
+        #sheet
+      >
         <!-- Client details, saved while typing: pills touching each other -->
         <section class="client-fields" aria-labelledby="client-details">
           <h2 class="visually-hidden" id="client-details">

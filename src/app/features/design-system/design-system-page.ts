@@ -12,6 +12,7 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { DesignToken, DesignTokensService } from '../../core/services/design-tokens.service';
+import { GridService } from '../../core/services/grid.service';
 import { ICON_NAMES, Icon, IconName, IconSize } from '../../shared/icon/icon';
 import { VehicleLogo } from '../../shared/vehicle-logo/vehicle-logo';
 import { SiteLogo } from '../../shared/site-logo/site-logo';
@@ -21,6 +22,10 @@ import { Combobox } from '../../shared/combobox/combobox';
 import { Clearable } from '../../shared/clearable/clearable';
 import { HideableField } from '../invoice/hideable-field/hideable-field';
 import { TranscriptChangeCard } from '../../layout/transcript-change/transcript-change';
+import { Thinking } from '../../shared/thinking/thinking';
+import { DatePicker } from '../../shared/date-picker/date-picker';
+import { DateInput } from '../../shared/date-input/date-input';
+import { SnapToGrid } from '../../shared/snap-to-grid/snap-to-grid';
 import { TranscriptChange } from '../../core/models/transcript.model';
 import { WorksheetStore } from '../../core/services/worksheet.store';
 import { WorksheetSettingsStore } from '../../core/services/worksheet-settings.store';
@@ -157,6 +162,7 @@ const ICON_GROUPS: { id: string; icons: IconName[] }[] = [
       'back',
       'forward',
       'chevron-down',
+      'chevron-left',
       'chevron-right',
       'menu',
       'more',
@@ -201,6 +207,7 @@ const ICON_GROUPS: { id: string; icons: IconName[] }[] = [
       'invoice',
       'person',
       'cart',
+      'store',
       'transcript',
       'registration',
       'calendar',
@@ -215,7 +222,7 @@ const ICON_GROUPS: { id: string; icons: IconName[] }[] = [
   },
 ];
 
-/** Icons of the developer tools only (the grid of the header): not part of the visual language */
+/** Icons of the tool of this page only (the button of the grid): not part of the visual language */
 const DEV_ICONS: IconName[] = ['grid', 'grid-off'];
 
 /**
@@ -235,6 +242,10 @@ const DEV_ICONS: IconName[] = ['grid', 'grid-off'];
     Clearable,
     HideableField,
     TranscriptChangeCard,
+    Thinking,
+    DatePicker,
+    DateInput,
+    SnapToGrid,
     Select,
     TaskLine,
     ListeningGrid,
@@ -247,6 +258,8 @@ const DEV_ICONS: IconName[] = ['grid', 'grid-off'];
 })
 export class DesignSystemPage {
   protected readonly ds = inject(DesignTokensService);
+  /** The grid of the layout behind the app: its button is on this page only */
+  protected readonly grid = inject(GridService);
   private readonly translate = inject(TranslateService);
   // Real data for the transcript changes (a worksheet and one of its lines)
   private readonly worksheets = inject(WorksheetStore);
@@ -320,6 +333,13 @@ export class DesignSystemPage {
   } as const;
   protected readonly rowStates = ['normal', 'hover'] as const;
   protected readonly sideCardStates = ['normal', 'hover', 'selected'] as const;
+  /** The pills of the menu sample, in order: the current page, a page on hover, a page */
+  protected readonly menuStates = ['selected', 'hover', 'normal'] as const;
+  /** The day chosen in the date picker sample (shown in its field), and in the date field */
+  protected readonly pickedDate = signal('2026-12-15');
+  protected readonly fieldDate = signal('');
+  /** Where each pill of the menu sample starts: its state named above it */
+  protected readonly menuStateLeft = signal<number[]>([]);
   protected readonly iconSizes = ['small', 'medium', 'large', 'xlarge'] as const;
 
   /** Lines of a worksheet in their three states (the real TaskLine, not editable here) */
@@ -412,10 +432,13 @@ export class DesignSystemPage {
     });
   }
 
-  /** The white tab of the menu under its first pill, as MainNav.placeCurrent does */
+  /** The white tab of the menu under its first pill, as MainNav.placeCurrent does; the names of
+   * the states above the pills */
   private placeMenuTab(): void {
     const menu = this.menuSample()?.nativeElement;
-    const pill = menu?.querySelector<HTMLElement>(':scope > .pill');
+    const pills = [...(menu?.querySelectorAll<HTMLElement>(':scope > .pill') ?? [])];
+    this.menuStateLeft.set(pills.map((each) => each.offsetLeft));
+    const pill = pills[0];
     const tab = menu?.querySelector<HTMLElement>('.pills__current');
     if (!pill || !tab) return;
     tab.style.setProperty('--current-left', `${pill.offsetLeft}px`);

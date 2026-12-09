@@ -66,7 +66,9 @@ export class WorksheetSettingsPage {
     // Texts are edited in every language at once
     this.texts.load();
     // Lines tab: the selected line of the preview joined to its editor on the right
-    selectionLink('settings-line', '.preview-line--selected', 'app-line-editor', '.lines-layout > .fluid-link-layer');
+    selectionLink('settings-line', '.preview-line--selected', 'app-line-editor', {
+      layer: '.lines-layout > .fluid-link-layer',
+    });
   }
 
   /** New line (title to fill, no field yet) inserted at `index` of the section, and edited */

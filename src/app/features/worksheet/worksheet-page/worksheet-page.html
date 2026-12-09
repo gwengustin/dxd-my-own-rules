@@ -1,5 +1,6 @@
 <app-panels-layout #layout>
   <app-vehicle-sidebar
+    #sidebar
     sidebar
     titleKey="worksheets.title"
     searchKey="worksheets.search"
@@ -15,11 +16,17 @@
   />
 
   @for (ws of displayed(); track ws.id) {
-    <!-- Fields, tabs and lines touch each other and the grey band on the left -->
-    <div class="work-area__content" [class.work-area__content--band]="layout.sidebarOpen()" #content>
+    <!-- Fields, tabs and lines touch each other and the grey band on the left. Closing: the band
+         fades out first, they stay joined until the panel is gone (the opening in reverse) -->
+    <div
+      class="work-area__content"
+      [class.work-area__content--band]="layout.sidebarOpen() || sidebar.closing()"
+      [class.work-area__content--band-shown]="layout.sidebarOpen()"
+      #content
+    >
       <app-worksheet-details
         [worksheet]="ws"
-        [band]="layout.sidebarOpen()"
+        [band]="layout.sidebarOpen() || sidebar.closing()"
         (fieldChange)="updateWorksheet(ws.id, $event)"
         (damageAdd)="store.addDamage(ws.id, $event)"
         (damageRemove)="store.removeDamage(ws.id, $event)"

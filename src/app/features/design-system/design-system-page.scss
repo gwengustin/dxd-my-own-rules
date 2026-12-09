@@ -6,8 +6,8 @@ $status-sample-size: 48px;
 $chip-size: 12px;
 $code-font: ui-monospace, 'Cascadia Mono', Consolas, monospace; // variable names only
 $icon-item-width: 96px; // icon with its name under it
-// Wider than the other pages: the tiles need the room
-$page-max-width: 1400px;
+// Wider than the other pages: the tiles need the room; a twelfth of the page at most this wide
+$column-max-unit: 4;
 
 // The page fills the main area
 :host {
@@ -21,19 +21,43 @@ $page-max-width: 1400px;
   flex: 1;
   min-width: 0;
   overflow-y: scroll; // always shown, like the work area of the other pages
-  background: var(--color-white);
   // The tiles adapt to the width of the page
   container: ds / inline-size;
 }
 
+// On the grid of the layout: the column whole cells wide, whole cells on its left (as the
+// page-column mixin), a cell between the tiles; each tile whole cells wide (a span of k twelfths:
+// k units less a gap) and high (appSnap)
 .page {
+  --gap: var(--cell-size);
+  --available: calc(100% - 2 * var(--cell-size));
+  // Narrow: one tile per row
+  --column: round(down, var(--available), var(--cell-size));
+  --band: round(down, (100% - var(--column)) / 2, var(--cell-size));
   display: flex;
   flex-direction: column;
-  gap: var(--space-400);
-  max-width: $page-max-width;
-  margin-inline: auto;
-  padding: var(--space-400);
-  padding-bottom: var(--page-bottom-space);
+  gap: var(--gap);
+  padding-block: var(--cell-size) var(--page-bottom-space);
+  padding-inline: var(--band) calc(100% - var(--band) - var(--column));
+}
+
+// Two tiles per row: the column is two halves of whole cells, less the gap
+@include bp.area-from(bp.$width-sm, ds) {
+  .page {
+    --half: round(down, (var(--available) + var(--gap)) / 2, var(--cell-size));
+    --column: calc(2 * var(--half) - var(--gap));
+  }
+}
+
+// Twelve columns: twelve units of whole cells, less the gap
+@include bp.area-from(bp.$width-lg, ds) {
+  .page {
+    --unit: min(
+      round(down, (var(--available) + var(--gap)) / 12, var(--cell-size)),
+      #{$column-max-unit} * var(--cell-size)
+    );
+    --column: calc(12 * var(--unit) - var(--gap));
+  }
 }
 
 .page__head {
@@ -41,6 +65,8 @@ $page-max-width: 1400px;
   align-items: flex-start;
   flex-wrap: wrap;
   gap: var(--space-400);
+  // Whole cells high (appSnap)
+  padding-bottom: var(--snap-y, 0px);
 }
 
 .page__intro {
@@ -55,7 +81,7 @@ $page-max-width: 1400px;
 .bento {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--space-400);
+  gap: var(--gap);
 }
 
 .tile {
@@ -65,6 +91,8 @@ $page-max-width: 1400px;
   gap: var(--space-200);
   min-width: 0;
   padding: var(--space-400);
+  // Whole cells high (appSnap): the rest under its content
+  padding-bottom: calc(var(--space-400) + var(--snap-y, 0px));
   background: var(--color-white);
   border: var(--stroke-border) solid var(--color-black);
   border-radius: var(--radius-200);
@@ -455,19 +483,55 @@ $page-max-width: 1400px;
 // The real menu (global .pills): only its own width, not stretched by the tile
 .menu-sample {
   display: flex;
-  overflow-x: auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-100);
 }
 
-// Menu of choices shown in place (it floats under its button in the app)
-.in-place-menu {
-  position: static;
-  align-self: flex-start;
+// The name of each state, above the start of its pill (placed by placeMenuTab)
+.menu-sample__states {
+  position: relative;
+  align-self: stretch;
+  height: 1lh;
+
+  > span {
+    position: absolute;
+    top: 0;
+  }
 }
 
 .drop-samples {
+  flex: 1;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-200);
+
+  .drop-zone {
+    flex: 1;
+  }
+}
+
+// A list shown open under its field, as in the app (no gap)
+.open-sample {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+// The list of a select, shown in place (it floats under its field in the app)
+.in-place-menu {
+  position: static;
+  margin: 0;
+  list-style: none;
+
+  app-icon {
+    margin-left: auto;
+  }
+}
+
+// The date picker under its field, its own width
+app-date-picker {
+  align-self: flex-start;
 }
 
 // The button to speak glued to the bottom edge of a piece of panel, as at the bottom of the window
