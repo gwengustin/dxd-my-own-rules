@@ -368,6 +368,7 @@
     "id": "kiaFilter",
     "worksheetId": "ws-1006",
     "answers": "kiaDone",
+    "silent": true,
     "said": {
       "en": "The cabin air filter.",
       "fr": "Le filtre à pollen."
