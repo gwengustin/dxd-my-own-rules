@@ -94,6 +94,14 @@
         "values": {
           "grade": "DOT 4"
         }
+      },
+      "lightCleaning": {
+        "planned": true,
+        "done": false,
+        "note": "",
+        "values": {
+          "areas": ["interior"]
+        }
       }
     }
   },

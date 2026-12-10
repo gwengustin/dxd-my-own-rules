@@ -163,49 +163,21 @@
   {
     "id": "kiaDone",
     "worksheetId": "ws-1006",
-    "silent": true,
     "later": 90,
     "said": {
-      "en": "Tyre pressure checked again, all good. Oil change done with 4.2 litres, oil filter and drain plug washer replaced, and the pollen filter too.",
-      "fr": "Pression recontrôlée, c’est bon. Vidange faite avec 4,2 litres, filtre à huile et joint de bouchon changés, et le filtre d’habitacle aussi."
+      "en": "Oil change done with 4.2 litres, oil filter and drain plug washer replaced, and the pollen filter too.",
+      "fr": "Vidange faite avec 4,2 litres, filtre à huile et joint de bouchon changés, et le filtre d’habitacle aussi."
     },
     "reply": {
       "text": {
-        "en": "Wheel change, engine oil, oil filter and drain plug washer marked as done on Fabrice’s Kia worksheet.",
-        "fr": "Pose des roues, huile moteur, filtre à huile et joint de bouchon cochés « Fait » sur la fiche de la Kia de Fabrice."
+        "en": "Engine oil, oil filter and drain plug washer marked as done on Fabrice’s Kia worksheet.",
+        "fr": "Huile moteur, filtre à huile et joint de bouchon cochés « Fait » sur la fiche de la Kia de Fabrice."
       },
       "question": {
         "en": "“Pollen filter”: which one do you mean?",
         "fr": "« Filtre d’habitacle » : lequel ?"
       },
       "changes": [
-        {
-          "target": {
-            "type": "worksheet",
-            "id": "ws-1006"
-          },
-          "area": "line:wheelChange",
-          "labelKey": "template.labour.wheelChange",
-          "before": {
-            "en": "Check the front right tyre pressure again",
-            "fr": "Revérifier la pression du pneu avant droit"
-          },
-          "after": {
-            "en": "Tyre pressure checked",
-            "fr": "Pression contrôlée"
-          },
-          "statusBefore": "planned",
-          "statusAfter": "done",
-          "patch": {
-            "after": {
-              "done": true,
-              "note": {
-                "en": "Tyre pressure checked",
-                "fr": "Pression contrôlée"
-              }
-            }
-          }
-        },
         {
           "target": {
             "type": "worksheet",
@@ -368,7 +340,6 @@
     "id": "kiaFilter",
     "worksheetId": "ws-1006",
     "answers": "kiaDone",
-    "silent": true,
     "said": {
       "en": "The cabin air filter.",
       "fr": "Le filtre à pollen."
