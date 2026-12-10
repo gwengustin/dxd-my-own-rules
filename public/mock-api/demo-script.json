@@ -374,6 +374,85 @@
     }
   },
   {
+    "id": "kiaChecks",
+    "worksheetId": "ws-1006",
+    "silent": true,
+    "later": 10,
+    "said": {
+      "en": "Tyre pressure checked again, all good. Air filter and brake fluid replaced.",
+      "fr": "Pression recontrôlée, c’est bon. Filtre à air et liquide de frein changés."
+    },
+    "reply": {
+      "text": {
+        "en": "Wheel change, air filter and brake fluid marked as done on Fabrice’s Kia worksheet, the note about the tyre pressure removed.",
+        "fr": "Pose des roues, filtre à air et liquide de frein cochés « Fait » sur la fiche de la Kia de Fabrice, la note sur la pression retirée."
+      },
+      "changes": [
+        {
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1006"
+          },
+          "area": "line:wheelChange",
+          "labelKey": "template.labour.wheelChange",
+          "before": {
+            "en": "Check the front right tyre pressure again",
+            "fr": "Revérifier la pression du pneu avant droit"
+          },
+          "after": "",
+          "statusBefore": "planned",
+          "statusAfter": "done",
+          "patch": {
+            "after": {
+              "done": true,
+              "note": ""
+            }
+          }
+        },
+        {
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1006"
+          },
+          "area": "line:airFilter",
+          "labelKey": "template.parts.airFilter",
+          "before": "",
+          "after": "",
+          "statusBefore": "planned",
+          "statusAfter": "done",
+          "patch": {
+            "before": {
+              "done": false
+            },
+            "after": {
+              "done": true
+            }
+          }
+        },
+        {
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1006"
+          },
+          "area": "line:brakeFluid",
+          "labelKey": "template.fluids.brakeFluid",
+          "before": "DOT 4",
+          "after": "DOT 4",
+          "statusBefore": "planned",
+          "statusAfter": "done",
+          "patch": {
+            "before": {
+              "done": false
+            },
+            "after": {
+              "done": true
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
     "id": "ducati",
     "worksheetId": "ws-1007",
     "silent": true,
