@@ -175,7 +175,7 @@ button {
 
 // A page of the work area (clients, shopping list, settings): its parts one under the other, a
 // cell apart (like the sections of a worksheet), as wide as the other pages at most, centred; one
-// cell above them, like the worksheet
+// cell above them, like the worksheet. Settings, without a side panel, is wider (its own styles)
 .page-content {
   display: flex;
   flex-direction: column;

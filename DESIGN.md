@@ -21,6 +21,9 @@ Sources: tokens in `src/styles/_tokens.scss`, shared styles in `src/styles.scss`
   28 cells, in whole cells, centred with whole cells on its left. It starts at the same place on
   every page; its grey band (worksheet, client) goes in the space on its left, and so do the hours
   beside an invoice, when that space is seven cells at least (else above it).
+- A page without a side panel (settings, design system) is wider: its column is at most 47 cells
+  (`--page-wide-max-width`: twelve units of four cells, less the cell between two), still in
+  whole cells with whole cells on its left.
 - Everything is a pill: rounded by one cell (`--radius-200`). Only small marks inside a control are
   square (`--radius-100`), only real circles are `--radius-circle`.
 - Pills that touch share one line (`shared-border` mixin): fields of a form, lines of a worksheet,

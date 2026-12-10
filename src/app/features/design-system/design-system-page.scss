@@ -6,8 +6,6 @@ $status-sample-size: 48px;
 $chip-size: 12px;
 $code-font: ui-monospace, 'Cascadia Mono', Consolas, monospace; // variable names only
 $icon-item-width: 96px; // icon with its name under it
-// Wider than the other pages: the tiles need the room; a twelfth of the page at most this wide
-$column-max-unit: 4;
 
 // The page fills the main area
 :host {
@@ -52,9 +50,10 @@ $column-max-unit: 4;
 // Twelve columns: twelve units of whole cells, less the gap
 @include bp.area-from(bp.$width-lg, ds) {
   .page {
+    // At most --page-wide-max-width, as the other pages without a side panel (settings)
     --unit: min(
       round(down, (var(--available) + var(--gap)) / 12, var(--cell-size)),
-      #{$column-max-unit} * var(--cell-size)
+      (var(--page-wide-max-width) + var(--gap)) / 12
     );
     --column: calc(12 * var(--unit) - var(--gap));
   }

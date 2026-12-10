@@ -149,6 +149,9 @@
   // Content of every page at most this wide (without its padding), centred in the work area; an
   // invoice sheet is exactly this wide
   --page-max-width: calc(28 * var(--cell-size));
+  // Pages without a side panel (settings, design system) are wider: twelve units of four cells,
+  // less the cell between two of them
+  --page-wide-max-width: calc(47 * var(--cell-size));
   --panel-width: calc(
     10 * var(--cell-size)
   ); // side panels when open (left sidebar, transcript, tokens)
