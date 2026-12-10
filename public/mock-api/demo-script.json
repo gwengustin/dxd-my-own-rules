@@ -377,7 +377,7 @@
     "id": "kiaChecks",
     "worksheetId": "ws-1006",
     "silent": true,
-    "later": 10,
+    "later": 40,
     "said": {
       "en": "Tyre pressure checked again, all good. Air filter and brake fluid replaced.",
       "fr": "Pression recontrôlée, c’est bon. Filtre à air et liquide de frein changés."
@@ -456,7 +456,7 @@
     "id": "ducati",
     "worksheetId": "ws-1007",
     "silent": true,
-    "later": 20,
+    "later": 15,
     "said": {
       "en": "Inspection of Corentin’s Ducati: the chain kit must be replaced, 15/43. The battery is weak, it needs replacing. And some screws have rusted. Order the chain kit and the battery.",
       "fr": "Contrôle de la Ducati de Corentin : le kit chaîne est à changer, en 15/43. La batterie est faible, à changer. Et il y a de la rouille sur la visserie. Commande le kit chaîne et la batterie."
