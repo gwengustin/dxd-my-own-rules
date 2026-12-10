@@ -137,7 +137,7 @@
       "prototype": "This is only a prototype. Voice interaction is not possible.",
       "example": "Here is an example, as if you had said the task “{{line}}” was done.",
       "notUnderstood": "Not understood: could you say it another way?",
-      "offTopic": "I only help with the work of the garage: the worksheets, clients, invoices and shopping list.",
+      "offTopic": "Only the work of the garage is handled: the worksheets, clients, invoices and shopping list.",
       "badKey": "The API key is refused: check it in .env.local (or remove it to go through Claude Code).",
       "claudeCode": "Claude Code could not answer: is it logged in? (details in the terminal of npm start)",
       "offline": "The assistant cannot be reached: no network.",
