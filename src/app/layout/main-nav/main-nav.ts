@@ -18,6 +18,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { filter, map } from 'rxjs';
 import { Icon, IconName } from '../../shared/icon/icon';
 import { ShoppingListService } from '../../core/services/shopping-list.service';
+import { InvoiceStore } from '../../core/services/invoice.store';
 import { Dropdown } from '../../shared/dropdown/dropdown';
 import { SnapToGrid } from '../../shared/snap-to-grid/snap-to-grid';
 import { TopLayer } from '../../shared/top-layer/top-layer';
@@ -26,7 +27,8 @@ interface NavItem {
   path: string;
   labelKey: string;
   icon: IconName;
-  badge?: () => number;
+  /** What the garage has to do on the page: its number after the name, and what it counts (read aloud) */
+  badge?: { count: () => number; labelKey: string };
 }
 
 /**
@@ -48,12 +50,23 @@ export class MainNav {
   /** The pills are wider than the room left for them in their row: the button instead */
   protected readonly compact = signal(false);
   private readonly shoppingList = inject(ShoppingListService);
+  private readonly invoices = inject(InvoiceStore);
 
   protected readonly items: NavItem[] = [
     { path: '/worksheets', labelKey: 'nav.worksheet', icon: 'tool' },
-    { path: '/invoices', labelKey: 'nav.invoice', icon: 'invoice' },
+    {
+      path: '/invoices',
+      labelKey: 'nav.invoice',
+      icon: 'invoice',
+      badge: { count: () => this.invoices.toBillCount(), labelKey: 'nav.toBillCount' },
+    },
     { path: '/clients', labelKey: 'nav.client', icon: 'person' },
-    { path: '/shopping-list', labelKey: 'nav.shoppingList', icon: 'cart', badge: () => this.shoppingList.count() },
+    {
+      path: '/shopping-list',
+      labelKey: 'nav.shoppingList',
+      icon: 'cart',
+      badge: { count: () => this.shoppingList.count(), labelKey: 'nav.badgeCount' },
+    },
   ];
 
   private readonly url = toSignal(
@@ -71,6 +84,8 @@ export class MainNav {
   private readonly currentPill = viewChild<ElementRef<HTMLElement>>('marker');
 
   constructor() {
+    // The invoices to bill are counted whatever the page open (only once: the pages load them too)
+    this.invoices.load();
     // Another page: the white pill flows to it
     afterRenderEffect(() => {
       this.current();

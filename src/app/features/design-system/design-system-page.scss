@@ -1,4 +1,5 @@
 @use 'breakpoints' as bp;
+@use 'shared-border';
 
 // Sizes of this page only (the samples), not part of the app's visual language
 $sample-size: 32px; // radius / effect boxes, color dots
@@ -624,35 +625,40 @@ app-date-picker {
 
 // A page without a frame: the grey ground of its fields, its left part one cell wide (the band,
 // where the link goes in), its white fields on it touching each other (no frame around them). The
-// band 1px under the ground of the fields: no light seam between them at fractional sizes
+// band 1px under the ground of the fields: no light seam between them at fractional sizes. Both
+// from the line of the first field (one line above its box, see .link-scene__field), level with
+// the card shown and the link
 .link-scene__band {
   flex: none;
   width: calc(var(--cell-size) + 1px);
+  margin-top: calc(-1 * var(--stroke-border));
   margin-right: -1px;
-  height: calc(4 * var(--cell-size));
+  height: calc(4 * var(--cell-size) + var(--stroke-border));
   background: var(--color-grey-light);
   border-radius: var(--radius-200) 0 0 var(--radius-200);
 }
 
-// As high as the band (its fields 1px shorter, touching each other): its bottom on the link
+// As high as the band, its fields as high (the bottom of the last one on its bottom): its bottom
+// on the link
 .link-scene__fields {
   flex: 1;
   display: flex;
   flex-direction: column;
-  height: calc(4 * var(--cell-size));
+  margin-top: calc(-1 * var(--stroke-border));
+  padding-top: var(--stroke-border);
+  height: calc(4 * var(--cell-size) + var(--stroke-border));
   background: var(--color-grey-light);
   border-radius: 0 var(--radius-200) var(--radius-200) 0;
 }
 
+// Fields touching each other share one line, as the lines of a worksheet (shared-border)
 .link-scene__field {
+  flex: none;
   height: var(--control-height);
   background: var(--color-white);
-  border: var(--stroke-border) solid var(--color-grey);
+  border: var(--stroke-border) solid;
+  @include shared-border.line;
   border-radius: var(--radius-200);
-
-  + .link-scene__field {
-    margin-top: calc(-1 * var(--stroke-border));
-  }
 }
 
 // Dialog shown in the tile, centred on the colour of the backdrop (as over the page)

@@ -61,6 +61,9 @@ export class InvoiceStore {
     return groups;
   });
 
+  /** Invoices to bill (open): badge of the "Invoice" navigation pill */
+  readonly toBillCount = computed(() => this.invoices().filter((invoice) => invoice.status === 'open').length);
+
   load(): void {
     if (this._loaded() || this.loading) return;
     this.loading = true;

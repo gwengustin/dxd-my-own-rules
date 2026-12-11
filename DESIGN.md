@@ -51,6 +51,8 @@ Sources: tokens in `src/styles/_tokens.scss`, shared styles in `src/styles.scss`
 - Small marks (chips, count badges, dots, damage marks, the button to speak): solid when the garage
   has to act (to bill, overdue, items to order), light otherwise (awaiting payment, paid), their
   text then in the colour (blue, green: dark enough to be read on their light background).
+- A page of the main menu with something for the garage to do shows how many after its name, in a
+  solid yellow badge (`problem-badge--to-do`): invoices to bill, items to order. None at zero.
 - Large surfaces (lines, change cards, warnings, the bubble of an answer not applied): always
   light, black text and icons: the background alone carries the colour.
 - They are named like the neutrals, by their shade: `--color-<colour>-flag` the colour of the
