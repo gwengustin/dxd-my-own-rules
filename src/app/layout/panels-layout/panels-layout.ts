@@ -18,6 +18,7 @@ import { TranscriptService } from '../../core/services/transcript.service';
 import { TranscriptPanel } from '../transcript-panel/transcript-panel';
 import { VehicleSidebar } from '../../shared/vehicle-sidebar/vehicle-sidebar';
 import { PanelWidthService } from '../../core/services/panel-width.service';
+import { SidebarService } from '../../core/services/sidebar.service';
 import { isDesktop } from '../../core/utils/breakpoints';
 
 /**
@@ -64,7 +65,11 @@ export class PanelsLayout {
 
   /** Below the desktop width the side panels overlay the work area */
   private readonly isDesktop = isDesktop;
-  readonly sidebarOpen = signal(this.isDesktop());
+  /**
+   * Desktop: shared by every page (see SidebarService), closed on a page it stays closed on the
+   * next. Below, it covers the work area: each page shows it closed
+   */
+  readonly sidebarOpen = this.isDesktop() ? inject(SidebarService).open : signal(false);
   /** Shared by every page (see TranscriptService.open) */
   readonly transcriptOpen = this.transcript.open;
 
