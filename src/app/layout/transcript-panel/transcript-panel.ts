@@ -251,7 +251,7 @@ export class TranscriptPanel {
     // it). Found by its id: messages of a later day (the data dated for the presentation,
     // rehearsed before) may come after it. Its answer asking a question: further if needed, its
     // question and its answers to choose above the button to speak. An answer of its own, after
-    // the answer of what was said (the example online, nothing heard): its bottom in view. The
+    // the answer of what was said (the prototype message online, nothing heard): its bottom in view. The
     // demo played at once (`?demo=end`): at the bottom, ready to speak
     let saidShown: string | undefined;
     let toEndShown = false;

@@ -136,7 +136,6 @@
     "thinking": "Answer on its way",
     "live": {
       "prototype": "This is only a prototype. Voice interaction is not possible.",
-      "example": "Here is an example, as if you had said the task “{{line}}” was done.",
       "notUnderstood": "Not understood: could you say it another way?",
       "offTopic": "Only the work of the garage is handled: the worksheets, clients, invoices and shopping list.",
       "badKey": "The API key is refused: check it in .env.local (or remove it to go through Claude Code).",
