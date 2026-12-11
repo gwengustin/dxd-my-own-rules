@@ -6,6 +6,7 @@
     "client": "Client",
     "shoppingList": "Shopping list",
     "badgeCount": "{{count}} items",
+    "toBillCount": "{{count}} to bill",
     "menu": "Pages"
   },
   "account": {
@@ -574,7 +575,7 @@
       "linkChipsUsage": "Opens the client or the vehicle.",
       "groupTitle": "Section",
       "groupsUsage": "Grey tab: the group opens and closes.",
-      "menuUsage": "Current page: a white tab joined to the page.",
+      "menuUsage": "Current page: a white tab joined to the page. In yellow, what the garage has to do there: invoices to bill, items to order.",
       "noticeUsage": "A state to know, no action.",
       "noticeWarning": "Its worksheets and invoices are deleted too.",
       "noticeWarningUsage": "A consequence, before confirming.",

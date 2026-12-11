@@ -57,7 +57,7 @@
 <ng-template #label let-item>
   <app-icon [name]="item.icon" />
   {{ item.labelKey | translate }}
-  @if (item.badge?.(); as count) {
-    <span class="problem-badge problem-badge--to-do badge" [attr.aria-label]="'nav.badgeCount' | translate: { count }">{{ count }}</span>
+  @if (item.badge?.count(); as count) {
+    <span class="problem-badge problem-badge--to-do badge" [attr.aria-label]="item.badge.labelKey | translate: { count }">{{ count }}</span>
   }
 </ng-template>

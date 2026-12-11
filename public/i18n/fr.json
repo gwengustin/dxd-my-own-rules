@@ -6,6 +6,7 @@
     "client": "Client",
     "shoppingList": "Liste d’achats",
     "badgeCount": "{{count}} articles",
+    "toBillCount": "{{count}} à facturer",
     "menu": "Pages"
   },
   "account": {
@@ -566,7 +567,7 @@
       "linkChipsUsage": "Ouvre le client ou le véhicule.",
       "groupTitle": "Section",
       "groupsUsage": "Onglet gris : le groupe s’ouvre et se ferme.",
-      "menuUsage": "Page courante : onglet blanc joint à la page.",
+      "menuUsage": "Page courante : onglet blanc joint à la page. En jaune, ce que le garage a à y faire : factures à établir, articles à commander.",
       "noticeUsage": "Un état à connaître, sans action.",
       "noticeWarning": "Ses fiches et ses factures sont supprimées aussi.",
       "noticeWarningUsage": "Une conséquence, avant de confirmer.",
