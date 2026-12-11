@@ -130,6 +130,18 @@ interface Shape {
   top: number;
   bottom: number;
   /**
+   * How far the left end shows above `top`: the line it shares with the pill above (shared-border),
+   * grey like the link (`overlap`, the card shown), one line above its box. The top of the link
+   * starts that much higher against it, level with it
+   */
+  rise: number;
+  /**
+   * How much of `rise` the right end goes up too (its box that high, e.g. a band from the line of
+   * its first field): the top of the link stays level up to it, else goes down to `top` across
+   * the gap
+   */
+  riseRight: number;
+  /**
    * Not facing each other, the left end lower (link option `elbow`): where it shows, the height
    * of the part going across
    */
@@ -422,7 +434,19 @@ export class FluidLinkService {
     const bottom = Math.min(l.bottom, r.bottom, leftRange[1], rightRange[1]);
     const low = this.low(link, l, r, leftRange, rightRange, bottom - top);
     const bend = low ? null : this.bend(link, l, r, leftRange, rightRange, bottom - top);
-    return { ends, l, r, leftRange, rightRange, top, bottom, low, bend };
+    // Its top the top of the link (not cut by its panel there), no pill on it (the line is theirs)
+    const start = link.ends[0];
+    const free =
+      !link.vertical && !!start.overlap && !start.box && Math.abs(l.top - top) < 0.5 && top - 1 > leftRange[0];
+    const rise =
+      free && !this.touching(link, { l, r }).some((pill) => {
+        const rect = pill.getBoundingClientRect();
+        return rect.bottom <= l.top + 1 && rect.left < l.right && rect.right > l.left;
+      })
+        ? sharedLineOut(start.element)
+        : 0;
+    const riseRight = Math.min(rise, Math.max(0, top - r.top));
+    return { ends, l, r, leftRange, rightRange, top, bottom, rise, riseRight, low, bend };
   }
 
   /**
@@ -500,10 +524,13 @@ export class FluidLinkService {
   private render(link: Link): void {
     if (!(link.layer ?? this.svg)) return;
     if (!link.path) this.create(link);
-    // Its own layer: drawn in window coordinates, moved back to where the layer is
+    // Its own layer: drawn in window coordinates, moved back to where the layer is. The browser
+    // draws the layer on a pixel of the screen (its place rounded, as it does for the ends): moved
+    // back by that place, else at a fraction of a pixel (a tile of the design system) the link would
+    // be half a pixel off its ends, a step along their edges
     if (link.layer) {
       const origin = link.layer.getBoundingClientRect();
-      link.group!.setAttribute('transform', `translate(${-origin.left} ${-origin.top})`);
+      link.group!.setAttribute('transform', `translate(${-snap(origin.left)} ${-snap(origin.top)})`);
     }
     const shape = this.shape(link);
     // Going into one end: the other one lets go first
@@ -517,7 +544,7 @@ export class FluidLinkService {
         : drop(shape, left, right, cellSize(), solid);
     link.path!.setAttribute('d', link.vertical ? transposePath(d) : d);
     // Cut out on their very edge: the link never covers their border (but its `overlap`)
-    const ends = link.ends.map((end, i) => (end.box ? '' : roundedRect(shape.ends[i], end.overlap ?? 0)));
+    const ends = link.ends.map((end, i) => (end.box ? '' : roundedRect(shape.ends[i], overlapPx(end))));
     // Vertical: across the scrolling, cut where the ends are cut (never over the header)
     if (link.vertical) {
       const [top, bottom] = link.clips.map(visibleRange).reduce((a, b) => [Math.max(a[0], b[0]), Math.min(a[1], b[1])]);
@@ -560,7 +587,7 @@ export class FluidLinkService {
    * line along its edge is drawn by them (shared-border), the link stays under it. Looked for again
    * when an end moves
    */
-  private touching(link: Link, shape: Shape): HTMLElement[] {
+  private touching(link: Link, shape: Pick<Shape, 'l' | 'r'>): HTMLElement[] {
     // Vertical: no pills touching the side of an end are looked for (the hours, the invoice)
     if (link.vertical) return [];
     const at = [shape.l, shape.r].map((box) => [box.left, box.top, box.right, box.bottom].map(Math.round)).join();
@@ -575,7 +602,7 @@ export class FluidLinkService {
         // hidden + of the settings, inserting a line there) would hide the pill. A pill that is not
         // hit itself (inert: the lines of the settings preview) is found in the one holding it
         for (const hit of document.elementsFromPoint(x, y)) {
-          const pill = hit instanceof HTMLElement ? (sharedLinePill(hit, end) ?? sharedLineChild(hit, x, y)) : null;
+          const pill = hit instanceof HTMLElement ? (sharedLinePill(hit, end) ?? sharedLineChild(hit, x, y, end)) : null;
           if (pill) {
             found.add(pill);
             break;
@@ -623,9 +650,10 @@ function drop(shape: Shape, pL: number, pR: number, cell: number, solid: [boolea
   if (half <= 0.5 || Math.max(pL, pR) <= 0.001) return '';
   const middle = (shape.top + shape.bottom) / 2;
   // Each lobe starts inside its end, where its edge is over the whole height of the link (the
-  // centre of a round end; the edge itself if it is straight there)
-  const insetL = Math.max(edgeInset(l, 'right', shape.top), edgeInset(l, 'right', shape.bottom));
-  const insetR = Math.max(edgeInset(r, 'left', shape.top), edgeInset(r, 'left', shape.bottom));
+  // centre of a round end; the edge itself if it is straight there), its top raised by the line
+  // of the card (rise) included: no notch between the link and a round corner just above `top`
+  const insetL = Math.max(edgeInset(l, 'right', shape.top - shape.rise), edgeInset(l, 'right', shape.bottom));
+  const insetR = Math.max(edgeInset(r, 'left', shape.top - shape.riseRight), edgeInset(r, 'left', shape.bottom));
   const startL = l.right - insetL;
   const startR = r.left + insetR;
   if (startR <= startL) return '';
@@ -639,12 +667,21 @@ function drop(shape: Shape, pL: number, pR: number, cell: number, solid: [boolea
   const height = (x: number) =>
     half * Math.min(1, Math.hypot(lobe(x - startL, insetL + outL), lobe(startR - x, insetR + outR)));
 
+  // The top level with the left end where it shows its line above the link (rise): level up to
+  // the right end if it goes that high, else down to the top of the link across the gap
+  // (smoothly: a pixel at most, no step)
+  const across = Math.max(r.left - l.right, 1);
+  const lift = (x: number) => {
+    const t = Math.min(1, Math.max(0, (x - l.right) / across));
+    return shape.rise + (shape.riseRight - shape.rise) * t * t * (3 - 2 * t);
+  };
+
   const top: Point[] = [];
   const bottom: Point[] = [];
   for (let i = 0; i <= SAMPLES; i++) {
     const x = startL + ((startR - startL) * i) / SAMPLES;
     const h = height(x);
-    top.push([x, middle - h]);
+    top.push([x, middle - h - (lift(x) * h) / half]);
     bottom.push([x, middle + h]);
   }
   const shapes: Point[][] = [[...top, ...bottom.reverse()]];
@@ -682,7 +719,9 @@ function drop(shape: Shape, pL: number, pR: number, cell: number, solid: [boolea
 function elbow(shape: Shape, pL: number, pR: number, cell: number): string {
   const { l, r, low } = shape;
   if (!low || Math.max(pL, pR) <= 0.001) return '';
-  const { top, bottom } = low;
+  // Across as high as the left end as it shows: its line above its box too (rise)
+  const top = low.top - shape.rise;
+  const { bottom } = low;
   const shapes: Point[][] = [];
 
   // Once they have met (the end of the growth): the tips become the corner, round outside (one
@@ -928,6 +967,18 @@ function snap(value: number): number {
   return Math.round(value * ratio) / ratio;
 }
 
+/**
+ * How far the link goes over the edge of an end (LinkEnd.overlap), plus one pixel of the screen
+ * when it does: the browser rounds the card to its pixels in its own way (a tile at a fraction of a
+ * pixel, a scale of 125 % or 150 %), up to one pixel from where the link is cut (snap). With only
+ * the `overlap`, their soft edges could then fall on the same pixel: a light seam along the round
+ * corners of the card shown
+ */
+function overlapPx(end: LinkEnd): number {
+  const overlap = end.overlap ?? 0;
+  return overlap > 0 ? overlap + 1 / (window.devicePixelRatio || 1) : 0;
+}
+
 function boxOf(end: LinkEnd): LinkBox {
   if (end.box) return end.box();
   const rect = end.element.getBoundingClientRect();
@@ -987,10 +1038,15 @@ function sharedLinePill(hit: HTMLElement, end: HTMLElement): HTMLElement | null 
   return null;
 }
 
-/** A child of `element` at (x, y) drawing a shared line, e.g. an inert line in its wrapper */
-function sharedLineChild(element: HTMLElement, x: number, y: number): HTMLElement | null {
+/**
+ * A child of `element` at (x, y) drawing a shared line, e.g. an inert line in its wrapper. Never
+ * the end itself: its edge at a fraction of a pixel, the point half a pixel past its snapped edge
+ * is still on it; cut out on its exact edge, it would undo its `overlap` (a light seam along its
+ * round corners)
+ */
+function sharedLineChild(element: HTMLElement, x: number, y: number, end: HTMLElement): HTMLElement | null {
   for (const child of Array.from(element.children)) {
-    if (!(child instanceof HTMLElement) || !sharedLineOut(child)) continue;
+    if (!(child instanceof HTMLElement) || child.contains(end) || !sharedLineOut(child)) continue;
     const rect = child.getBoundingClientRect();
     if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) return child;
   }
