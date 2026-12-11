@@ -388,7 +388,8 @@ $icon-item-width: 96px; // icon with its name under it
 // than its buttons, so they never overlap (scrolls only if the tile is narrower than the table)
 .states {
   display: grid;
-  grid-template-columns: max-content repeat(3, minmax(max-content, 1fr));
+  // The row titles wrap before the samples overflow
+  grid-template-columns: minmax(min-content, max-content) repeat(3, minmax(max-content, 1fr));
   align-items: center;
   gap: var(--space-200);
   overflow-x: auto;
