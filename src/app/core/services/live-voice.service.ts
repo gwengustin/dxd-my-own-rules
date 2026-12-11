@@ -2,21 +2,18 @@ import { DOCUMENT } from '@angular/common';
 import { Injectable, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { TranscriptChange } from '../models/transcript.model';
-import { Worksheet } from '../models/worksheet.model';
 import { nowIso } from '../utils/dates';
 import { AssistantReplyService, THINK_MS, wait } from './assistant-reply.service';
 import { AssistantService } from './assistant.service';
-import { ClientService } from './client.service';
 import { LanguageService } from './language.service';
 import { TranscriptService } from './transcript.service';
 import { UserService } from './user.service';
-import { WorksheetSettingsStore } from './worksheet-settings.store';
-import { WorksheetStore, isLocked } from './worksheet.store';
 
 /** Listening stops after this long without a new word (the browser alone stops at the first short
  * pause), or at a press */
 const SILENCE_MS = 1000;
+/** Online: listened to for this long (nothing written), before the prototype message */
+const PROTOTYPE_LISTEN_MS = 2000;
 
 /** The speech recognition of the browser (Web Speech API: not in the DOM types of TypeScript) */
 interface Recognition {
@@ -36,8 +33,9 @@ interface Recognition {
  *   Edge) writes it once said, then Claude understands it (AssistantService: the Claude API with
  *   a key, else Claude Code on this computer) and the answer is given like any other
  *   (AssistantReplyService). It stops after SILENCE_MS without a new word, or at a press.
- * - online (GitHub Pages): no key to call Claude. The assistant says it is a prototype, and shows an
- *   example: a planned line of an open worksheet marked as done (it can be rolled back).
+ * - online (GitHub Pages): no key to call Claude. It listens all the same for PROTOTYPE_LISTEN_MS
+ *   (or until a press), nothing written, then the assistant says it is a prototype: in red, as an
+ *   answer where nothing was done, to mark as read.
  */
 @Injectable({ providedIn: 'root' })
 export class LiveVoiceService {
@@ -45,9 +43,6 @@ export class LiveVoiceService {
   private readonly transcript = inject(TranscriptService);
   private readonly replies = inject(AssistantReplyService);
   private readonly assistant = inject(AssistantService);
-  private readonly worksheets = inject(WorksheetStore);
-  private readonly settings = inject(WorksheetSettingsStore);
-  private readonly clients = inject(ClientService);
   private readonly users = inject(UserService);
   private readonly language = inject(LanguageService);
   private readonly translate = inject(TranslateService);
@@ -59,12 +54,15 @@ export class LiveVoiceService {
   readonly busy = signal(false);
 
   private recognition: Recognition | null = null;
+  /** Online: stops the listening of the prototype at once */
+  private stopPrototype: (() => void) | null = null;
   private count = 0;
 
-  /** Listens (a press while listening: stops), or the example of the prototype */
+  /** Listens (a press while listening: stops); online, the message of the prototype */
   press(): void {
     if (this.listening()) {
       this.recognition?.stop();
+      this.stopPrototype?.();
       return;
     }
     if (this.busy()) return;
@@ -144,62 +142,30 @@ export class LiveVoiceService {
     }
   }
 
-  /** Online: it is a prototype; for the example, a planned line of an open worksheet marked as done */
+  /**
+   * Online: listened to all the same (waves, "Listening…") for PROTOTYPE_LISTEN_MS or until a
+   * press, nothing written; then it is a prototype, in red (nothing done): to mark as read
+   */
   private async prototype(): Promise<void> {
     this.busy.set(true);
     this.transcript.open.set(true);
     try {
+      this.listening.set(true);
+      await new Promise<void>((resolve) => {
+        const timer = setTimeout(resolve, PROTOTYPE_LISTEN_MS);
+        this.stopPrototype = () => {
+          clearTimeout(timer);
+          resolve();
+        };
+      });
+      this.stopPrototype = null;
+      this.listening.set(false);
       const id = this.replies.pending(`prototype-${Date.now()}-${++this.count}`);
       await wait(THINK_MS);
-      const example = this.example();
-      const intro = this.translate.instant('transcript.live.prototype');
-      if (!example) {
-        await this.replies.deliver(id, { text: intro });
-        return;
-      }
-      const { worksheet, change } = example;
-      const done = this.translate.instant('transcript.live.example', {
-        line: this.translate.instant(change.labelKey),
-        vehicle: worksheet.vehicle,
-        client: this.clients.nameOf(worksheet.clientId),
-      });
-      await this.replies.deliver(id, { text: `${intro} ${done}`, worksheetId: worksheet.id, changes: [change] });
+      await this.replies.deliver(id, { text: this.translate.instant('transcript.live.prototype'), problem: true });
     } finally {
       this.busy.set(false);
     }
-  }
-
-  /**
-   * A planned line still to do, on the worksheet shown if it is open, else on the first open
-   * worksheet that has one
-   */
-  private example(): { worksheet: Worksheet; change: TranscriptChange } | null {
-    this.settings.load();
-    const shown = /^\/worksheets\/([^/?#]+)/.exec(this.router.url)?.[1];
-    const open = this.worksheets.worksheets().filter((worksheet) => !isLocked(worksheet));
-    const candidates = [...open.filter((worksheet) => worksheet.id === shown), ...open];
-    for (const worksheet of candidates) {
-      const lines = (this.settings.templateFor(worksheet.kind)?.sections ?? []).flatMap((section) => section.lines);
-      for (const line of lines) {
-        const state = worksheet.lines[line.id];
-        if (!line.titleKey || !state?.planned || state.done) continue;
-        const shownValue = state.quantity || state.note;
-        return {
-          worksheet,
-          change: {
-            target: { type: 'worksheet', id: worksheet.id },
-            area: `line:${line.id}`,
-            labelKey: line.titleKey,
-            before: shownValue,
-            after: shownValue,
-            statusBefore: 'planned',
-            statusAfter: 'done',
-            patch: { before: { done: false }, after: { done: true } },
-          },
-        };
-      }
-    }
-    return null;
   }
 
   /** The speech recognition of the browser (Chrome, Edge), null where there is none (Firefox) */

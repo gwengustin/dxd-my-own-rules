@@ -136,7 +136,6 @@
     "thinking": "Réponse en cours",
     "live": {
       "prototype": "Ceci n’est qu’un prototype. Il n’est pas possible d’interagir vocalement.",
-      "example": "Voici un exemple si la tâche « {{line}} » avait été dite comme terminée.",
       "notUnderstood": "Phrase pas comprise : pouvez-vous la redire autrement ?",
       "offTopic": "Seul le travail de l’atelier est pris en charge : les fiches, les clients, les factures et la liste d’achats.",
       "badKey": "La clé d’API est refusée : vérifiez-la dans .env.local (ou retirez-la pour passer par Claude Code).",
