@@ -8,11 +8,11 @@
   </div>
   <div class="footer__contact">
     <span>{{ 'invoice.contact' | translate }} : {{ contact.person }} {{ contact.phone }}</span>
-    <span>{{ 'invoice.workshop' | translate }} : {{ contact.workshop }}</span>
+    <span>{{ 'invoice.workshop' | translate: { address: contact.workshop } }}</span>
   </div>
   <a class="footer__website" [href]="'https://' + contact.website" target="_blank" rel="noopener">{{ contact.website }}</a>
   <div class="footer__office">
     <a [href]="'mailto:' + contact.email">{{ contact.email }}</a>
-    <span>{{ 'invoice.office' | translate }} : {{ contact.office }}</span>
+    <span>{{ 'invoice.office' | translate: { address: contact.office } }}</span>
   </div>
 </footer>

@@ -2,6 +2,8 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { API_ENDPOINTS } from '../api/api.config';
 import { ApiService } from '../api/api.service';
 import { ShoppingListItem } from '../models/shopping-list.model';
+import { onDataLanguageChange } from './language.service';
+import { relocalize } from '../utils/localized';
 import { UndoService } from './undo.service';
 import { nowIso } from '../utils/dates';
 
@@ -28,6 +30,8 @@ export class ShoppingListService {
   readonly count = computed(() => this._items().filter((item) => !item.ordered).length);
 
   constructor() {
+    // The texts of the data written in the new language
+    onDataLanguageChange((language) => this.history.rewrite(this._items, (list) => relocalize(list, language)));
     this.api.get<ShoppingListItem[]>(API_ENDPOINTS.shoppingList).subscribe((items) => {
       this._items.set(items);
       this.history.track(this._items);

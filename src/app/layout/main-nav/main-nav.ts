@@ -52,7 +52,7 @@ export class MainNav {
   protected readonly items: NavItem[] = [
     { path: '/worksheets', labelKey: 'nav.worksheet', icon: 'tool' },
     { path: '/invoices', labelKey: 'nav.invoice', icon: 'invoice' },
-    { path: '/clients', labelKey: 'nav.clients', icon: 'person' },
+    { path: '/clients', labelKey: 'nav.client', icon: 'person' },
     { path: '/shopping-list', labelKey: 'nav.shoppingList', icon: 'cart', badge: () => this.shoppingList.count() },
   ];
 

@@ -3,12 +3,12 @@
     "id": "start",
     "worksheetId": "ws-1006",
     "said": {
-      "en": "I started on Fabrice's Kia five minutes ago. Add a comment: these summer tyres will only last one more season.",
-      "fr": "J'ai commencé il y a 5 min sur la Kia de Fabrice, ajoute une observation : ces pneus été ne feront plus qu'une saison."
+      "en": "I started on Fabrice’s Kia five minutes ago. Add a comment: these summer tyres will only last one more season.",
+      "fr": "J’ai commencé il y a 5 min sur la Kia de Fabrice, ajoute une observation : ces pneus été ne feront plus qu’une saison."
     },
     "reply": {
       "text": {
-        "en": "Hours started five minutes ago on Fabrice's Kia. “Summer tyres, one more season” added as comments.",
+        "en": "Hours started five minutes ago on Fabrice’s Kia. “Summer tyres, one more season” added as comments.",
         "fr": "Heures lancées il y a 5 minutes sur la Kia de Fabrice. « Pneus été, encore 1 saison » ajouté aux observations."
       },
       "changes": [
@@ -57,11 +57,11 @@
     "later": 30,
     "said": {
       "en": "Gotta run. On the Kia, wheels tightened, check the front right tyre pressure again.",
-      "fr": "Je m'absente. Sur la Kia, roues serrées, revérifier la pression du pneu avant droit."
+      "fr": "Je m’absente. Sur la Kia, roues serrées, revérifier la pression du pneu avant droit."
     },
     "reply": {
       "text": {
-        "en": "Hours stopped. Noted on the wheel change of Fabrice's Kia: check the front right tyre pressure again.",
+        "en": "Hours stopped. Noted on the wheel change of Fabrice’s Kia: check the front right tyre pressure again.",
         "fr": "Heures arrêtées. Noté sur la pose des roues de la Kia de Fabrice : revérifier la pression du pneu avant droit."
       },
       "changes": [
@@ -111,12 +111,12 @@
     "worksheetId": "ws-1006",
     "later": 60,
     "said": {
-      "en": "Back on the Kia. What's left to do?",
-      "fr": "Je reprends la Kia. Qu'est-ce qu'il reste à faire ?"
+      "en": "Back on the Kia. What’s left to do?",
+      "fr": "Je reprends la Kia. Qu’est-ce qu’il reste à faire ?"
     },
     "reply": {
       "text": {
-        "en": "Hours started again. On Fabrice's Kia, the front right tyre pressure still needs checking again. Then the service: oil change with oil filter and drain plug washer, air and cabin air filters, brake fluid and washer fluid, and cleaning the rear brakes.",
+        "en": "Hours started again. On Fabrice’s Kia, the front right tyre pressure still needs checking again. Then the service: oil change with oil filter and drain plug washer, air and cabin air filters, brake fluid and washer fluid, and cleaning the rear brakes.",
         "fr": "Heures relancées. Sur la Kia de Fabrice, il reste à revérifier la pression du pneu avant droit. Puis le service : vidange avec filtre à huile et joint de bouchon, filtres à air et à pollen, liquide de frein et lave-glace, et le nettoyage des freins AR."
       },
       "changes": [
@@ -148,7 +148,7 @@
     },
     "reply": {
       "text": {
-        "en": "5W/30, 4.2 litres, as at its last service.",
+        "en": "5W-30, 4.2 litres, as at its last service.",
         "fr": "5W/30, 4,2 litres, à son dernier service."
       },
       "show": {
@@ -163,49 +163,21 @@
   {
     "id": "kiaDone",
     "worksheetId": "ws-1006",
-    "silent": true,
     "later": 90,
     "said": {
-      "en": "Tyre pressure checked again, all good. Oil change done with 4.2 litres, oil filter and drain plug washer replaced, and the pollen filter too.",
-      "fr": "Pression recontrôlée, c'est bon. Vidange faite avec 4,2 litres, filtre à huile et joint de bouchon changés, et le filtre d'habitacle aussi."
+      "en": "Oil change done with 4.2 litres, oil filter and drain plug washer replaced, and the pollen filter too.",
+      "fr": "Vidange faite avec 4,2 litres, filtre à huile et joint de bouchon changés, et le filtre d’habitacle aussi."
     },
     "reply": {
       "text": {
-        "en": "Wheel change, engine oil, oil filter and drain plug washer marked as done on Fabrice's Kia worksheet.",
-        "fr": "Pose des roues, huile moteur, filtre à huile et joint de bouchon cochés « Fait » sur la fiche de la Kia de Fabrice."
+        "en": "Engine oil, oil filter and drain plug washer marked as done on Fabrice’s Kia worksheet.",
+        "fr": "Huile moteur, filtre à huile et joint de bouchon cochés « Fait » sur la fiche de la Kia de Fabrice."
       },
       "question": {
         "en": "“Pollen filter”: which one do you mean?",
-        "fr": "« Filtre d'habitacle » : lequel ?"
+        "fr": "« Filtre d’habitacle » : lequel ?"
       },
       "changes": [
-        {
-          "target": {
-            "type": "worksheet",
-            "id": "ws-1006"
-          },
-          "area": "line:wheelChange",
-          "labelKey": "template.labour.wheelChange",
-          "before": {
-            "en": "Check the front right tyre pressure again",
-            "fr": "Revérifier la pression du pneu avant droit"
-          },
-          "after": {
-            "en": "Tyre pressure checked",
-            "fr": "Pression contrôlée"
-          },
-          "statusBefore": "planned",
-          "statusAfter": "done",
-          "patch": {
-            "after": {
-              "done": true,
-              "note": {
-                "en": "Tyre pressure checked",
-                "fr": "Pression contrôlée"
-              }
-            }
-          }
-        },
         {
           "target": {
             "type": "worksheet",
@@ -268,7 +240,7 @@
           },
           "reply": {
             "en": "Cabin air filter marked as done. “Pollen filter” is saved as a synonym.",
-            "fr": "Filtre à pollen coché « Fait ». « Filtre d'habitacle » est enregistré comme synonyme."
+            "fr": "Filtre à pollen coché « Fait ». « Filtre d’habitacle » est enregistré comme synonyme."
           },
           "changes": [
             {
@@ -331,8 +303,8 @@
             "fr": "Autre chose"
           },
           "reply": {
-            "en": "Noted in the comments of Fabrice's Kia worksheet: pollen filter changed.",
-            "fr": "Noté dans les observations de la fiche de la Kia de Fabrice : filtre d'habitacle changé."
+            "en": "Noted in the comments of Fabrice’s Kia worksheet: pollen filter changed.",
+            "fr": "Noté dans les observations de la fiche de la Kia de Fabrice : filtre d’habitacle changé."
           },
           "changes": [
             {
@@ -345,7 +317,7 @@
               "before": "{{comments}}",
               "after": {
                 "en": "{{commentsLine}}• Pollen filter changed",
-                "fr": "{{commentsLine}}• Filtre d'habitacle changé"
+                "fr": "{{commentsLine}}• Filtre d’habitacle changé"
               },
               "patch": {
                 "before": {
@@ -354,7 +326,7 @@
                 "after": {
                   "comments": {
                     "en": "{{commentsLine}}• Pollen filter changed",
-                    "fr": "{{commentsLine}}• Filtre d'habitacle changé"
+                    "fr": "{{commentsLine}}• Filtre d’habitacle changé"
                   }
                 }
               }
@@ -375,7 +347,7 @@
     "reply": {
       "text": {
         "en": "Cabin air filter marked as done. “Pollen filter” is saved as a synonym.",
-        "fr": "Filtre à pollen coché « Fait ». « Filtre d'habitacle » est enregistré comme synonyme."
+        "fr": "Filtre à pollen coché « Fait ». « Filtre d’habitacle » est enregistré comme synonyme."
       },
       "changes": [
         {
@@ -402,12 +374,91 @@
     }
   },
   {
+    "id": "kiaChecks",
+    "worksheetId": "ws-1006",
+    "silent": true,
+    "later": 40,
+    "said": {
+      "en": "Tyre pressure checked again, all good. Air filter and brake fluid replaced.",
+      "fr": "Pression recontrôlée, c’est bon. Filtre à air et liquide de frein changés."
+    },
+    "reply": {
+      "text": {
+        "en": "Wheel change, air filter and brake fluid marked as done on Fabrice’s Kia worksheet, the note about the tyre pressure removed.",
+        "fr": "Pose des roues, filtre à air et liquide de frein cochés « Fait » sur la fiche de la Kia de Fabrice, la note sur la pression retirée."
+      },
+      "changes": [
+        {
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1006"
+          },
+          "area": "line:wheelChange",
+          "labelKey": "template.labour.wheelChange",
+          "before": {
+            "en": "Check the front right tyre pressure again",
+            "fr": "Revérifier la pression du pneu avant droit"
+          },
+          "after": "",
+          "statusBefore": "planned",
+          "statusAfter": "done",
+          "patch": {
+            "after": {
+              "done": true,
+              "note": ""
+            }
+          }
+        },
+        {
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1006"
+          },
+          "area": "line:airFilter",
+          "labelKey": "template.parts.airFilter",
+          "before": "",
+          "after": "",
+          "statusBefore": "planned",
+          "statusAfter": "done",
+          "patch": {
+            "before": {
+              "done": false
+            },
+            "after": {
+              "done": true
+            }
+          }
+        },
+        {
+          "target": {
+            "type": "worksheet",
+            "id": "ws-1006"
+          },
+          "area": "line:brakeFluid",
+          "labelKey": "template.fluids.brakeFluid",
+          "before": "DOT 4",
+          "after": "DOT 4",
+          "statusBefore": "planned",
+          "statusAfter": "done",
+          "patch": {
+            "before": {
+              "done": false
+            },
+            "after": {
+              "done": true
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
     "id": "ducati",
     "worksheetId": "ws-1007",
     "silent": true,
-    "later": 20,
+    "later": 15,
     "said": {
-      "en": "Check of Corentin’s Ducati: the chain kit must be replaced, 15/43. The battery is weak, to replace. And some screws have rusted. Order the chain kit and the battery.",
+      "en": "Inspection of Corentin’s Ducati: the chain kit must be replaced, 15/43. The battery is weak, it needs replacing. And some screws have rusted. Order the chain kit and the battery.",
       "fr": "Contrôle de la Ducati de Corentin : le kit chaîne est à changer, en 15/43. La batterie est faible, à changer. Et il y a de la rouille sur la visserie. Commande le kit chaîne et la batterie."
     },
     "reply": {

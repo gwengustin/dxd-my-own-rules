@@ -10,6 +10,8 @@ import {
 } from '../models/worksheet-template.model';
 import { VehicleKind } from '../models/vehicle-brand.model';
 import { LineState, emptyLineState } from '../models/worksheet.model';
+import { onDataLanguageChange } from './language.service';
+import { relocalize } from '../utils/localized';
 import { UndoService } from './undo.service';
 
 /**
@@ -24,6 +26,11 @@ export class WorksheetSettingsStore {
 
   private readonly _settings = signal<WorksheetSettings | null>(null);
   private loading = false;
+
+  constructor() {
+    // The texts of the data written in the new language
+    onDataLanguageChange((language) => this.history.rewrite(this._settings, (settings) => relocalize(settings, language)));
+  }
 
 
   /**

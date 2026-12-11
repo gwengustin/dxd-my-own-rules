@@ -6,7 +6,7 @@ import { LocalizedText } from '../models/transcript.model';
 
 /** Read when a voice is chosen, to hear it */
 const SAMPLE: Record<Language, string> = {
-  en: "Start time and kilometres added to Fabrice's Kia worksheet.",
+  en: 'Start time and kilometres added to Fabrice’s Kia worksheet.',
   fr: 'Heure de début et kilomètres ajoutés à la fiche de la Kia de Fabrice.',
 };
 

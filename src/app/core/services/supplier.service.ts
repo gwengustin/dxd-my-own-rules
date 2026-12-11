@@ -2,7 +2,8 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { API_ENDPOINTS } from '../api/api.config';
 import { ApiService } from '../api/api.service';
 import { Supplier } from '../models/supplier.model';
-import { LanguageService } from './language.service';
+import { LanguageService, onDataLanguageChange } from './language.service';
+import { relocalize } from '../utils/localized';
 import { UndoService } from './undo.service';
 
 /**
@@ -24,6 +25,8 @@ export class SupplierService {
   });
 
   constructor() {
+    // The texts of the data written in the new language
+    onDataLanguageChange((language) => this.history.rewrite(this._suppliers, (list) => relocalize(list, language)));
     this.api.get<Supplier[]>(API_ENDPOINTS.suppliers).subscribe((suppliers) => {
       this._suppliers.set(suppliers);
       this.history.track(this._suppliers);

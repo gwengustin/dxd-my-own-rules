@@ -44,6 +44,8 @@ export class UndoService {
   private readonly router = inject(Router);
 
   private readonly sources = new Set<UndoSource>();
+  /** The source registered for each signal tracked (see `rewrite`) */
+  private readonly bySignal = new Map<WritableSignal<unknown>, UndoSource>();
   /** States before the edits, most recent last */
   private readonly undoStack = signal<Step[]>([]);
   private readonly redoStack = signal<Step[]>([]);
@@ -65,11 +67,27 @@ export class UndoService {
    * saved before do not hold that data, it is left as is when they are put back).
    */
   track<T>(source: WritableSignal<T> | UndoSource<T>): void {
-    this.sources.add(
-      (typeof source === 'function'
-        ? { get: () => source(), set: (value: T) => source.set(value) }
-        : source) as UndoSource,
-    );
+    const registered = (
+      typeof source === 'function' ? { get: () => source(), set: (value: T) => source.set(value) } : source
+    ) as UndoSource;
+    if (typeof source === 'function') this.bySignal.set(source as WritableSignal<unknown>, registered);
+    this.sources.add(registered);
+  }
+
+  /**
+   * The data written again (not an edit: no step), and so are its states kept for undo / redo:
+   * its texts in another language (see `onDataLanguageChange`)
+   */
+  rewrite<T>(source: WritableSignal<T>, write: (value: T) => T): void {
+    source.set(write(source()));
+    const registered = this.bySignal.get(source as WritableSignal<unknown>);
+    if (!registered) return;
+    const rewritten = (step: Step): Step =>
+      step.states.has(registered)
+        ? { ...step, states: new Map([...step.states].map(([key, value]) => [key, key === registered ? write(value as T) : value])) }
+        : step;
+    this.undoStack.update((stack) => stack.map(rewritten));
+    this.redoStack.update((stack) => stack.map(rewritten));
   }
 
   /** Saves the state of the data before an edit: call it first, then edit */

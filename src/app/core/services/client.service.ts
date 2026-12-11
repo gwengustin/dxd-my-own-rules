@@ -3,6 +3,8 @@ import { ApiService } from '../api/api.service';
 import { API_ENDPOINTS } from '../api/api.config';
 import { Address, Client, ClientChanges, Vehicle, VehicleChanges, VehicleKind } from '../models/client.model';
 import { VehicleBrandService } from './vehicle-brand.service';
+import { onDataLanguageChange } from './language.service';
+import { relocalize } from '../utils/localized';
 import { UndoService } from './undo.service';
 import { sameName } from '../utils/names';
 
@@ -40,6 +42,8 @@ export class ClientService {
   );
 
   constructor() {
+    // The texts of the data written in the new language
+    onDataLanguageChange((language) => this.history.rewrite(this._clients, (list) => relocalize(list, language)));
     this.api.get<Client[]>(API_ENDPOINTS.clients).subscribe((clients) => {
       this._clients.set(clients);
       this.history.track(this._clients);

@@ -50,23 +50,30 @@
     }
   }
 
-  // Closed by the user (class .is-closing on the host, see PanelLeave): the rail takes its place at
-  // once, the panel stays over it. The opening in reverse: first what is joined to it goes into it
-  // (its link, the band of the page: see cardLink.letGo, --duration-link-away), then it goes back
-  // into its button and the page follows (PanelsLayout)
+  // Closed by the user (class .is-closing on the host, see PanelLeave): the rail is shown at once,
+  // the panel over it. The opening in reverse: first what is joined to it goes into it (its link,
+  // the band of the page: see cardLink.letGo, --duration-link-away), then it goes back into its
+  // button. It keeps its place meanwhile: the work area takes the room left once it is gone, in
+  // one go (a page laid out on its width is never squeezed nor cut), and the page slides to its
+  // new place (PanelsLayout)
   @media (prefers-reduced-motion: no-preference) {
     :host(.is-closing) .panel {
       animation: panel-out-#{$side} var(--transition-panel-out) forwards;
       animation-delay: var(--duration-link-away);
       pointer-events: none;
 
-      // Over the work area, under the fluid links (they go with it)
+      // Over its rail, under the fluid links (they go with it)
       @media (min-width: bp.$width-lg) {
+        z-index: var(--z-raised);
+      }
+    }
+
+    // The rail under the panel, on the side of the window edge
+    @media (min-width: bp.$width-lg) {
+      :host(.is-closing) .rail {
         position: absolute;
         top: 0;
-        bottom: 0;
         #{$side}: 0;
-        z-index: var(--z-raised);
       }
     }
   }

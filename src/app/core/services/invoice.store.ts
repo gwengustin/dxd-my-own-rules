@@ -13,6 +13,8 @@ import {
 } from '../models/invoice.model';
 import { TemplateSection } from '../models/worksheet-template.model';
 import { Worksheet, parseQuantity } from '../models/worksheet.model';
+import { onDataLanguageChange } from './language.service';
+import { relocalize } from '../utils/localized';
 import { UndoService } from './undo.service';
 import { todayIso } from '../utils/dates';
 
@@ -35,6 +37,14 @@ export class InvoiceStore {
   private readonly _company = signal<Company | null>(null);
   private readonly _loaded = signal(false);
   private loading = false;
+
+  constructor() {
+    // The texts of the data written in the new language
+    onDataLanguageChange((language) => {
+      this.history.rewrite(this._invoices, (invoices) => relocalize(invoices, language));
+      this._company.update((company) => relocalize(company, language));
+    });
+  }
 
   /** Shown invoices (not the ones of a reopened worksheet) */
   readonly invoices = computed(() => this._invoices().filter((invoice) => !invoice.hidden));

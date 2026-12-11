@@ -53,11 +53,17 @@
           <!-- The actions of the page, on the right of the name, apart from the fields (like those of
                the worksheet). With worksheets / invoices: archive (kept, can be restored). Without:
                delete -->
-          <div class="client-actions">
+          <div class="client-actions" data-link-over>
             @if (c.archived) {
-              <button type="button" class="button" appSnap="inline" (click)="setArchived(c, false)">
+              <button
+                type="button"
+                class="button"
+                appSnap="inline"
+                [attr.title]="'clients.restore' | translate"
+                (click)="setArchived(c, false)"
+              >
                 <app-icon name="unarchive" />
-                {{ 'clients.restore' | translate }}
+                <span class="client-actions__label">{{ 'clients.restore' | translate }}</span>
               </button>
             } @else if (hasWorksheets()) {
               <!-- Not while it has open worksheets or unpaid invoices -->
@@ -70,7 +76,7 @@
                 (click)="setArchived(c, true)"
               >
                 <app-icon name="archive" />
-                {{ 'clients.archive' | translate }}
+                <span class="client-actions__label">{{ 'clients.archive' | translate }}</span>
               </button>
             } @else {
               <button
@@ -78,10 +84,11 @@
                 class="button"
                 appSnap="inline"
                 aria-haspopup="dialog"
+                [attr.title]="'clients.delete' | translate"
                 (click)="confirmDelete.set(true)"
               >
                 <app-icon name="delete" />
-                {{ 'clients.delete' | translate }}
+                <span class="client-actions__label">{{ 'clients.delete' | translate }}</span>
               </button>
             }
           </div>

@@ -1,4 +1,5 @@
 @use 'breakpoints' as bp;
+@use 'page-column';
 
 // The page scrolls inside the main area (the window itself never scrolls); like the work area of
 // the other pages, it is the `work-area` container the task lines adapt to
@@ -10,7 +11,13 @@
   container: work-area / inline-size;
 }
 
-// The page: global .page-content (styles.scss)
+// The page: global .page-content (styles.scss), but wider: no side panel on this page, as on the
+// design system page
+.page-content {
+  max-width: none;
+  margin-inline: 0;
+  @include page-column.page-column(var(--page-wide-max-width));
+}
 
 .page__head {
   display: flex;

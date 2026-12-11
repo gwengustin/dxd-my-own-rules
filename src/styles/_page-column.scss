@@ -1,10 +1,11 @@
-// The column of a page in the work area (worksheet, client, invoice): at most --page-max-width,
-// in whole cells, at least a cell from each edge; on its left (--band-width, where the grey band of
-// the page goes) half of the space left, in whole cells too. The column starts on the grid, at the
-// same place on every page. Placed by the side padding of the element, which fills the work area
-// (100%: its width). Use with: @use 'page-column'; @include page-column.page-column;
-@mixin page-column {
-  --column: round(down, min(100% - 2 * var(--cell-size), var(--page-max-width)), var(--cell-size));
+// The column of a page in the work area (worksheet, client, invoice): at most --page-max-width
+// (a page without a side panel, settings: $max-width --page-wide-max-width), in whole cells, at
+// least a cell from each edge; on its left (--band-width, where the grey band of the page goes)
+// half of the space left, in whole cells too. The column starts on the grid, at the same place on
+// every page. Placed by the side padding of the element, which fills the work area (100%: its
+// width). Use with: @use 'page-column'; @include page-column.page-column;
+@mixin page-column($max-width: var(--page-max-width)) {
+  --column: round(down, min(100% - 2 * var(--cell-size), #{$max-width}), var(--cell-size));
   --band-width: round(down, (100% - var(--column)) / 2, var(--cell-size));
   padding-inline: var(--band-width) calc(100% - var(--band-width) - var(--column));
 }

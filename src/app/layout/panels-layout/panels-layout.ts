@@ -18,6 +18,7 @@ import { TranscriptService } from '../../core/services/transcript.service';
 import { TranscriptPanel } from '../transcript-panel/transcript-panel';
 import { VehicleSidebar } from '../../shared/vehicle-sidebar/vehicle-sidebar';
 import { PanelWidthService } from '../../core/services/panel-width.service';
+import { SidebarService } from '../../core/services/sidebar.service';
 import { isDesktop } from '../../core/utils/breakpoints';
 
 /**
@@ -31,8 +32,11 @@ import { isDesktop } from '../../core/utils/breakpoints';
  *     …work area content…
  *   </app-panels-layout>
  *
- * A panel opening or closing: the work area takes its new width at once, and its content slides
- * from where it was to where it goes, with the panel (no jump when the panel is gone).
+ * A panel opening: the work area takes its new width at once, and its content slides from where
+ * it was to where it goes, with the panel. Closing: the panel keeps its place until it is gone
+ * (side-panel .is-closing), then the work area takes the room left in one go and its content
+ * slides there. Content as wide as the work area marked `data-width-follows-panel` (shopping list)
+ * also grows or shrinks as it slides: never cut nor wider than its place.
  *
  * The transcript opens twice as wide as the side panel: if the work area would then be narrower
  * than its base size (a page as wide as an invoice, a cell on each side), the side panel closes
@@ -61,7 +65,11 @@ export class PanelsLayout {
 
   /** Below the desktop width the side panels overlay the work area */
   private readonly isDesktop = isDesktop;
-  readonly sidebarOpen = signal(this.isDesktop());
+  /**
+   * Desktop: shared by every page (see SidebarService), closed on a page it stays closed on the
+   * next. Below, it covers the work area: each page shows it closed
+   */
+  readonly sidebarOpen = this.isDesktop() ? inject(SidebarService).open : signal(false);
   /** Shared by every page (see TranscriptService.open) */
   readonly transcriptOpen = this.transcript.open;
 
@@ -91,37 +99,53 @@ export class PanelsLayout {
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       const area = this.workArea().nativeElement;
-      // Where the content of each element in the work area starts, as laid out (not as moving)
-      const starts = new WeakMap<Element, number>();
-      const record = () => {
-        for (const child of Array.from(area.children)) starts.set(child, contentStart(child as HTMLElement));
-      };
+      // Where each element of the work area is, as laid out (not as moving)
+      const boxes = new WeakMap<Element, Box>();
+      const measure = () => Array.from(area.children).map((child) => [child, box(child as HTMLElement)] as const);
+      let running: Animation[] = [];
       let panels = this.panels();
-      record();
-      // The work area resized: if a panel opened / closed, its content slides from where it was
+      for (const [child, now] of measure()) boxes.set(child, now);
+      // The work area resized: if a panel opened / closed, its content goes from where it was
       const observer = new ResizeObserver(() => {
         const now = this.panels();
+        // A movement still going: the elements measured where they go, not where they are shown
+        running.forEach((animation) => animation.cancel());
+        running = [];
+        const measured = measure();
         if (now.key !== panels.key && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          // As the panel: it slides out (closing) or in (opening)
+          // Opening: with the panel, sliding in. Closing: the panel kept its place until it was gone
+          // (side-panel .is-closing), the page then takes the room left
           const closing = now.count < panels.count;
           const [duration, easing] = cssTransition(closing ? '--transition-panel-out' : '--transition-panel');
-          // Closing: once what is joined to the panel went into it (--duration-link-away), as the panel
-          const [delay] = closing ? cssTransition('--duration-link-away') : [0];
-          for (const child of Array.from(area.children)) {
-            const before = starts.get(child);
-            const shift = before === undefined ? 0 : before - contentStart(child as HTMLElement);
-            if (Math.abs(shift) > 1) {
-              child.animate([{ transform: `translateX(${shift}px)` }, { transform: 'none' }], {
-                duration,
-                easing,
-                delay,
-                fill: 'backwards',
-              });
+          const timing: KeyframeAnimationOptions = { duration, easing, fill: 'backwards' };
+          for (const [child, after] of measured) {
+            const before = boxes.get(child);
+            if (!before) continue;
+            if (child.hasAttribute('data-width-follows-panel') && Math.abs(before.width - after.width) > 1) {
+              // Its width changes too (rows as wide as the work area): it grows or shrinks as it
+              // slides, never cut. Only when asked: a page laid out on the width of the work area
+              // (container queries) takes its new layout at once, it would be squeezed in its old width.
+              // Left margin from where it would be without one
+              const base = after.left - after.marginLeft;
+              running.push(
+                child.animate(
+                  [
+                    { marginLeft: `${before.left - base}px`, width: `${before.width}px` },
+                    { marginLeft: `${after.left - base}px`, width: `${after.width}px` },
+                  ],
+                  timing,
+                ),
+              );
+            } else if (Math.abs(before.start - after.start) > 1) {
+              // Else it only slides
+              running.push(
+                child.animate([{ transform: `translateX(${before.start - after.start}px)` }, { transform: 'none' }], timing),
+              );
             }
           }
         }
         panels = now;
-        record();
+        for (const [child, after] of measured) boxes.set(child, after);
       });
       observer.observe(area);
       destroyRef.onDestroy(() => observer.disconnect());
@@ -177,9 +201,27 @@ function cssLength(value: string): number {
   return width;
 }
 
-/** Left of the content box of an element, in the layout (transforms left out) */
-function contentStart(element: HTMLElement): number {
-  return element.offsetLeft + element.clientLeft + (parseFloat(getComputedStyle(element).paddingLeft) || 0);
+/** Where an element of the work area is laid out (transforms left out), in px */
+interface Box {
+  /** Left of its border box */
+  left: number;
+  /** Width of its border box */
+  width: number;
+  /** Its left margin as laid out (an automatic one too) */
+  marginLeft: number;
+  /** Left of its content box */
+  start: number;
+}
+
+function box(element: HTMLElement): Box {
+  const style = getComputedStyle(element);
+  const left = element.offsetLeft;
+  return {
+    left,
+    width: element.offsetWidth,
+    marginLeft: parseFloat(style.marginLeft) || 0,
+    start: left + element.clientLeft + (parseFloat(style.paddingLeft) || 0),
+  };
 }
 
 /** "200ms ease-out" (a transition token) as a duration in ms and an easing */

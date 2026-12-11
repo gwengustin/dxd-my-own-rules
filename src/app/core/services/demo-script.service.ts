@@ -45,7 +45,8 @@ interface DemoStep {
   answers?: string;
   /**
    * Silent demo: what is said written at once (no listening), the answer shown after a short pause
-   * and not read aloud (its changes applied and shown as usual)
+   * and not read aloud (its changes applied and shown as usual). A step that answers a question by
+   * voice (`answers`) is still listened to: the presenter says it, only its answer is not read aloud
    */
   silent?: boolean;
   /**
@@ -86,8 +87,8 @@ const FIVE_MINUTES = 5 * 60_000;
  * `demo-script.json`. The panel opens, listens (waves on the grid, ListeningGrid) for about the time
  * it takes to say the sentence (a second press: at once), writes it, then the answer
  * (AssistantReplyService). A silent step (`silent`) writes what is said at once and does not read
- * its answer aloud. Reloading the page starts the demo again from its data. Only with
- * `?demo` in the address (DEMO_MODE), and until its last step: then (and without `?demo`) the
+ * its answer aloud (one that answers a question by voice is still listened to). Reloading the page
+ * starts the demo again from its data. Only with `?demo` in the address (DEMO_MODE), and until its last step: then (and without `?demo`) the
  * button listens for real (LiveVoiceService), the "next" key of the remote too (in that tab; without
  * `?demo`, the keys are left to the page). A question still open when "next" is pressed: its first
  * answer is chosen, the next press plays the next step; unless the next step answers it by voice
@@ -125,7 +126,11 @@ export class DemoScriptService {
   /** Pressed again while listening: what was said written at once */
   private allWords = false;
   /** The steps played at once (`?demo=end`): no listening, no pauses, nothing read aloud or shown */
-  private atOnce = false;
+  private readonly _atOnce = signal(false);
+  /** Played at once (`?demo=end`): how many messages were said then (0: not played at once). The
+   * panel ends at the bottom, ready to speak, not on the last of them */
+  private readonly _playedToEnd = signal(0);
+  readonly playedToEnd = this._playedToEnd.asReadonly();
   /** The last time written in the hours ({{now}}, {{nowUp}}): the next ones never before it */
   private lastTime = 0;
 
@@ -168,13 +173,14 @@ export class DemoScriptService {
 
   /** All the steps at once, a question answered by its first answer (as at the presentation) */
   private async playToEnd(): Promise<void> {
-    this.atOnce = true;
+    this._atOnce.set(true);
     for (const step of this.steps()) {
       this.index.update((index) => index + 1);
       await this.play(step);
       this.answerFirst(step);
     }
-    this.atOnce = false;
+    this._atOnce.set(false);
+    this._playedToEnd.set(this.transcript.live().length);
   }
 
   /**
@@ -214,7 +220,7 @@ export class DemoScriptService {
   /** What is said: listened to for about the time it takes to say it, then written at once */
   private async hear(step: DemoStep, vars: Record<string, string>): Promise<void> {
     const said = resolve(step.said, vars);
-    if (!step.silent && !this.atOnce) {
+    if ((!step.silent || step.answers) && !this._atOnce()) {
       const words = this.transcript.localized(said).split(' ').length;
       this.allWords = false;
       this.listening.set(true);
@@ -234,7 +240,7 @@ export class DemoScriptService {
   /** The answer: its changes applied, read aloud (not a silent step), then shown on its page */
   private async answer(step: DemoStep, vars: Record<string, string>): Promise<void> {
     const id = this.replies.pending(`demo-${step.id}-reply`, step.worksheetId);
-    if (!this.atOnce) await wait(step.silent ? SILENT_THINK_MS : THINK_MS);
+    if (!this._atOnce()) await wait(step.silent ? SILENT_THINK_MS : THINK_MS);
     const reply = resolve(step.reply, vars);
     await this.replies.deliver(
       id,
@@ -245,7 +251,7 @@ export class DemoScriptService {
         ...(reply.problem ? { problem: true, question: reply.question, options: reply.options } : {}),
       },
       reply.show,
-      { speak: !step.silent && !this.atOnce, highlight: !this.atOnce },
+      { speak: !step.silent && !this._atOnce(), highlight: !this._atOnce() },
     );
   }
 

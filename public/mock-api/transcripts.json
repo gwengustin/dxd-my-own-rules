@@ -40,7 +40,7 @@
     "id": "msg-5",
     "userId": "user-1",
     "text": {
-      "en": "The oil filter for Fabrice's Kia is reference 1566.",
+      "en": "The oil filter for Fabrice’s Kia is reference 1566.",
       "fr": "Le filtre à huile de la Kia de Fabrice est la référence 1566."
     },
     "timestamp": "2026-12-09T09:15:00",
@@ -49,7 +49,7 @@
   {
     "id": "msg-6",
     "text": {
-      "en": "Oil filter reference 1566 noted on Fabrice's Kia worksheet.",
+      "en": "Oil filter reference 1566 noted on Fabrice’s Kia worksheet.",
       "fr": "Référence 1566 du filtre à huile notée sur la fiche de la Kia de Fabrice."
     },
     "timestamp": "2026-12-09T09:15:03",
@@ -92,7 +92,7 @@
   {
     "id": "msg-8",
     "text": {
-      "en": "Brake fluid change planned on Fabrice's Kia worksheet.",
+      "en": "Brake fluid change planned on Fabrice’s Kia worksheet.",
       "fr": "Changement du liquide de frein prévu sur la fiche de la Kia de Fabrice."
     },
     "timestamp": "2026-12-09T09:20:03",
@@ -127,7 +127,7 @@
     "id": "msg-11",
     "userId": "user-1",
     "text": {
-      "en": "I have to buy an air filter for Fabrice's car.",
+      "en": "I have to buy an air filter for Fabrice’s car.",
       "fr": "Je dois acheter un filtre à air pour la voiture de Fabrice."
     },
     "timestamp": "2026-12-09T09:25:00"
@@ -135,7 +135,7 @@
   {
     "id": "msg-12",
     "text": {
-      "en": "Air filter for Fabrice's Kia added to the shopping list.",
+      "en": "Air filter for Fabrice’s Kia added to the shopping list.",
       "fr": "Filtre à air pour la Kia de Fabrice ajouté à la liste d’achats."
     },
     "timestamp": "2026-12-09T09:25:03",
